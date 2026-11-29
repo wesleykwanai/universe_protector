@@ -22,7 +22,7 @@
   #stage{position:relative;background:#000;overflow:hidden;
     height:100vh;height:100dvh;
     box-shadow:0 0 0 1px #1b2740, 0 20px 60px rgba(0,0,0,.8);}
-  canvas{display:block;width:100%;height:100%;touch-action:none;image-rendering:pixelated;}
+  canvas{display:block;width:100%;height:100%;touch-action:none;image-rendering:-webkit-optimize-contrast;image-rendering:crisp-edges;image-rendering:pixelated;}
   .ui{position:absolute;inset:0;pointer-events:none;}
   .screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;
     justify-content:center;justify-content:safe center;text-align:center;pointer-events:auto;
@@ -48,11 +48,31 @@
   .shipcard canvas{display:block;margin:0 auto;image-rendering:pixelated;}
   .shipcard b{display:block;font-size:clamp(10px,2.8vw,12px);letter-spacing:.12em;color:#dff4ff;margin-top:.4em;}
   .shipcard i{display:block;font-size:clamp(8px,2.2vw,10px);color:#6f88a3;font-style:normal;margin-top:.2em;}
-  #hud{position:absolute;inset:0;pointer-events:none;font-size:clamp(10px,2.6vw,12px);
-    letter-spacing:.1em;color:#9fc6e0;display:flex;justify-content:space-between;gap:.5em;
-    padding:calc(8px + var(--sat)) calc(10px + var(--sar)) 8px calc(10px + var(--sal));}
+  #hud{position:absolute;inset:0;pointer-events:none;font-size:16px;
+    letter-spacing:.06em;color:#cfe4f2;display:flex;justify-content:space-between;gap:.5em;
+    align-items:flex-start;text-shadow:0 1px 3px rgba(0,0,0,.85);
+    padding:calc(10px + var(--sat)) calc(12px + var(--sar)) 8px calc(10px + var(--sal));}
   #hud>div{white-space:nowrap;}
-  #hud b{color:#ffe066;font-weight:700;}
+  #hud>div:nth-child(2){margin-left:auto;}
+  #hud b{color:#ffe066;font-weight:800;font-size:22px;}
+  #hScore{-webkit-text-stroke:2px #000;paint-order:stroke fill;}
+  /* 生命／血量：右上角，18px 戰機剪影 + 大數字，深色墊底確保任何背景可讀 */
+  #hLife{
+    display:flex;align-items:center;gap:4px;padding:3px 9px;border-radius:13px;
+    background:rgba(4,10,20,.55);box-shadow:0 2px 8px rgba(0,0,0,.45);}
+  #hLife canvas{display:block;}
+  #lifeNum{font-size:28px;font-weight:800;color:#fff;line-height:1;display:inline-block;
+    -webkit-text-stroke:3px #000;paint-order:stroke fill;text-shadow:0 2px 6px rgba(0,0,0,.9);}
+  #lifeNum.low{color:#ff4d6d;animation:lifePulse .6s ease-in-out infinite;}
+  @keyframes lifePulse{0%,100%{transform:scale(1);}50%{transform:scale(1.12);}}
+  #lifeExtra{font-size:16px;color:#9fc6e0;margin-left:4px;
+    -webkit-text-stroke:2px #000;paint-order:stroke fill;}
+  #hLife.shield{border:2px solid #5fd0ff;
+    box-shadow:0 0 14px rgba(95,208,255,.95),inset 0 0 6px rgba(95,208,255,.9);}
+  @media (max-width:420px){
+    #hud{font-size:14px;} #hud b{font-size:20px;} #lifeNum{font-size:24px;} #lifeExtra{font-size:14px;}
+    .wslot{width:44px;height:44px;} .wslot b{font-size:22px;} .wslot i{font-size:12px;}
+  }
   #banner{position:absolute;left:0;right:0;top:38%;text-align:center;pointer-events:none;
     opacity:0;transition:opacity .4s;}
   #banner.on{opacity:1;}
@@ -75,25 +95,34 @@
     min-height:3.4em;max-width:20em;text-align:center;}
   #scrQuiz .fb b{color:#68e8a0;}
   #toast{position:absolute;left:50%;top:16%;transform:translateX(-50%);pointer-events:none;
-    font-size:clamp(11px,3vw,13px);letter-spacing:.2em;color:#ffe066;opacity:0;transition:opacity .3s;}
+    font-size:18px;font-weight:700;letter-spacing:.16em;color:#ffe066;opacity:0;transition:opacity .3s;
+    -webkit-text-stroke:1px #000;paint-order:stroke fill;text-shadow:0 2px 6px rgba(0,0,0,.9);}
   #toast.on{opacity:1;}
-  /* 拾到武器：中央短暫提示，顏色跟該武器 */
-  #pickup{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);pointer-events:none;
-    font-size:clamp(13px,3.8vw,18px);font-weight:700;letter-spacing:.14em;
-    white-space:nowrap;opacity:0;transition:opacity .32s;}
+  /* 拾到武器：頂部中央大字，深色墊底確保不被彈幕遮住 */
+  #pickup{position:absolute;left:50%;top:calc(var(--sat) + 12%);transform:translateX(-50%);
+    display:flex;align-items:center;gap:10px;padding:8px 18px;border-radius:14px;
+    background:rgba(4,8,16,.82);border:1px solid rgba(255,255,255,.18);
+    box-shadow:0 4px 18px rgba(0,0,0,.65);pointer-events:none;white-space:nowrap;
+    opacity:0;transition:opacity .3s;z-index:20;}
   #pickup.on{opacity:1;}
+  #pickup .ico{width:28px;height:28px;flex:0 0 28px;background:var(--wc,#5fd0ff);
+    clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);}
+  #pickup .main{font-size:22px;font-weight:800;color:#fff;letter-spacing:.05em;
+    -webkit-text-stroke:2px #000;paint-order:stroke fill;text-shadow:0 2px 6px rgba(0,0,0,.85);}
+  #pickup .sub{font-size:14px;color:#c9e2f2;letter-spacing:.06em;
+    -webkit-text-stroke:1px #000;paint-order:stroke fill;}
   /* 右下角武器欄：放喺 pause 按鈕上方，避開 --sab 與右下角按鈕 */
   #wepHud{position:absolute;right:calc(8px + var(--sar));bottom:calc(102px + var(--sab));
     padding-right:24px;display:none;gap:6px;align-items:flex-end;pointer-events:none;font-family:inherit;}
   #wepHud.on{display:flex;}
-  .wslot{position:relative;width:38px;height:38px;border-radius:6px;
+  .wslot{position:relative;width:50px;height:50px;border-radius:6px;
     background:rgba(6,12,24,.55);border:1.5px solid #2a3c56;
     display:flex;flex-direction:column;align-items:center;justify-content:center;}
   .wslot.empty{border-style:dashed;border-color:#31405a;color:#31405a;}
-  .wslot b{font-size:20px;line-height:1;font-weight:700;}
-  .wslot i{font-size:9px;font-style:normal;line-height:1;margin-top:2px;letter-spacing:.04em;}
+  .wslot b{font-size:26px;line-height:1;font-weight:700;}
+  .wslot i{font-size:13px;font-style:normal;line-height:1;margin-top:2px;letter-spacing:.04em;}
   .wslot .mul{position:absolute;left:100%;margin-left:3px;top:50%;transform:translateY(-50%);
-    font-size:8px;color:#7f93ab;letter-spacing:0;}
+    font-size:12px;color:#7f93ab;letter-spacing:0;}
   .wslot.flash{background:rgba(30,50,84,.85);}
   #mute{position:absolute;right:calc(8px + var(--sar));bottom:calc(8px + var(--sab));
     pointer-events:auto;background:none;border:none;
@@ -107,14 +136,18 @@
   #bomb{position:absolute;left:calc(10px + var(--sal));bottom:calc(10px + var(--sab));
     width:62px;height:62px;border-radius:50%;pointer-events:auto;display:none;
     background:rgba(12,20,36,.72);border:1px solid rgba(95,208,255,.45);
-    color:#5fd0ff;font-size:20px;line-height:1.05;cursor:pointer;
+    color:#5fd0ff;font-size:22px;line-height:1.05;cursor:pointer;
     font-family:inherit;font-weight:700;padding:0;
     box-shadow:0 0 12px rgba(95,208,255,.22);}
   #bomb.on{display:block;}
   #bomb:active{background:rgba(95,208,255,.35);color:#04121c;}
   #bomb[disabled]{opacity:.32;box-shadow:none;}
-  #bomb small{display:block;font-size:10px;letter-spacing:.1em;color:#9fc6e0;margin-top:1px;}
+  #bomb small{display:block;font-size:16px;letter-spacing:.06em;color:#9fc6e0;margin-top:1px;}
   .btn.mini{font-size:clamp(10px,2.8vw,13px);padding:.6em 1em;letter-spacing:.16em;}
+  /* 首頁九關地圖選擇：可點區域 ≥ 44×30 */
+  #mapPick{display:flex;flex-wrap:wrap;gap:.45em;justify-content:center;max-width:26em;margin-top:.8em;}
+  #mapPick .btn{margin-top:0;min-width:5.8em;min-height:30px;line-height:1.25;}
+  #mapPick .btn small{display:block;font-size:.78em;opacity:.6;letter-spacing:.08em;}
   .setbox{width:100%;max-width:22em;margin-top:1.2em;}
   .setrow{display:flex;align-items:center;justify-content:space-between;gap:.6em;
     padding:.7em .2em;border-bottom:1px solid rgba(95,208,255,.14);
@@ -187,7 +220,7 @@
   }
   @media (orientation:landscape) and (max-height:560px){
     #stage{height:100vh;height:100dvh;width:auto;}
-    #hud{font-size:10px;letter-spacing:.04em;
+    #hud{font-size:14px;letter-spacing:.04em;
       padding:calc(4px + var(--sat)) calc(6px + var(--sar)) 4px calc(6px + var(--sal));}
     #mute{right:calc(4px + var(--sar));bottom:calc(4px + var(--sab));}
     #fs{right:calc(4px + var(--sar));bottom:calc(32px + var(--sab));}
@@ -212,7 +245,7 @@
   <div class="ui" id="hud">
     <div>SCORE <b id="hScore">0</b></div>
     <div>HI <b id="hHi">0</b></div>
-    <div id="hLife">♥♥♥</div>
+    <div id="hLife"><span id="lifeIcon"></span><span id="lifeNum">×5</span><span id="lifeExtra"></span></div>
   </div>
   <div id="banner"><div class="n" id="bName"></div><div class="t" id="bTopic"></div></div>
   <div id="toast"></div>
@@ -231,10 +264,9 @@
     <div class="tag">黑暗艦隊突襲，星球上的人被困住了。<br>逐顆星球打過去，把人救返嚟。</div>
     <button class="btn" id="btnStart">開始任務</button>
     <div class="row" style="margin-top:.6em">
-      <button class="btn mini jmap" data-m="0">數學星</button>
-      <button class="btn mini jmap" data-m="1">科學星</button>
-      <button class="btn mini jmap" data-m="2">人文星</button>
+      <button class="btn mini jmap" data-m="0">開始遊戲</button>
     </div>
+    <div id="mapPick"></div>
     <div class="tag" style="font-size:11px;opacity:.5;margin-top:.2em">直接跳關（教師示範用）</div>
     <div class="row" style="margin-top:1em">
       <button class="btn mini" id="btnSet">設定</button>
@@ -340,7 +372,7 @@
 "use strict";
 /* ══════════════════════════════════════════════════════════
    Universe Protector 宇宙守護者 — 單檔垂直捲軸射擊
-   三科地圖（數學 / 科學 / 人文）+ 最終旗艦
+   數學地圖（九關）+ 最終旗艦
    ══════════════════════════════════════════════════════════ */
 
 const stage = document.getElementById('stage');
@@ -362,8 +394,8 @@ function resize(){
   stage.style.height = h + 'px';
   H = Math.round(W * h / w);
   DPR = Math.min(window.devicePixelRatio || 1, 2);
-  // 大畫面（iPad Pro 全螢幕）像素量過高時降一級，唔係一刀切
-  if(W * DPR * H * DPR > 4500000) DPR = 1.5;
+  // 大畫面（iPad Pro 全螢幕）像素量過高時降一級；只准整數，非整數縮放會令邊緣變矇
+  if(W * DPR * H * DPR > 4500000) DPR = 1;
   cv.width = Math.round(W * DPR);
   cv.height = Math.round(H * DPR);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -378,6 +410,7 @@ window.addEventListener('orientationchange', () => setTimeout(resize, 120));
 
 /* ── 音效 ── */
 let AC = null, muted = false, bgmTimer = null, bgmStep = 0, bgmOn = false;
+let bgmMuted = false, bgmTrk = 0, bgmT = null, bgmRateV = 1;
 function ac(){
   if(!AC){
     try{ AC = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ AC = null; }
@@ -466,6 +499,102 @@ function bgmStart(){
 }
 function bgmStop(){ bgmOn = false; if(bgmTimer){ clearInterval(bgmTimer); bgmTimer = null; } }
 
+/* ══════════════════════════════════════════════════════════
+   關卡 BGM：九首獨立 chiptune（方波主旋律 + 三角波低音 + 噪音鼓）
+   lead 一個值 = 相對主音嘅半音數（null = 休止），8 小節 × 8 個八分音符 = 64 步
+   chords = 每小節和弦根音（相對主音），低音跟住走
+   ══════════════════════════════════════════════════════════ */
+const mf = n => 440 * Math.pow(2, (n - 69) / 12);
+const KICK8 = [0, 2, 4, 6], SN8 = [2, 6], HAT8 = [0, 1, 2, 3, 4, 5, 6, 7];
+const BGM_TRACKS = [
+  /* P1 數字黎明 · C 大調 · 132 · I–V–vi–IV */
+  { bpm: 132, key: 60, chords: [0, 7, 9, 5, 0, 7, 9, 5], lead: [
+      0, 4, 7, 12, null, 7, 4, 0,   7, 11, 14, 19, null, 14, 11, 7,
+      9, 12, 16, 21, null, 16, 12, 9,   5, 9, 12, 17, null, 12, 9, 5,
+     12, 7, 4, 7, 12, null, 14, 12,   11, 7, 2, 7, 11, null, 14, 11,
+      9, 12, 16, 12, 9, 7, 4, 0,   5, 9, 12, 17, 16, 12, 9, 5 ] },
+  /* P2 雙軌星域 · A 小調 · 140 · i–VI–III–VII（低句／高句左右呼應） */
+  { bpm: 140, key: 57, chords: [0, 8, 3, 10, 0, 8, 3, 10], lead: [
+      0, 3, 7, null, 12, null, 7, 3,   8, 12, 15, null, 20, null, 15, 12,
+      3, 7, 10, null, 15, null, 10, 7,   10, 14, 17, null, 22, null, 17, 14,
+     12, 15, 19, 15, 12, null, 7, 3,   20, 19, 15, 12, 8, null, 12, 8,
+     15, 19, 22, 19, 15, null, 10, 7,   22, 19, 14, 10, 7, null, 3, 0 ] },
+  /* P3 碎分帶 · E 小調 · 148 · i–iv–V–i（切分、短點、休止多） */
+  { bpm: 148, key: 64, chords: [0, 5, 7, 0, 0, 5, 7, 0], br: [0, 4], xk: [3, 5], xs: [7], lead: [
+      0, null, 0, 7, null, 0, null, 3,   5, null, 5, 12, null, 5, null, 3,
+      7, null, 11, 14, null, 7, null, 2,   0, null, 3, 0, null, 7, null, 0,
+     12, null, 7, 0, null, 12, null, 3,   5, null, 9, 12, null, 5, null, 3,
+      7, null, 11, 14, null, 19, null, 14,   0, null, 7, null, 3, null, 0, null ] },
+  /* P4 量度邊疆 · G 大調 · 136 · I–IV–V–I（成對方塊音型，機械方正） */
+  { bpm: 136, key: 55, chords: [0, 5, 7, 0, 0, 5, 7, 0], lead: [
+      0, 0, 7, 7, 12, 12, 7, 7,   5, 5, 12, 12, 17, 17, 12, 12,
+      7, 7, 14, 14, 19, 19, 14, 14,   0, 0, 7, 7, 12, 12, 7, 0,
+     12, 12, 7, 7, 0, 0, 7, 7,   17, 17, 12, 12, 5, 5, 12, 12,
+     19, 19, 14, 14, 7, 7, 14, 14,   12, 7, 0, 7, 0, null, null, null ] },
+  /* P5 鏡界深空 · D 小調 · 124 · i–VII–VI–V（長音稀疏，echo = 鏡像延遲） */
+  { bpm: 124, key: 62, chords: [0, 10, 8, 7, 0, 10, 8, 7], br: [0, 3, 6], echo: true, lead: [
+      0, null, null, null, 12, null, null, null,   10, null, null, null, 7, null, null, null,
+      8, null, null, 7, null, null, 3, null,   7, null, null, null, 2, null, null, null,
+      0, null, 7, null, 12, null, null, null,   10, null, 7, null, 3, null, null, null,
+      8, null, 15, null, 10, null, 7, null,   7, null, 2, null, null, null, null, null ] },
+  /* P6 圓周禁區 · F 小調 · 152 · i–VI–iv–V（同型音階繞圈，每兩小節上移） */
+  { bpm: 152, key: 65, chords: [0, 8, 5, 7, 0, 8, 5, 7], br: [0, 2, 4, 6], lead: [
+      0, 7, 12, 7, 15, 12, 7, 0,   8, 15, 20, 15, 8, 15, 20, 15,
+      5, 12, 17, 12, 5, 12, 17, 12,   7, 14, 19, 14, 7, 14, 19, 14,
+     15, 12, 7, 0, 12, 7, 3, 0,   20, 15, 8, 15, 20, 15, 12, 8,
+     17, 12, 5, 12, 17, 20, 24, 17,   19, 14, 7, 14, 7, 11, 7, 0 ] },
+  /* P7 三環試煉 · B 小調 · 144 · i–V–i–iv（第 3 段 dbl 加高八度疊音＝換配器） */
+  { bpm: 144, key: 59, chords: [0, 7, 0, 5, 0, 7, 0, 5], dbl: 40, lead: [
+      0, 3, 7, 3, 0, 3, 7, 10,   7, 11, 14, 11, 7, 11, 14, 19,
+     12, 10, 7, 3, 0, 3, 7, 12,   5, 8, 12, 8, 5, 8, 12, 15,
+      0, 7, 12, 7, 0, 3, 7, 12,   19, 14, 11, 7, 11, 14, 19, 14,
+     12, 7, 3, 0, 7, 3, 0, null,   5, 8, 12, 15, 12, 8, 5, null ] },
+  /* P8 暗翼艦隊 · C 小調 · 158 · i–VI–V–i（行進、低音八分推、反拍大鼓） */
+  { bpm: 158, key: 60, chords: [0, 8, 7, 0, 0, 8, 7, 0], br: [0, 2, 4, 6], xk: [7], lead: [
+      0, 0, 3, 0, 0, 0, 3, 7,   8, 8, 12, 8, 8, 8, 12, 15,
+      7, 7, 11, 7, 7, 7, 11, 14,   0, 0, 3, 0, 12, 10, 7, 3,
+      0, 0, 3, 0, 0, 0, 7, 3,   8, 8, 12, 8, 15, 12, 8, 12,
+      7, 7, 11, 7, 14, 11, 7, 11,   0, 0, 3, 0, 0, 3, 7, 12 ] },
+  /* P9 終焉王座 · D 小調 · 168 · i–V–VI–III–iv–V（第 7 小節半音上行，第 6 段起加疊音） */
+  { bpm: 168, key: 62, chords: [0, 7, 8, 3, 5, 7, 8, 7], br: [0, 2, 4, 6], xk: [2, 6], xs: [7], dbl: 48, lead: [
+      0, 3, 7, 3, 12, 7, 3, 0,   7, 11, 14, 11, 19, 14, 11, 7,
+      8, 12, 15, 12, 20, 15, 12, 8,   3, 7, 10, 7, 15, 10, 7, 3,
+      5, 8, 12, 8, 17, 12, 8, 5,   7, 11, 14, 19, 22, 19, 14, 11,
+      8, 9, 10, 11, 12, null, 15, null,   7, 11, 14, 19, 14, 11, 7, 0 ] }
+];
+function bgmTick(){
+  if(bgmMuted || muted || !AC) return;
+  const T = bgmT, steps = T.lead.length, s = bgmStep % steps, bar = (s >> 3) % 8, pos = s & 7;
+  const ms = 60000 / T.bpm / 2 / bgmRateV, dur = ms / 1000;
+  const ln = T.lead[s];
+  if(ln != null){
+    const f = mf(T.key + ln);
+    tone(f, f, dur * 0.92, 'square', 0.035);
+    if(T.echo) setTimeout(() => tone(f * 1.5, f * 1.5, dur * 0.92, 'square', 0.014), ms * 1.5);
+    if(T.dbl && s >= T.dbl) tone(f * 2, f * 2, dur * 0.5, 'square', 0.018);
+  }
+  const rf = mf(T.key - 12 + T.chords[bar]);
+  if((T.br || [0, 4]).indexOf(pos) >= 0) tone(rf, rf, dur * 1.6, 'triangle', 0.055);
+  if((T.xk ? KICK8.concat(T.xk) : KICK8).indexOf(pos) >= 0) noise(0.06, 0.07, 700);
+  if((T.xs ? SN8.concat(T.xs) : SN8).indexOf(pos) >= 0) noise(0.09, 0.05, 2600);
+  if(HAT8.indexOf(pos) >= 0) noise(0.025, 0.022, 6000);
+}
+function bgmArm(){
+  if(bgmTimer) clearInterval(bgmTimer);
+  bgmTimer = setInterval(() => { bgmTick(); bgmStep++; }, 60000 / bgmT.bpm / 2 / bgmRateV);
+}
+/* 播某關曲目：先停舊 timer 同首頁 base64 曲，再由第 0 步起 */
+function bgmPlay(i){
+  bgmStop();
+  bgmTrk = (i == null ? 0 : i) % BGM_TRACKS.length;
+  bgmT = BGM_TRACKS[bgmTrk];
+  bgmStep = 0; bgmRateV = 1; bgmOn = true;
+  bgmArm();
+}
+function bgmResume(){ if(!bgmT) return; bgmOn = true; bgmArm(); }
+function bgmRate(m){ bgmRateV = m; if(bgmOn) bgmArm(); }
+window.bgmSetMute = function(v){ bgmMuted = !!v; };
+
 /* ── 像素 sprite 引擎 ── */
 const IDX = { o: 0, B: 1, D: 2, c: 3, w: 4, y: 5, k: 6, r: 7, g: 8, p: 9 };
 const PAL = ['#0a0f1a', '#2a3550', '#141c30', '#5fd0ff', '#dff4ff', '#ffe066', '#05070f', '#ff4d6d', '#68e8a0', '#c07bff'];
@@ -534,9 +663,10 @@ const PAL_SCI  = ['#020b07','#6e8f7c','#1f3d31','#68e8a0','#eafff3','#ffe066','#
 const PAL_HUM  = ['#150b06','#ad7038','#4a2c15','#ff9a3d','#fff3d6','#ffe066','#0a0603','#ff4d6d','#68e8a0','#c07bff'];
 const PAL_VOID = ['#0a0410','#7a5e91','#2a1440','#ff3d8f','#ffd6f0','#ffe066','#05020a','#ff2f4a','#68e8a0','#5fd0ff'];
 /* 三架戰機各自配色，一眼分得出 */
-const PAL_JET1 = ['#0a1220','#a9d6f7','#3d6f9c','#6ff0ff','#f4feff','#ffe066','#0a1220','#ff4d6d','#68e8a0','#c07bff'];  // FALCON   亮藍灰 + 青
-const PAL_JET2 = ['#0a1220','#e8f2ff','#7f93ab','#ffdf6b','#ffffff','#ffe066','#0a1220','#ff4d6d','#68e8a0','#c07bff'];  // INTERCEPT 亮銀白 + 金
-const PAL_JET3 = ['#140c06','#f2a860','#7d4a22','#ffb85c','#fff6e2','#ffe066','#140c06','#ff4d6d','#68e8a0','#c07bff'];  // VULCAN   亮銅橙 + 橙
+/* 三級明度：B=主體　D=暗面（陰影／後緣）　c=受光邊　w=座艙　y=引擎噴口 */
+const PAL_JET1 = ['#04070f','#3a6ad8','#1a3a8a','#7ab0ff','#d8f4ff','#ffb060','#04070f','#ff4d6d','#68e8a0','#c07bff'];  // FALCON    寶藍 + 亮藍邊
+const PAL_JET2 = ['#04070f','#20a8a0','#0f5a58','#68f0e0','#e0fffa','#ffe066','#04070f','#ff4d6d','#68e8a0','#c07bff'];  // INTERCEPT 青綠 + 薄荷邊
+const PAL_JET3 = ['#04070f','#d8602a','#8a2a10','#ffa860','#ffe8d0','#fff0a0','#04070f','#ff4d6d','#68e8a0','#c07bff'];  // VULCAN    橙銅 + 暖黃引擎
 /* ── 10 種武器：唯一武器表。顏色規則（硬性）──────────────────
    玩家彈／掉落物 = 冷色系（青藍綠紫粉白）；暖色只屬敵彈。
    cd=射速冷卻(s) dmg=傷害 spd=彈速(px/s) r=判定半徑 n=中文名 en=英文名 ── */
@@ -551,8 +681,20 @@ const WEPS = {
   H: { n: '追蹤', en: 'HOMING',  c: '#bf66ff', cd: 0.40, dmg: 0.7, spd: 700,  r: 2.5 },
   V: { n: '黑洞', en: 'VOID',    c: '#ea66ff', cd: 1.10, dmg: 1,   spd: 300,  r: 6   },
   F: { n: '扇光', en: 'FAN',     c: '#ff66ea', cd: 0.85, dmg: 0.8, spd: 460,  r: 3   },
-  W: { n: '波動', en: 'WAVE',    c: '#ff66bf', cd: 0.60, dmg: 1,   spd: 560,  r: 2.5 }
+  W: { n: '波動', en: 'WAVE',    c: '#ff66bf', cd: 0.60, dmg: 1,   spd: 560,  r: 2.5 },
+  /* ── 傳奇武器 L1–L5：固定彩虹配色（唔交俾 WCOL 色相分配）、彈藥 150 發 ── */
+  L1: { n: '星爆', en: 'STARBURST',   c: '#ff5cf0', cd: 0.40, dmg: 6,   spd: 900,  r: 5   },
+  L2: { n: '雷神', en: 'THUNDER',     c: '#7cf0ff', cd: 0.55, dmg: 5,   spd: 1200, r: 11  },
+  L3: { n: '黑洞', en: 'SINGULARITY', c: '#b06bff', cd: 0.45, dmg: 4,   spd: 380,  r: 9   },
+  L4: { n: '稜鏡', en: 'PRISM ARRAY', c: '#ffe066', cd: 0.45, dmg: 1.6, spd: 900,  r: 3.5 },
+  L5: { n: '龍焰', en: 'DRAGONFIRE',  c: '#ff8a1f', cd: 0.30, dmg: 1.2, spd: 640,  r: 5   },
+  /* 回生之翼：唔攻擊，開火只撐起羽翼護環；持有期間復活上限 +1。色相 150° 綠 */
+  L6: { n: '回生之翼', en: 'REVIVAL WING', c: 'hsl(150,100%,64%)', cd: 1.20, dmg: 0.3, spd: 0, r: 5 }
 };
+const LEGEND_IDS = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6'];
+const LG_AMMO = 150;                                    /* 傳奇武器彈藥上限 */
+/* 彩虹色：色相隨時間旋轉（每秒 90°，4 秒一圈）；t 同時用作色相偏移 */
+const rbow = (t, a) => 'hsl(' + Math.round(((t * 90) % 360 + 360) % 360) + ',100%,' + (a || 64) + '%)';
 /* 子彈／掉落物顏色：直接由 WEPS 生成，保證唔會出現第二套色 */
 const WCOL = {};
 for(const k in WEPS) WCOL[k] = WEPS[k].c;
@@ -563,63 +705,97 @@ for(const k in WEPS) WNAME[k] = WEPS[k].n + ' ' + WEPS[k].en;
 const hwOf = (n, h) => new Array(h).fill(n);
 
 /* ── 玩家戰機 ── */
-const SPR_FALCON = makeSprite({        // FALCON：寬翼三角翼，翼展最闊
-  halfW: [2,2,3,4,6,7,8,8,8,8,8,7,7,9,8,5,3],
+const SPR_FALCON = makeSprite({        // FALCON 隼：寬三角翼、機首尖、翼展 17px（17×20）
+  halfW: [1,2,1,2,2,2,3,3,4,5,6,7,8,7,6,5,1,2,2,1],
   paint(g, cx, I, hw, w, h){
-    g.vline(cx, 1, h - 4, I.B);
-    g.vline(cx - 1, 6, h - 5, I.B);
-    g.vline(cx + 1, 6, h - 5, I.B);
-    g.rect(cx - 1, 3, 3, 3, I.B);
-    /* 三角翼：由機身斜伸到最外緣 */
-    g.line(cx - 2, 8, cx - 7, 12, I.c);
-    g.line(cx + 2, 8, cx + 7, 12, I.c);
-    g.line(cx - 2, 9, cx - 8, 13, I.B);
-    g.line(cx + 2, 9, cx + 8, 13, I.B);
-    g.hline(cx - 4, cx + 4, 13, I.B);
-    g.hline(cx - 3, cx + 3, 14, I.D);
-    g.rect(cx - 1, 7, 3, 3, I.w);
-    g.rect(cx, 7, 1, 3, I.c);
-    g.rect(cx - 2, h - 4, 2, 4, I.D);
-    g.rect(cx + 1, h - 4, 2, 4, I.D);
-    g.hline(cx - 2, cx - 1, h - 1, I.y);
-    g.hline(cx + 1, cx + 2, h - 1, I.y);
+    /* 逐行填色：p(y, 左, 右, 色)　左右以中軸 0 為基準 */
+    const p = (y, x0, x1, k) => g.hline(cx + x0, cx + x1, y, I[k]);
+    /* 翼段：翼尖受光邊 + 主色翼面 + 中軸暗脊線 */
+    const wing = (y, n) => { p(y, -n, -n, 'c'); p(y, -n + 1, -1, 'B'); p(y, 0, 0, 'o'); p(y, 1, n - 1, 'B'); p(y, n, n, 'c'); };
+    /* 尖鼻：3px 暗輪廓三角，第二行兩側亮邊 */
+    p(0, -1, 1, 'o');
+    p(1, -2, -2, 'c'); p(1, -1, 1, 'o'); p(1, 2, 2, 'c');
+    p(2, -1, 1, 'c');                       /* 鼻樑亮帶 */
+    /* 座艙：3px 淺青白，兩側亮藍框 */
+    p(3, -2, -2, 'c'); p(3, -1, 1, 'B'); p(3, 2, 2, 'c');
+    p(4, -2, -2, 'c'); p(4, -1, 1, 'w'); p(4, 2, 2, 'c');
+    p(5, -2, -2, 'c'); p(5, -1, 1, 'B'); p(5, 2, 2, 'c');
+    /* 三角翼後掠前緣：每行外擴 1px，展開到翼展 17px */
+    p(6, -3, -3, 'c'); p(6, -2, 2, 'B'); p(6, 3, 3, 'c');
+    wing(7, 3); wing(8, 4); wing(9, 5); wing(10, 6); wing(11, 7); wing(12, 8);
+    /* 翼後緣整片轉暗（陰影面），中軸亮線收尾 */
+    p(13, -7, -1, 'o'); p(13, 0, 0, 'c'); p(13, 1, 7, 'o');
+    p(14, -6, -1, 'o'); p(14, 0, 0, 'c'); p(14, 1, 6, 'o');
+    p(15, -5, -5, 'c'); p(15, -4, -1, 'o'); p(15, 0, 0, 'c'); p(15, 1, 4, 'o'); p(15, 5, 5, 'c');
+    /* 尾錐 + 引擎焰（暖光） */
+    p(16, -1, 1, 'c');
+    p(17, -2, 2, 'o');
+    p(18, -2, -2, 'o'); p(18, -1, 1, 'y'); p(18, 2, 2, 'o');
+    p(19, -1, 1, 'y');
   }
 });
-const SPR_INTERCEPT = makeSprite({     // INTERCEPT：細長箭形，全機最窄最長
-  halfW: [1,1,2,2,3,4,4,4,4,4,4,5,5,5,5,5,2,2],
+const SPR_INTERCEPT = makeSprite({     // INTERCEPT 鋒：窄長機身、前掠翼、雙尾鰭、單引擎（11×20，翼展 11px）
+  halfW: [0,0,1,1,1,2,2,3,4,5,4,3,2,2,1,1,2,2,1,1],
   paint(g, cx, I, hw, w, h){
-    g.vline(cx, 0, h - 2, I.B);          // 長箭身
-    g.vline(cx - 1, 5, h - 4, I.c);
-    g.vline(cx + 1, 5, h - 4, I.c);
-    g.rect(cx, 2, 1, 2, I.B);
-    g.rect(cx, 3, 1, 3, I.w);            // 細長座艙
-    g.line(cx - 1, 6, cx - 3, 12, I.B);  // 後掠翼
-    g.line(cx + 1, 6, cx + 3, 12, I.B);
-    g.line(cx - 2, 11, cx - 5, 15, I.D);
-    g.line(cx + 2, 11, cx + 5, 15, I.D);
-    g.hline(cx - 2, cx + 2, h - 3, I.D);
-    g.rect(cx - 1, h - 2, 3, 1, I.y);
-    g.rect(cx, h - 2, 1, 2, I.y);
+    const p = (y, x0, x1, k) => g.hline(cx + x0, cx + x1, y, I[k]);
+    /* 極尖機首：2 行單像素亮鼻 */
+    p(0, 0, 0, 'c');
+    p(1, 0, 0, 'c');
+    /* 座艙：1px 寬，2 行高 */
+    p(2, -1, 1, 'B'); p(2, -1, -1, 'D'); p(2, 1, 1, 'D'); p(2, 0, 0, 'w');
+    p(3, -1, 1, 'B'); p(3, 0, 0, 'w');
+    p(4, -1, 1, 'B'); p(4, 0, 0, 'c');
+    /* 窄身 + 亮脊線 */
+    p(5, -2, 2, 'D'); p(5, -1, 1, 'B'); p(5, 0, 0, 'c');
+    p(6, -2, 2, 'D'); p(6, -1, 1, 'B'); p(6, 0, 0, 'c');
+    /* 前掠翼：翼尖在上（y8–9 最闊），後緣向下收回機身 */
+    p(7, -3, 3, 'B'); p(7, -3, -3, 'c'); p(7, 3, 3, 'c'); p(7, 0, 0, 'c');
+    p(8, -4, 4, 'B'); p(8, -4, -4, 'c'); p(8, 4, 4, 'c'); p(8, 0, 0, 'c');
+    /* 最闊 11px：翼尖白熱 */
+    p(9, -5, 5, 'B'); p(9, -5, -5, 'w'); p(9, 5, 5, 'w'); p(9, 0, 0, 'c');
+    /* 後緣收窄，外緣轉暗 */
+    p(10, -4, 4, 'D'); p(10, -3, 3, 'B'); p(10, 0, 0, 'c');
+    p(11, -3, 3, 'D'); p(11, -2, 2, 'B'); p(11, 0, 0, 'c');
+    p(12, -2, 2, 'D'); p(12, -1, 1, 'B'); p(12, 0, 0, 'c');
+    p(13, -2, 2, 'D'); p(13, -1, 1, 'B'); p(13, 0, 0, 'c');
+    p(14, -1, 1, 'B'); p(14, 0, 0, 'c');
+    p(15, -1, 1, 'D'); p(15, 0, 0, 'c');
+    /* 雙尾鰭：左右兩支，末端受光 */
+    p(16, -2, 2, 'D'); p(16, -1, 1, 'B'); p(16, 0, 0, 'c');
+    p(17, -2, 2, 'B'); p(17, -2, -2, 'c'); p(17, 2, 2, 'c'); p(17, 0, 0, 'c');
+    /* 單引擎噴口：暖白 */
+    p(18, -1, 1, 'y'); p(18, 0, 0, 'w');
+    p(19, -1, 1, 'y');
   }
 });
-const SPR_VULCAN = makeSprite({         // VULCAN：厚重方肩重甲機
-  halfW: [2,2,3,3,3,3,3,6,6,9,9,8,8,9,6,5,5,5],
+const SPR_VULCAN = makeSprite({         // VULCAN 熔：鈍鼻錐、階梯狀方肩、厚重方塊尾段、雙引擎艙（13×20）
+  halfW: [1,1,2,2,3,3,4,4,5,5,6,6,6,6,6,6,6,5,5,4],
   paint(g, cx, I, hw, w, h){
-    g.rect(cx - 3, 2, 7, h - 6, I.B);      // 厚機身
-    g.rect(cx - 2, 0, 5, 3, I.B);          // 方鼻
-    g.rect(cx - 6, 7, 13, 5, I.B);         // 方肩裝甲
-    g.hline(cx - 6, cx + 6, 7, I.c);
-    g.hline(cx - 6, cx + 6, 11, I.D);
-    g.rect(cx - 1, 4, 3, 3, I.w);
-    g.rect(cx, 4, 1, 3, I.c);
-    g.line(cx - 7, 9, cx - 9, 13, I.B);    // 短厚翼
-    g.line(cx + 7, 9, cx + 9, 13, I.B);
-    g.hline(cx - 8, cx - 6, 13, I.D);
-    g.hline(cx + 6, cx + 8, 13, I.D);
-    g.rect(cx - 4, h - 5, 3, 4, I.D);
-    g.rect(cx + 2, h - 5, 3, 4, I.D);
-    g.hline(cx - 4, cx - 2, h - 1, I.y);
-    g.hline(cx + 2, cx + 4, h - 1, I.y);
+    const p = (y, x0, x1, k) => g.hline(cx + x0, cx + x1, y, I[k]);
+    /* 鈍鼻錐：平頭 3px（同隼的尖鼻一眼分得開） */
+    p(0, -1, 1, 'B'); p(0, 0, 0, 'c');
+    p(1, -1, 1, 'B'); p(1, 0, 0, 'w');
+    p(2, -2, 2, 'B'); p(2, -2, -2, 'D'); p(2, 2, 2, 'D'); p(2, 0, 0, 'w');
+    p(3, -2, 2, 'B'); p(3, -2, -2, 'c'); p(3, 2, 2, 'c'); p(3, 0, 0, 'c');
+    /* 階梯狀：每 2 行跳一級，到 13px 後連續 6 行保持滿寬 */
+    p(4, -3, 3, 'B'); p(4, -3, -3, 'c'); p(4, 3, 3, 'c'); p(4, 0, 0, 'c');
+    p(5, -3, 3, 'B'); p(5, -3, -3, 'c'); p(5, 3, 3, 'c'); p(5, 0, 0, 'c');
+    p(6, -4, 4, 'B'); p(6, -4, -4, 'c'); p(6, 4, 4, 'c'); p(6, 0, 0, 'c');
+    p(7, -4, 4, 'B'); p(7, -4, -4, 'c'); p(7, 4, 4, 'c'); p(7, 0, 0, 'c');
+    p(8, -5, 5, 'B'); p(8, -5, -5, 'c'); p(8, 5, 5, 'c'); p(8, 0, 0, 'c');
+    p(9, -5, 5, 'B'); p(9, -5, -5, 'c'); p(9, 5, 5, 'c'); p(9, 0, 0, 'c');
+    /* 方肩全寬：±3 開暗縫，切成「機身 + 左右引擎艙」三段 */
+    p(10, -6, 6, 'B'); p(10, -6, -6, 'w'); p(10, 6, 6, 'w'); p(10, -3, -3, 'D'); p(10, 3, 3, 'D'); p(10, 0, 0, 'c');
+    p(11, -6, 6, 'B'); p(11, -6, -6, 'D'); p(11, 6, 6, 'D'); p(11, -3, -3, 'D'); p(11, 3, 3, 'D'); p(11, 0, 0, 'c');
+    p(12, -6, 6, 'B'); p(12, -6, -6, 'D'); p(12, 6, 6, 'D'); p(12, -3, -3, 'D'); p(12, 3, 3, 'D'); p(12, 0, 0, 'c');
+    p(13, -6, 6, 'B'); p(13, -6, -6, 'D'); p(13, 6, 6, 'D'); p(13, -3, -3, 'D'); p(13, 3, 3, 'D'); p(13, 0, 0, 'c');
+    p(14, -6, 6, 'B'); p(14, -6, -6, 'D'); p(14, 6, 6, 'D'); p(14, -3, -3, 'D'); p(14, 3, 3, 'D'); p(14, 0, 0, 'c');
+    p(15, -6, 6, 'B'); p(15, -6, -6, 'D'); p(15, 6, 6, 'D'); p(15, -3, -3, 'D'); p(15, 3, 3, 'D'); p(15, 0, 0, 'c');
+    p(16, -6, 6, 'B'); p(16, -6, -6, 'D'); p(16, 6, 6, 'D'); p(16, -3, -3, 'D'); p(16, 3, 3, 'D'); p(16, 0, 0, 'c');
+    p(17, -5, 5, 'B'); p(17, -5, -5, 'D'); p(17, 5, 5, 'D'); p(17, -3, -3, 'D'); p(17, 3, 3, 'D'); p(17, 0, 0, 'c');
+    /* 雙引擎艙噴口：暖白（比另外兩款更闊、更貼邊） */
+    p(18, -5, 5, 'D'); p(18, -4, -2, 'y'); p(18, 2, 4, 'y'); p(18, -1, 1, 'D');
+    p(19, -4, 4, 'D'); p(19, -3, -2, 'y'); p(19, 2, 3, 'y'); p(19, 0, 0, 'y');
   }
 });
 
@@ -676,7 +852,7 @@ const SPR_FRAC = makeSprite({           // 分數體：雙層裝甲筴
   }
 });
 
-/* ── 科學星敵人 ── */
+/* ── 敵人美術：實驗室系 ── */
 const SPR_ATOM = makeSprite({           // 原子體：軌道反應堆
   halfW: hwOf(6, 13),
   paint(g, cx, I, hw, w, h){
@@ -817,7 +993,7 @@ const SPR_COLUMN = makeSprite({         // 石柱體：能量方尖碑
   }
 });
 
-/* ── 人文星敵人 ── */
+/* ── 敵人美術：古蹟系 ── */
 const SPR_SCROLL = makeSprite({         // 卷軸體：訊號中繼
   halfW: hwOf(8, 10),
   paint(g, cx, I, hw, w, h){
@@ -850,7 +1026,7 @@ const SPR_LANTERN = makeSprite({        // 燈籠體：信標戰體
   }
 });
 const SPR_GATE = makeSprite({           // 城門體：要塞閘門
-  halfW: hwOf(9, 14),
+  halfW: hwOf(6, 14),
   paint(g, cx, I, hw, w, h){
     g.rect(0, 1, w, h - 2, I.k);
     g.rect(1, 2, w - 2, h - 4, I.D);
@@ -995,6 +1171,523 @@ const SPR_BOSS_VOID = makeSprite({      // 黑暗旗艦
   }
 });
 
+/* ── 第 1–3 關專屬配色：破曉冷藍橙 / 靛紫洋紅 / 石灰青 ── */
+const PAL_M1 = ['#0a1020','#1a2340','#101830','#ff9a4d','#ffe8c8','#ffd48a','#050a14','#ff5a4d','#68e8a0','#c07bff'];
+const PAL_M2 = ['#08041a','#2f1a80','#1d1052','#7c48ff','#ffd6f5','#ff5fd0','#05030f','#ff2f6a','#4dffd6','#c07bff'];
+const PAL_M3 = ['#0c1413','#2b3a3a','#1b2625','#68c8b0','#d8e8e0','#a8f0dc','#070d0c','#ff4d5f','#68e8a0','#9fb8b0'];
+/* 第 4–6 關：銅金深褐 / 鏡面青白 / 青綠同心圓 */
+const PAL_M4 = ['#1b0e05','#6b3a1a','#4a2a12','#c88a3c','#f0d8a8','#e8b862','#0a0603','#ff4d5f','#68e8a0','#c07bff'];
+/* M5 的 [9] 專用半透明青：mirror5 下半倒影（raster 直接當 fillStyle 用，所以可以帶 alpha） */
+const PAL_M5 = ['#050d16','#1a4a6a','#0a1626','#3ad8ff','#e8f8ff','#7ae8ff','#03070c','#ff4d6d','#68e8a0','rgba(58,216,255,0.42)'];
+const PAL_M6 = ['#04140f','#0f5a4a','#082a24','#2fe0b8','#c8fff0','#68f0d0','#030d0a','#ff4d5f','#68e8a0','#7ae8ff'];
+
+/* ── 邪惡戰機（第 1–9 關共 27 隻）──────────────────────────
+   統一語言：黑輪廓 + 深色機身 + 紅色敵意核心 + 尾部暖色引擎，令玩家戰機的亮色一眼分得出。
+   機首一律朝下（最後一行），機翼左右展開；三關一組只靠翼型 + 配色分辨。
+   halfW[y] = 第 y 行半翼展（對稱）：行 0 = 機尾，最後一行 = 機首。 */
+function paintEvilJet(g, cx, I, hw, w, h){
+  /* 所有細節都夾在該行翼展之內，唔會畫出剪影之外 */
+  const R = (y, x0, x1, c) => {
+    if(y < 0 || y >= h) return;
+    x0 = Math.max(-hw[y], x0); x1 = Math.min(hw[y], x1);
+    if(x1 >= x0) g.hline(cx + x0, cx + x1, y, I[c]);
+  };
+  for(let y = 0; y < h; y++) R(y, -hw[y], hw[y], 'k');          /* 黑輪廓 */
+  for(let y = 0; y < h; y++){                                   /* 機翼暗、機身脊亮 → 一眼讀出左右兩翼 */
+    const e = hw[y] - 1;
+    if(e < 1) continue;
+    R(y, -e, e, 'D');
+    if(e > 2) R(y, -2, 2, 'B');
+  }
+  for(let y = 0; y < h; y++){                                   /* 左翼前緣受光 */
+    const e = hw[y] - 1;
+    if(e >= 2) R(y, -e, -e, 'c');
+  }
+  let wy = 0;                                                   /* 翼尖白熱燈：最闊的一行 */
+  for(let y = 1; y < h; y++) if(hw[y] > hw[wy]) wy = y;
+  R(wy, -hw[wy], -hw[wy], 'w'); R(wy, hw[wy], hw[wy], 'w');
+  const cy = Math.round(h * 0.45);                              /* 紅色敵意核心 */
+  R(cy, -2, 2, 'k'); R(cy + 1, -2, 2, 'k');
+  R(cy, -1, 1, 'r'); R(cy + 1, -1, 1, 'r');
+  R(0, -2, -2, 'y'); R(0, 2, 2, 'y');                           /* 尾部雙引擎焰 */
+  R(1, -1, -1, 'y'); R(1, 1, 1, 'y');
+  R(2, -1, -1, 'y'); R(2, 1, 1, 'y');
+  R(h - 1, 0, 0, 'w');                                          /* 機首亮尖 */
+}
+function jetSprite(halfW){ return { halfW: halfW, paint: paintEvilJet }; }
+
+/* ── 第 1 關「數字黎明」：簡潔幾何三角翼 ── */
+const SPR_NUM1 = makeSprite(jetSprite(      /* 攔截者：短三角翼（17×15） */
+  [2,2,3,4,6,7,8,8,7,6,5,3,2,1,0]));
+const SPR_DICE1 = makeSprite(jetSprite(     /* 偵察機：窄身長機首（17×16） */
+  [2,3,3,5,7,8,8,8,7,6,5,4,3,2,1,0]));
+const SPR_RULER1 = makeSprite(jetSprite(    /* 中型截擊機（19×16） */
+  [2,3,4,6,8,9,9,9,8,7,6,5,4,3,1,0]));
+/* ── 第 2 關「雙軌星域」：對稱雙翼 ── */
+const SPR_OMEGA2 = makeSprite(jetSprite(    /* 雙翼機（17×15） */
+  [2,2,3,5,7,8,8,7,6,5,4,3,2,1,0]));
+const SPR_PRISM2 = makeSprite(jetSprite(    /* 細長高速機（17×17） */
+  [1,2,3,4,6,8,8,8,8,7,6,5,4,3,2,1,0]));
+const SPR_GYRO2 = makeSprite(jetSprite(     /* 寬翼盤旋機（19×17） */
+  [2,2,4,6,8,9,9,9,8,7,6,5,4,3,2,1,0]));
+/* ── 第 3 關「碎分帶」：短促銳角翼 ── */
+const SPR_SHARD3 = makeSprite(jetSprite(    /* 輕型三角機（17×14） */
+  [1,2,3,5,7,8,8,7,5,4,3,2,1,0]));
+const SPR_CRACK3 = makeSprite(jetSprite(    /* 中翼突擊機（17×16） */
+  [2,3,4,6,8,8,8,7,6,5,4,3,3,2,1,0]));
+const SPR_DRILL3 = makeSprite(jetSprite(    /* 長機首俯衝機（19×18） */
+  [2,3,4,5,7,8,9,9,8,7,6,5,4,4,3,2,1,0]));
+
+/* ── 第 1–3 關專屬 Boss（繪製固定 ×2，即 94–98px 寬，畫面 320px 內唔會爆邊） ── */
+const SPR_BOSS_TOWER = makeSprite({     // 訓練塔：5 層方塊塔 + 頂部紅核心（47×56）
+  halfW: hwOf(23, 56),
+  paint(g, cx, I, hw, w, h){
+    const layers = [
+      { y: 44, hh: 12, bhw: 23 },
+      { y: 34, hh: 10, bhw: 19 },
+      { y: 25, hh: 9,  bhw: 15 },
+      { y: 17, hh: 8,  bhw: 11 },
+      { y: 10, hh: 7,  bhw: 8 }
+    ];
+    for(const L of layers){
+      g.rect(cx - L.bhw, L.y, L.bhw * 2 + 1, L.hh, I.B);
+      g.hline(cx - L.bhw, cx + L.bhw, L.y, I.c);                /* 受光頂邊 */
+      g.hline(cx - L.bhw, cx + L.bhw, L.y + L.hh - 1, I.k);     /* 層底陰影 */
+      g.vline(cx - L.bhw, L.y + 1, L.y + L.hh - 2, I.D);
+      g.vline(cx + L.bhw, L.y + 1, L.y + L.hh - 2, I.D);
+      g.hline(cx - 3, cx + 3, L.y + 2, I.D);                    /* 中央窗帶 */
+    }
+    g.rect(cx - 2, 0, 5, 12, I.B);         /* 塔尖支柱 */
+    g.line(cx - 20, 12, cx - 23, 2, I.c);  /* 斜拉天線 */
+    g.line(cx + 20, 12, cx + 23, 2, I.c);
+    g.ell(cx, 6, 5, 5, I.r, true);         /* 頂部紅核心 */
+    g.ell(cx, 6, 3, 3, I.w, true);
+    g.rect(cx - 6, 52, 5, 3, I.D);         /* 底座推進器 */
+    g.rect(cx + 2, 52, 5, 3, I.D);
+    g.hline(cx - 6, cx - 2, 55, I.c);
+    g.hline(cx + 2, cx + 6, 55, I.c);
+  }
+});
+const SPR_BOSS_TWIN = makeSprite({      // 雙子核心：兩個連體核心 + 中間能量橋（49×54）
+  halfW: hwOf(24, 54),
+  paint(g, cx, I, hw, w, h){
+    const cy = 26;
+    for(let i = 0; i < 20; i++){           /* 外環軌道 */
+      const a = i / 20 * 6.283;
+      g.rect(cx + Math.cos(a) * 22 - 0.5, cy + Math.sin(a) * 25 - 0.5, 2, 2, I.D);
+    }
+    for(const sx of [-1, 1]){              /* 左右核心艙 */
+      const bx = cx + sx * 13;
+      g.ell(bx, cy, 10, 12, I.B, true);
+      g.ell(bx, cy, 8, 10, I.D, true);
+      g.ell(bx, cy, 5, 6, I.c, true);
+      g.ell(bx, cy, 3, 3, I.y, true);
+      g.rect(bx - 1, cy - 1, 2, 2, I.w);
+      g.vline(bx, cy - 12, cy - 8, I.c);   /* 核心軸 */
+      g.vline(bx, cy + 8, cy + 12, I.c);
+    }
+    g.rect(cx - 12, cy - 2, 25, 5, I.D);   /* 連桿 */
+    g.rect(cx - 4, cy - 4, 9, 9, I.c);     /* 中間能量橋 */
+    g.hline(cx - 3, cx + 3, cy, I.w);
+    g.rect(cx, cy - 1, 1, 3, I.y);
+    g.line(cx - 23, 14, cx - 18, 22, I.c); /* 側翼尖刺 */
+    g.line(cx + 23, 14, cx + 18, 22, I.c);
+  }
+});
+const SPR_BOSS_SPLIT = makeSprite({     // 碎晶母體：中央晶核 + 周圍 6 片懸浮碎片（49×52）
+  halfW: hwOf(24, 52),
+  paint(g, cx, I, hw, w, h){
+    const cy = 26;
+    for(let y = -12; y <= 12; y++){         /* 中央菱晶 */
+      const k = Math.round((12 - Math.abs(y)) * 0.62);
+      g.hline(cx - k, cx + k, cy + y, Math.abs(y) > 8 ? I.D : I.B);
+    }
+    g.line(cx, cy - 12, cx + 8, cy, I.c);   /* 青邊棱線 */
+    g.line(cx + 8, cy, cx, cy + 12, I.c);
+    g.line(cx, cy + 12, cx - 8, cy, I.c);
+    g.line(cx - 8, cy, cx, cy - 12, I.c);
+    g.ell(cx, cy, 4, 4, I.w, true);         /* 晶核 */
+    g.ell(cx, cy, 2, 2, I.c, true);
+    for(let i = 0; i < 6; i++){             /* 6 片懸浮碎片 */
+      const a = i / 6 * 6.283 - 1.5708;
+      const sx = cx + Math.cos(a) * 18, sy = cy + Math.sin(a) * 19;
+      g.line(sx - 3, sy - 2, sx + 3, sy - 3, I.c);
+      g.line(sx + 3, sy - 3, sx + 2, sy + 3, I.c);
+      g.line(sx + 2, sy + 3, sx - 3, sy - 2, I.c);
+      g.rect(sx - 1, sy - 1, 2, 2, I.w);
+    }
+  }
+});
+
+/* ── 第 4 關「量度邊疆」：厚重裝甲平直翼 ── */
+const SPR_SQUARE4 = makeSprite(jetSprite(   /* 裝甲強擊機：平直厚翼（17×15） */
+  [3,3,5,8,8,8,8,8,8,8,7,6,4,2,0]));
+const SPR_PROT4 = makeSprite(jetSprite(     /* 重裝砲艇：翼展 19（19×16） */
+  [3,3,4,7,9,9,9,9,9,9,8,7,6,4,2,0]));
+const SPR_SCALE4 = makeSprite(jetSprite(    /* 巨型運輸機：方肩寬體（19×16） */
+  [2,3,5,8,9,9,9,9,9,9,9,8,6,4,2,0]));
+
+/* ── 第 5 關「鏡界深空」：對稱裝甲翼 ── */
+const SPR_MIRROR5 = makeSprite(jetSprite(   /* 鏡甲機（17×15） */
+  [2,2,4,7,8,8,8,8,8,8,7,6,4,2,0]));
+const SPR_SHARD5 = makeSprite(jetSprite(    /* 鋸邊突擊機（17×16） */
+  [2,3,5,7,8,8,8,8,8,8,8,7,5,4,2,0]));
+const SPR_PRISM5 = makeSprite(jetSprite(    /* 稜鏡重甲機：翼展 19（19×17） */
+  [2,3,5,8,9,9,9,9,9,9,8,8,6,5,3,2,0]));
+
+/* ── 第 6 關「圓周禁區」：寬體環形翼 ── */
+const SPR_RING6 = makeSprite(jetSprite(     /* 環翼機（17×15） */
+  [3,3,5,8,8,8,8,8,8,7,6,5,3,2,0]));
+const SPR_ORB6 = makeSprite(jetSprite(      /* 球異重甲機（17×16） */
+  [3,3,5,7,8,8,8,8,8,8,8,7,6,4,2,0]));
+const SPR_GEAR6 = makeSprite(jetSprite(     /* 齒輪砲艇：翼展 19（19×17） */
+  [3,4,6,9,9,9,9,9,9,9,9,8,7,5,4,2,0]));
+
+/* ── 第 4–6 關專屬 Boss（繪製固定 ×2，即 94–98px 寬） ── */
+const SPR_BOSS_GAUGE = makeSprite({     // 萬度量角儀：巨型弧形主體 + 中央紅指針 + 兩側刻度滾輪（47×54）
+  halfW: hwOf(23, 54),
+  paint(g, cx, I){
+    const cy = 30;
+    for(let i = 0; i <= 72; i++){          /* 厚壁弧形主體（下凸半圓，line 必須整數座標） */
+      const a = i / 72 * Math.PI;
+      g.line(Math.round(cx + Math.cos(a) * 21), Math.round(cy + Math.sin(a) * 18),
+             Math.round(cx + Math.cos(a) * 15), Math.round(cy + Math.sin(a) * 12), I.B);
+    }
+    for(let i = 0; i <= 36; i++){          /* 外緣銅金受光邊 */
+      const a = i / 36 * Math.PI;
+      g.rect(cx + Math.cos(a) * 21 - 0.5, cy + Math.sin(a) * 18 - 0.5, 2, 2, I.c);
+    }
+    for(let i = 0; i < 17; i++){           /* 弧形刻度線 */
+      const a = (6 + i) / 24 * Math.PI;
+      const k = i % 2 ? 12.8 : 13.6;
+      g.line(Math.round(cx + Math.cos(a) * k), Math.round(cy + Math.sin(a) * (k * 0.86)),
+             Math.round(cx + Math.cos(a) * 14.6), Math.round(cy + Math.sin(a) * 11.7), I.w);
+    }
+    g.hline(cx - 21, cx + 21, cy, I.c);    /* 平頂基準邊 */
+    g.hline(cx - 20, cx + 20, cy + 1, I.D);
+    /* 儀表殼（上半主體）：寬扁機身 + 中央指針窗 */
+    g.line(cx - 6, 8, cx - 12, 1, I.B);        /* 天線斜撐 */
+    g.line(cx + 6, 8, cx + 12, 1, I.B);
+    g.rect(cx - 14, 0, 3, 2, I.c);
+    g.rect(cx + 11, 0, 3, 2, I.c);
+    g.vline(cx, 2, 6, I.D);                    /* 天線桿 */
+    g.rect(cx - 2, 0, 5, 2, I.y);              /* 頂燈 */
+    g.rect(cx - 14, 8, 29, 22, I.B);
+    g.rect(cx - 13, 9, 27, 20, I.D);
+    g.hline(cx - 13, cx + 13, 9, I.c);
+    g.hline(cx - 13, cx + 13, 28, I.c);
+    g.vline(cx - 13, 9, 28, I.c);
+    g.vline(cx + 13, 9, 28, I.c);
+    g.rect(cx - 10, 12, 2, 14, I.k);           /* 兩側刻度條 */
+    g.rect(cx + 9, 12, 2, 14, I.k);
+    for(let y = 13; y <= 25; y += 3){
+      g.rect(cx - 9, y, 1, 1, I.w);
+      g.rect(cx + 9, y, 1, 1, I.w);
+    }
+    g.rect(cx - 1, 8, 3, 21, I.r);             /* 指針窗內的紅指針 */
+    g.rect(cx - 2, 6, 5, 3, I.w);              /* 針頭 */
+    g.rect(cx - 12, 46, 3, 7, I.D);        /* 底部支柱連到排氣口 */
+    g.rect(cx + 10, 46, 3, 7, I.D);
+    g.ell(cx, cy, 5, 5, I.D, true);        /* 指針軸 */
+    g.ell(cx, cy, 3, 3, I.r, true);
+    g.rect(cx - 1, cy - 1, 3, 3, I.w);
+    for(const sx of [-1, 1]){              /* 兩側刻度滾輪 */
+      const bx = cx + sx * 19, by = cy + 8;
+      g.ell(bx, by, 6, 7, I.D, true);
+      g.ell(bx, by, 4, 5, I.k, true);
+      g.hline(bx - 5, bx + 5, by, I.c);
+      g.vline(bx, by - 6, by + 6, I.c);
+      g.rect(bx - 1, by - 1, 3, 3, I.y);
+    }
+    g.hline(cx - 8, cx + 8, 52, I.D);      /* 底部排氣 */
+    g.hline(cx - 5, cx + 5, 53, I.c);
+  }
+});
+const SPR_BOSS_MIRROR = makeSprite({    // 鏡界主宰：左右完全對稱的雙半身 + 中縫發光（49×53）
+  halfW: hwOf(24, 53),
+  paint(g, cx, I){
+    const cy = 26;
+    g.rect(cx - 2, 4, 5, 45, I.k);         /* 中縫光柱底 */
+    g.rect(cx - 1, 5, 3, 43, I.w);
+    g.vline(cx, 4, 49, I.c);
+    for(const sx of [-1, 1]){              /* 左右鏡像半身 */
+      const bx = cx + sx * 11;
+      g.rect(bx - 8, 10, 17, 30, I.B);     /* 主艙 */
+      g.hline(bx - 8, bx + 8, 10, I.c);
+      g.hline(bx - 8, bx + 8, 39, I.D);
+      g.ell(bx, cy, 8, 9, I.D, true);      /* 鏡面圓窗 */
+      g.ell(bx, cy, 6, 7, I.c, true);
+      g.ell(bx, cy, 4, 5, I.k, true);
+      g.rect(bx - 1, cy - 1, 3, 3, I.w);
+      g.line(bx - 5, cy - 5, bx + 4, cy + 5, I.w);   /* 交叉反光 */
+      g.line(bx + 5, cy - 5, bx - 4, cy + 5, I.c);
+      g.rect(sx < 0 ? 1 : cx + 21, 8, 3, 22, I.B);          /* 外側鰭板（貼邊） */
+      g.rect(sx < 0 ? 1 : cx + 21, 10, 1, 18, I.c);
+      g.hline(sx < 0 ? 1 : cx + 21, sx < 0 ? 3 : cx + 23, 8, I.c);
+      g.rect(bx - 6, 40, 13, 9, I.D);      /* 下部尾艙 */
+      g.hline(bx - 6, bx + 6, 40, I.c);
+      g.vline(bx, 41, 48, I.k);
+      g.ell(bx, 45, 3, 3, I.y, true);
+      g.hline(bx - 4, bx + 4, 50, I.c);
+    }
+    g.hline(cx - 10, cx + 10, 2, I.c);     /* 機鼻 */
+    g.rect(cx - 3, 0, 7, 6, I.B);
+    g.rect(cx - 1, 1, 3, 3, I.w);
+    g.hline(cx - 12, cx + 12, 52, I.D);    /* 尾部 */
+  }
+});
+const SPR_BOSS_CIRCLE = makeSprite({    // 圓周核心：三層同心旋轉環 + 中央核心（49×50）
+  halfW: hwOf(24, 50),
+  paint(g, cx, I){
+    const cy = 25;
+    const rings = [
+      { r: 22, col: I.D, gap: 0.5 },       /* 外環 */
+      { r: 17, col: I.c, gap: 1.7 },       /* 中環 */
+      { r: 12, col: I.B, gap: 2.9 }        /* 內環，缺口角度各異 → 旋轉感 */
+    ];
+    for(const R of rings){
+      for(let i = 0; i < 96; i++){
+        const a = i / 96 * 6.283;
+        const dd = Math.abs(a - R.gap);
+        if(dd < 0.12 || dd > 6.283 - 0.12) continue;   /* 環缺口 */
+        g.rect(cx + Math.cos(a) * R.r - 1, cy + Math.sin(a) * R.r - 1, 3, 3, R.col);
+      }
+    }
+    for(let i = 0; i < 8; i++){            /* 八輻條（line 必須整數座標） */
+      const a = i / 8 * 6.283;
+      g.line(Math.round(cx + Math.cos(a) * 4), Math.round(cy + Math.sin(a) * 4),
+             Math.round(cx + Math.cos(a) * 11), Math.round(cy + Math.sin(a) * 11), I.c);
+    }
+    for(let i = 0; i < 12; i++){           /* 外圍刻度釘 */
+      const a = i / 12 * 6.283;
+      g.rect(cx + Math.cos(a) * 23 - 1, cy + Math.sin(a) * 23 - 1, 2, 2, I.c);
+    }
+    g.ell(cx, cy, 6, 6, I.D, true);        /* 中央核心 */
+    g.ell(cx, cy, 4, 4, I.c, true);
+    g.ell(cx, cy, 2, 2, I.w, true);
+    g.vline(cx, 1, 3, I.c);                /* 上下導航點 */
+    g.vline(cx, 46, 48, I.c);
+  }
+});
+
+/* ── 第 7–9 關專屬配色：三色分層 / 暗紅裝甲 / 金紫王權 ── */
+const PAL_M7 = ['#101830','#4a7cff','#233a80','#a05cff','#e8f0ff','#2fe0b8','#070c18','#ff4d5f','#2fe0b8','#a05cff'];
+const PAL_M8 = ['#14080a','#8a1a24','#3a1018','#ff4a4a','#ffd8d8','#ff9a4d','#0a0406','#ff4d5f','#68e8a0','#c07bff'];
+const PAL_M9 = ['#1a0a2a','#c8a020','#2a1240','#7a3ad8','#fffbe8','#ffe89a','#100518','#ff4d5f','#68e8a0','#7a3ad8'];
+
+/* ── 第 7 關「三環試煉」：後掠長尖翼 ── */
+const SPR_RINGLET7 = makeSprite(jetSprite(  /* 三翼機（17×16） */
+  [1,4,7,8,8,8,7,7,6,6,5,4,4,3,2,0]));
+const SPR_TRIAD7 = makeSprite(jetSprite(    /* 三叉尖翼機：翼展 19（19×16） */
+  [2,3,6,9,9,9,8,8,7,7,6,6,5,4,2,0]));
+const SPR_SPIRAL7 = makeSprite(jetSprite(   /* 長翼旋擊機：翼展 19（19×18） */
+  [1,3,6,9,9,9,9,8,8,7,7,6,6,5,4,3,2,0]));
+
+/* ── 第 8 關「暗翼艦隊」：厚重尖翼、暗紅裝甲 ── */
+const SPR_WING8 = makeSprite(jetSprite(     /* 後掠尖翼機：翼展 19（19×16） */
+  [2,4,7,9,9,9,9,8,8,7,6,5,5,4,2,0]));
+const SPR_TURRET8 = makeSprite(jetSprite(   /* 重砲艇：方肩尖翼（19×17） */
+  [3,4,7,9,9,9,9,9,8,8,7,6,6,5,4,3,0]));
+const SPR_CARRIER8 = makeSprite(jetSprite(  /* 空母旗艦：超寬體（19×18） */
+  [3,4,8,9,9,9,9,9,9,8,8,7,7,6,5,4,3,0]));
+
+/* ── 第 9 關「終焉王座」：華麗尖銳長翼 ── */
+const SPR_HERALD9 = makeSprite(jetSprite(   /* 傳令機（17×16） */
+  [1,3,6,8,8,8,8,7,7,6,6,5,4,3,2,0]));
+const SPR_BLADE9 = makeSprite(jetSprite(    /* 刃翼長機：翼展 19（19×17） */
+  [1,3,6,9,9,9,9,8,8,7,6,5,5,4,3,2,0]));
+const SPR_CROWN9 = makeSprite(jetSprite(    /* 冠翼旗艦：翼展 19（19×18） */
+  [2,5,8,9,9,9,9,8,8,7,7,6,6,5,4,3,2,0]));
+
+/* ── 第 1–9 關追加雜兵：機械／賽博／生物機械（每關 2 隻，寬 17–19px，高 16–20px）──
+   四款殼型共用同一套視覺語言：黑輪廓 + 深色裝甲 + 脊線 + 紅色敵意核心。 */
+function paintMech(style){
+  return function(g, cx, I, hw, w, h){
+    for(let y = 0; y < h; y++) g.hline(cx - hw[y], cx + hw[y], y, 'k');      /* 黑輪廓 */
+    for(let y = 1; y < h - 1; y++){                                          /* 裝甲暗、脊線亮 */
+      const e = hw[y] - 1;
+      if(e < 1) continue;
+      g.hline(cx - e, cx + e, y, 'D');
+      if(e > 2) g.hline(cx - 2, cx + 2, y, 'B');
+    }
+    const cy = Math.round(h * 0.44);
+    if(style === 'beetle'){                                                  /* 甲蟲：鞘翅分節 + 機首雙顎 */
+      g.vline(cx, cy - 4, h - 3, 'k');
+      for(let y = cy - 3; y < h - 4; y += 2){
+        g.hline(cx - hw[y] + 2, cx - 3, y, 'k');
+        g.hline(cx + 3, cx + hw[y] - 2, y, 'k');
+      }
+      g.line(cx - 2, h - 3, cx - 5, h - 1, 'c');
+      g.line(cx + 2, h - 3, cx + 5, h - 1, 'c');
+      g.rect(cx - 1, 2, 3, 2, 'w');
+    } else if(style === 'legs'){                                             /* 多足：三對節肢 + 關節燈 */
+      for(let i = 0; i < 3; i++){
+        const y = Math.min(h - 3, cy - 3 + i * 3);
+        g.line(cx - hw[y] + 1, y, cx - hw[y], y + 2, 'c');
+        g.line(cx + hw[y] - 1, y, cx + hw[y], y + 2, 'c');
+        g.rect(cx - hw[y] - 1, y + 2, 1, 1, 'w');
+        g.rect(cx + hw[y] + 1, y + 2, 1, 1, 'w');
+      }
+      g.rect(cx - 1, 1, 3, 3, 'B');
+    } else if(style === 'eye'){                                              /* 懸浮眼球：鞏膜環 + 瞳孔 + 三衛星 */
+      g.ell(cx, cy, 4, 4, 'k', true);
+      g.ell(cx, cy, 3, 3, 'c', true);
+      for(let i = 0; i < 3; i++){
+        const a = i / 3 * 6.283;
+        g.rect(Math.round(cx + Math.cos(a) * 6), Math.round(cy + Math.sin(a) * 6), 1, 1, 'y');
+      }
+    } else {                                                                 /* 能量生命體：能量弧 + 雙極核心 */
+      for(let i = 0; i < 4; i++){
+        const y = Math.min(h - 2, cy - 4 + i * 3);
+        g.hline(cx - hw[y] + 2, cx - 2, y, 'p');
+        g.hline(cx + 2, cx + hw[y] - 2, y, 'p');
+      }
+      g.ell(cx, cy - 5, 2, 2, 'c', true);
+      g.ell(cx, cy + 5, 2, 2, 'c', true);
+    }
+    g.ell(cx, cy, 3, 2, 'k', true);                                          /* 紅色敵意核心 */
+    g.ell(cx, cy, 2, 1, 'r', true);
+    g.rect(cx, cy, 1, 1, 'w');
+  };
+}
+const mkMech = (hw, style) => makeSprite({ halfW: hw, paint: paintMech(style) });
+
+/* 第 1 關 · 冷藍 */
+const SPR_SCARAB1 = mkMech([2,3,4,6,7,8,8,8,8,7,7,6,6,5,4,2], 'beetle');       /* 甲蟲裝甲（17×16） */
+const SPR_SENTRY1 = mkMech([1,2,4,6,7,8,8,8,8,8,7,6,5,4,3,1], 'eye');          /* 哨戒眼球（17×16） */
+/* 第 2 關 · 靛紫 */
+const SPR_WIDOW2 = mkMech([3,4,6,8,9,9,9,9,9,8,8,7,6,5,4,3,1], 'legs');        /* 多足織手（19×17） */
+const SPR_IRIS2 = mkMech([2,3,5,7,8,8,8,8,8,8,7,6,5,4,2,1], 'eye');            /* 虹膜浮游體（17×16） */
+/* 第 3 關 · 石灰青 */
+const SPR_CRAWLER3 = mkMech([2,3,5,7,8,8,8,8,8,7,7,6,6,5,4,2,1], 'legs');       /* 節肢爬行者（17×17） */
+const SPR_PLASMA3 = mkMech([2,3,5,7,8,8,8,8,8,8,8,7,7,6,5,4,3,1], 'energy');    /* 等離子體（17×18） */
+/* 第 4 關 · 銅金 */
+const SPR_MANDIBLE4 = mkMech([3,4,6,8,9,9,9,9,9,9,8,8,7,6,5,4,3,1], 'beetle');  /* 雙顎甲蟲（19×18） */
+const SPR_DRONE4 = mkMech([2,4,6,7,8,8,8,8,8,7,7,6,5,4,3,1], 'legs');          /* 四足工蜂（17×16） */
+/* 第 5 關 · 鏡面青 */
+const SPR_WEAVER5 = mkMech([3,5,7,8,9,9,9,9,9,8,8,8,7,6,5,4,3,1], 'legs');     /* 六足織機（19×18） */
+const SPR_LENS5 = mkMech([2,3,5,6,8,8,8,8,8,8,7,6,5,4,2,1], 'eye');            /* 透鏡眼（17×16） */
+/* 第 6 關 · 青綠 */
+const SPR_TICK6 = mkMech([2,3,5,6,8,8,8,8,8,8,7,6,6,5,4,2,1], 'beetle');       /* 裝甲蜱（17×17） */
+const SPR_SPORE6 = mkMech([3,4,6,8,9,9,9,9,9,8,8,7,6,5,4,3,1], 'energy');      /* 孢子能量體（19×17） */
+/* 第 7 關 · 三色 */
+const SPR_TRIPOD7 = mkMech([3,4,6,8,9,9,9,9,9,9,8,7,7,6,5,3,2,1], 'legs');     /* 三足機兵（19×18） */
+const SPR_CYCLOPS7 = mkMech([3,4,6,8,9,9,9,9,9,9,8,8,7,6,5,4,2,1], 'eye');     /* 獨眼巨人（19×18） */
+/* 第 8 關 · 暗紅黑 */
+const SPR_REAPER8 = mkMech([2,4,6,8,9,9,9,9,9,9,9,8,8,7,6,5,4,3,1], 'beetle'); /* 收割甲蟲（19×19） */
+const SPR_CRAWLER8 = mkMech([2,3,5,7,8,8,8,8,8,8,7,7,6,5,4,3,2,1], 'legs');    /* 深淵爬行者（17×18） */
+/* 第 9 關 · 金紫 */
+const SPR_GAZER9 = mkMech([2,4,6,8,9,9,9,9,9,9,9,8,8,7,6,5,4,2,1], 'eye');     /* 凝視之眼（19×19） */
+const SPR_ORB9 = mkMech([3,5,7,8,9,9,9,9,9,9,9,9,8,8,7,6,5,4,3,1], 'energy');  /* 王座核心（19×20） */
+
+/* ── 第 7–9 關 Boss ── */
+const SPR_BOSS_TRIAL = makeSprite({     // 三環核心：三層同心環各自不同顏色 + 中央核心（51×50）
+  halfW: hwOf(25, 50),
+  paint(g, cx, I){
+    const cy = 24;
+    const rings = [
+      { r2: 529, t: 96, col: I.B },     /* 外環：藍 */
+      { r2: 289, t: 66, col: I.c },     /* 中環：紫 */
+      { r2: 121, t: 36, col: I.g }      /* 內環：綠 */
+    ];
+    for(const R of rings){
+      for(let y = 0; y < 50; y++){
+        const dy = y - cy, a = R.r2 - dy * dy;
+        if(a < 0) continue;
+        const b = a - R.t;
+        const ko = Math.sqrt(a), ki = b > 0 ? Math.sqrt(b) : 0;
+        g.hline(cx - ko, cx - ki, y, R.col);
+        g.hline(cx + ki, cx + ko, y, R.col);
+      }
+    }
+    for(let i = 0; i < 8; i++){         /* 八輻條 */
+      const a = i / 8 * 6.283;
+      g.line(Math.round(cx + Math.cos(a) * 6), Math.round(cy + Math.sin(a) * 6),
+             Math.round(cx + Math.cos(a) * 16), Math.round(cy + Math.sin(a) * 16), I.D);
+    }
+    for(let i = 0; i < 12; i++){        /* 外圍刻度釘 */
+      const a = i / 12 * 6.283;
+      g.rect(cx + Math.cos(a) * 23 - 1, cy + Math.sin(a) * 23 - 1, 2, 2, I.y);
+    }
+    g.ell(cx, cy, 8, 8, I.D, true);     /* 中央核心 */
+    g.ell(cx, cy, 6, 6, I.c, true);
+    g.ell(cx, cy, 3, 3, I.w, true);
+  }
+});
+const SPR_BOSS_ARMADA = makeSprite({    // 多砲塔旗艦：艦橋 + 4 砲塔 + 飛行甲板（51×58）
+  halfW: hwOf(25, 58),
+  paint(g, cx, I){
+    g.rect(cx - 20, 14, 41, 22, I.B);                   /* 主艦體 */
+    g.hline(cx - 20, cx + 20, 14, I.c);
+    g.hline(cx - 20, cx + 20, 35, I.D);
+    for(let i = 0; i < 8; i++){                         /* 艦首收窄 */
+      const half = 20 - i * 2;
+      g.hline(cx - half, cx + half, 36 + i, I.B);
+      g.rect(cx - half, 36 + i, 2, 1, I.c);
+      g.rect(cx + half - 1, 36 + i, 2, 1, I.c);
+    }
+    g.rect(cx - 7, 4, 15, 11, I.D);                     /* 艦橋 */
+    g.hline(cx - 7, cx + 7, 4, I.c);
+    g.rect(cx - 5, 6, 11, 3, I.c);                      /* 窗帶 */
+    g.rect(cx - 5, 6, 11, 1, I.w);
+    g.vline(cx, 0, 4, I.D);                             /* 天線 */
+    g.rect(cx, 0, 1, 1, I.r);
+    for(const T of [[-13, 20], [13, 20], [-13, 29], [13, 29]]){   /* 四砲塔 */
+      g.rect(cx + T[0] - 3, T[1], 7, 7, I.D);
+      g.rect(cx + T[0] - 2, T[1] + 1, 5, 5, I.B);
+      g.rect(cx + T[0] - 1, T[1] + 6, 3, 4, I.B);       /* 砲管 */
+      g.rect(cx + T[0] - 1, T[1] + 9, 3, 1, I.r);
+    }
+    for(let x = -17; x <= 15; x += 4) g.hline(cx + x, cx + x + 1, 33, I.c);  /* 起降線 */
+    g.rect(cx - 12, 50, 5, 4, I.D);                     /* 尾焰 */
+    g.rect(cx + 7, 50, 5, 4, I.D);
+    g.hline(cx - 12, cx - 8, 53, I.r);
+    g.hline(cx + 7, cx + 11, 53, I.r);
+  }
+});
+const SPR_BOSS_KING = makeSprite({      // 機械人型君王：王冠、肩甲、胸口紅核心、炮臂刃臂、背後雙翼（51×60）
+  halfW: hwOf(25, 60),
+  paint(g, cx, I){
+    for(let i = 0; i < 14; i++){                        /* 背後雙翼 */
+      const y = 12 + i, half = 8 + i;
+      g.hline(cx - half, cx - half + 3, y, I.c);
+      g.hline(cx + half - 3, cx + half, y, I.c);
+    }
+    g.rect(cx - 9, 6, 19, 4, I.B);                      /* 王冠 */
+    g.hline(cx - 9, cx + 9, 6, I.y);
+    for(let i = -1; i <= 1; i++){
+      const x = cx + i * 8;
+      g.line(x, 6, x, 1, I.y);
+      g.rect(x - 1, 4, 3, 2, I.y);
+      g.rect(x, 1, 1, 2, I.w);
+    }
+    g.rect(cx - 1, 2, 3, 1, I.r);                       /* 冠心紅寶 */
+    g.rect(cx - 6, 10, 13, 8, I.D);                     /* 頭 */
+    g.rect(cx - 5, 11, 11, 4, I.k);
+    g.rect(cx - 4, 12, 3, 2, I.y);                      /* 金眼 */
+    g.rect(cx + 2, 12, 3, 2, I.y);
+    g.rect(cx - 14, 18, 9, 7, I.B);                     /* 肩甲 */
+    g.rect(cx + 6, 18, 9, 7, I.B);
+    g.hline(cx - 14, cx - 6, 18, I.y);
+    g.hline(cx + 6, cx + 14, 18, I.y);
+    g.rect(cx - 7, 20, 15, 20, I.B);                    /* 軀幹 */
+    g.rect(cx - 5, 22, 11, 15, I.D);
+    g.ell(cx, 28, 4, 4, I.r, true);                     /* 胸口紅核心 */
+    g.ell(cx, 28, 2, 2, I.w, true);
+    g.rect(cx - 17, 24, 5, 14, I.B);                    /* 左臂：炮 */
+    g.rect(cx - 16, 38, 3, 8, I.D);
+    g.rect(cx - 16, 45, 3, 2, I.r);
+    g.rect(cx + 12, 24, 5, 14, I.B);                    /* 右臂：刃 */
+    g.line(cx + 16, 38, cx + 22, 54, I.y);
+    g.line(cx + 15, 38, cx + 21, 54, I.c);
+    g.rect(cx - 8, 40, 17, 5, I.D);                     /* 腰 */
+    g.rect(cx - 7, 45, 6, 12, I.B);                     /* 腿 */
+    g.rect(cx + 1, 45, 6, 12, I.B);
+    g.hline(cx - 7, cx - 2, 56, I.c);
+    g.hline(cx + 1, cx + 6, 56, I.c);
+  }
+});
+
 /* ── 建立 raster 快取 ── */
 const GFX = {
   falcon:   raster(SPR_FALCON, PAL_JET1),
@@ -1019,7 +1712,56 @@ const GFX = {
   bossGeo:  raster(SPR_BOSS_GEO, PAL_MATH),
   bossReactor: raster(SPR_BOSS_REACTOR, PAL_SCI),
   bossColossus: raster(SPR_BOSS_COLOSSUS, PAL_HUM),
-  bossVoid: raster(SPR_BOSS_VOID, PAL_VOID)
+  bossVoid: raster(SPR_BOSS_VOID, PAL_VOID),
+  /* 第 1–3 關專屬敵人（各自配色，同通用 16 隻唔會撞色） */
+  num1:     raster(SPR_NUM1, PAL_M1),
+  dice1:    raster(SPR_DICE1, PAL_M1),
+  ruler1:   raster(SPR_RULER1, PAL_M1),
+  omega2:   raster(SPR_OMEGA2, PAL_M2),
+  prism2:   raster(SPR_PRISM2, PAL_M2),
+  gyro2:    raster(SPR_GYRO2, PAL_M2),
+  shard3:   raster(SPR_SHARD3, PAL_M3),
+  crack3:   raster(SPR_CRACK3, PAL_M3),
+  drill3:   raster(SPR_DRILL3, PAL_M3),
+  bossTower: raster(SPR_BOSS_TOWER, PAL_M1),
+  bossTwin:  raster(SPR_BOSS_TWIN, PAL_M2),
+  bossSplit: raster(SPR_BOSS_SPLIT, PAL_M3),
+  /* 第 4–6 關專屬敵人 */
+  square4:  raster(SPR_SQUARE4, PAL_M4),
+  protractor4: raster(SPR_PROT4, PAL_M4),
+  scale4:   raster(SPR_SCALE4, PAL_M4),
+  mirror5:  raster(SPR_MIRROR5, PAL_M5),
+  shard5:   raster(SPR_SHARD5, PAL_M5),
+  prism5:   raster(SPR_PRISM5, PAL_M5),
+  ring6:    raster(SPR_RING6, PAL_M6),
+  orb6:     raster(SPR_ORB6, PAL_M6),
+  gear6:    raster(SPR_GEAR6, PAL_M6),
+  bossGauge: raster(SPR_BOSS_GAUGE, PAL_M4),
+  bossMirror: raster(SPR_BOSS_MIRROR, PAL_M5),
+  bossCircle: raster(SPR_BOSS_CIRCLE, PAL_M6),
+  /* 第 7–9 關專屬敵人 */
+  ringlet7: raster(SPR_RINGLET7, PAL_M7),
+  triad7:   raster(SPR_TRIAD7, PAL_M7),
+  spiral7:  raster(SPR_SPIRAL7, PAL_M7),
+  wing8:    raster(SPR_WING8, PAL_M8),
+  turret8:  raster(SPR_TURRET8, PAL_M8),
+  carrier8: raster(SPR_CARRIER8, PAL_M8),
+  herald9:  raster(SPR_HERALD9, PAL_M9),
+  blade9:   raster(SPR_BLADE9, PAL_M9),
+  crown9:   raster(SPR_CROWN9, PAL_M9),
+  /* 第 1–9 關追加雜兵（機械／賽博／生物機械） */
+  scarab1: raster(SPR_SCARAB1, PAL_M1), sentry1: raster(SPR_SENTRY1, PAL_M1),
+  widow2: raster(SPR_WIDOW2, PAL_M2), iris2: raster(SPR_IRIS2, PAL_M2),
+  crawler3: raster(SPR_CRAWLER3, PAL_M3), plasma3: raster(SPR_PLASMA3, PAL_M3),
+  mandible4: raster(SPR_MANDIBLE4, PAL_M4), drone4: raster(SPR_DRONE4, PAL_M4),
+  weaver5: raster(SPR_WEAVER5, PAL_M5), lens5: raster(SPR_LENS5, PAL_M5),
+  tick6: raster(SPR_TICK6, PAL_M6), spore6: raster(SPR_SPORE6, PAL_M6),
+  tripod7: raster(SPR_TRIPOD7, PAL_M7), cyclops7: raster(SPR_CYCLOPS7, PAL_M7),
+  reaper8: raster(SPR_REAPER8, PAL_M8), crawler8: raster(SPR_CRAWLER8, PAL_M8),
+  gazer9: raster(SPR_GAZER9, PAL_M9), orb9: raster(SPR_ORB9, PAL_M9),
+  bossTrial:  raster(SPR_BOSS_TRIAL, PAL_M7),
+  bossArmada: raster(SPR_BOSS_ARMADA, PAL_M8),
+  bossKing:   raster(SPR_BOSS_KING, PAL_M9)
 };
 
 /* ── 戰機資料 ── */
@@ -1030,11 +1772,89 @@ const SHIPS = [
 ];
 
 /* ── 敵人資料 ── */
-/* 敵彈色：一律暖色系（紅／橙／金），玩家永遠不會看到冷色敵彈 */
+/* 敵彈色＝行為（色相全部 0°–150° 暖色帶，唔會同玩家武器色混淆） */
+const BCOL = {
+  line:  '#ff4d4d',   /* 直線高速 */
+  slow:  '#ff9f40',   /* 慢速大彈／散開 */
+  spin:  '#ffe04d',   /* 環形／旋轉 */
+  burst: '#b6ff3d',   /* 停留後爆 */
+  track: '#4dffa6'    /* 追蹤 */
+};
+/* ECOL：以彈型為 key（光暈貼圖表 + 舊呼叫點用），值一律指向五個行為色 */
 const ECOL = {
-  wave: '#ff6b52', mine: '#ffb020', ring: '#ff3b30', spiral: '#ff8a2b',
-  cross: '#ffc61a', stream: '#ff5a2e', sniper: '#ff2d55',
-  fan3: '#ffa02b', fan5: '#ffc233', aim: '#ff4d3d', spread: '#ff7a1a'
+  sniper: BCOL.line, aim: BCOL.line, stream: BCOL.line, drop: BCOL.line, pair: BCOL.line,
+  spread: BCOL.slow, wave: BCOL.slow, fan3: BCOL.slow, fan5: BCOL.slow,
+  aimed5: BCOL.slow, triple: BCOL.slow,
+  ring: BCOL.spin, spiral: BCOL.spin, spiral2: BCOL.spin, cross: BCOL.spin, flower: BCOL.spin,
+  mine: BCOL.burst, chase: BCOL.track
+};
+/* 每款敵人＝一個固定簽名攻擊（唔再隨機換彈型，玩家可重複學習） */
+const FOE_ATK = {
+  plus:    { pat: 'aimed5',  col: BCOL.slow  },
+  div:     { pat: 'stream',  col: BCOL.line  },
+  frac:    { pat: 'ring',    col: BCOL.spin  },
+  atom:    { pat: 'spiral2', col: BCOL.spin  },
+  flask:   { pat: 'spread',  col: BCOL.slow  },
+  cell:    { pat: 'cross',   col: BCOL.spin  },
+  sine:    { pat: 'fan3',    col: BCOL.slow  },
+  dna:     { pat: 'spiral',  col: BCOL.spin  },
+  compass: { pat: 'flower',  col: BCOL.spin  },
+  scroll:  { pat: 'sniper',  col: BCOL.line  },
+  lantern: { pat: 'fan5',    col: BCOL.slow  },
+  gate:    { pat: 'mine',    col: BCOL.burst },
+  void:    { pat: 'chase',   col: BCOL.track },
+  cube:    { pat: 'drop',    col: BCOL.line  },
+  magnet:  { pat: 'chase',   col: BCOL.track },
+  column:  { pat: 'triple',  col: BCOL.slow  },
+  /* 第 1–3 關專屬敵人簽名彈型 */
+  num1:    { pat: 'aim',     col: BCOL.line  },
+  dice1:   { pat: 'mine',    col: BCOL.burst },
+  ruler1:  { pat: 'sniper',  col: BCOL.line  },
+  omega2:  { pat: 'pair',    col: BCOL.line  },
+  prism2:  { pat: 'spread',  col: BCOL.slow  },
+  gyro2:   { pat: 'spiral',  col: BCOL.spin  },
+  shard3:  { pat: 'fan3',    col: BCOL.slow  },
+  crack3:  { pat: 'cross',   col: BCOL.spin  },
+  drill3:  { pat: 'stream',  col: BCOL.line  },
+  /* 第 4–6 關專屬敵人簽名彈型 */
+  square4:  { pat: 'aim',     col: BCOL.line  },
+  protractor4: { pat: 'sniper', col: BCOL.line },
+  scale4:   { pat: 'triple',  col: BCOL.slow  },
+  mirror5:  { pat: 'aim',     col: BCOL.line  },
+  shard5:   { pat: 'fan3',    col: BCOL.slow  },
+  prism5:   { pat: 'wave',    col: BCOL.slow  },
+  ring6:    { pat: 'ring',    col: BCOL.spin  },
+  orb6:     { pat: 'spiral2', col: BCOL.spin  },
+  gear6:    { pat: 'flower',  col: BCOL.spin  },
+  /* 第 7–9 關專屬敵人簽名彈型 */
+  ringlet7: { pat: 'ring',    col: BCOL.spin  },
+  triad7:   { pat: 'triple',  col: BCOL.slow  },
+  spiral7:  { pat: 'spiral2', col: BCOL.spin  },
+  wing8:    { pat: 'aim',     col: BCOL.line  },
+  turret8:  { pat: 'fan5',    col: BCOL.slow  },
+  carrier8: { pat: 'pair',    col: BCOL.line  },
+  herald9:  { pat: 'aimed5',  col: BCOL.slow  },
+  /* 第 1–9 關追加雜兵：每隻一種彈型（全局不重複） */
+  scarab1:   { pat: 'aim',     col: BCOL.line  },
+  sentry1:   { pat: 'aimed5',  col: BCOL.slow  },
+  widow2:    { pat: 'spiral2', col: BCOL.spin  },
+  iris2:     { pat: 'cross',   col: BCOL.spin  },
+  crawler3:  { pat: 'fan3',    col: BCOL.slow  },
+  plasma3:   { pat: 'stream',  col: BCOL.line  },
+  mandible4: { pat: 'triple',  col: BCOL.slow  },
+  drone4:    { pat: 'ring',    col: BCOL.spin  },
+  weaver5:   { pat: 'flower',  col: BCOL.spin  },
+  lens5:     { pat: 'sniper',  col: BCOL.line  },
+  tick6:     { pat: 'drop',    col: BCOL.line  },
+  spore6:    { pat: 'spread',  col: BCOL.slow  },
+  tripod7:   { pat: 'fan5',    col: BCOL.slow  },
+  cyclops7:  { pat: 'wave',    col: BCOL.slow  },
+  reaper8:   { pat: 'spiral',  col: BCOL.spin  },
+  crawler8:  { pat: 'mine',    col: BCOL.burst },
+  gazer9:    { pat: 'pair',    col: BCOL.line  },
+  orb9:      { pat: 'chase',   col: BCOL.track },
+  blade9:   { pat: 'stream',  col: BCOL.line  },
+  crown9:   { pat: 'spread',  col: BCOL.slow  }
 };
 const FOE = {
   plus:    { spr: 'plus',    hp: 3,  r: 6,  sc: 120, pat: 'zig',   fire: 'wave',   cd: 2.2 },
@@ -1048,11 +1868,67 @@ const FOE = {
   compass: { spr: 'compass', hp: 4,  r: 7,  sc: 160, pat: 'orbit', fire: 'ring',   cd: 2.7 },
   column:  { spr: 'column',  hp: 11, r: 9,  sc: 400, pat: 'dive',  fire: 'stream', cd: 2.4, sz: 1.45 },
   flask:   { spr: 'flask',   hp: 3,  r: 6,  sc: 130, pat: 'dive',  fire: 'stream', cd: 2.0 },
-  cell:    { spr: 'cell',    hp: 10, r: 9,  sc: 420, pat: 'sway',  fire: 'cross',  cd: 2.6, sz: 1.40, bio: true },
+  cell:    { spr: 'cell',    hp: 10, r: 9,  sc: 420, pat: 'sway',  fire: 'cross',  cd: 2.6, sz: 1.15, bio: true },
   scroll:  { spr: 'scroll',  hp: 4,  r: 8,  sc: 160, pat: 'slide', fire: 'sniper', cd: 2.3 },
   lantern: { spr: 'lantern', hp: 3,  r: 6,  sc: 130, pat: 'float', fire: 'fan3',   cd: 2.8 },
   gate:    { spr: 'gate',    hp: 11, r: 9,  sc: 440, pat: 'hold',  fire: 'fan5',   cd: 2.5, sz: 1.45 },
-  void:    { spr: 'void',    hp: 5,  r: 7,  sc: 200, pat: 'zig',   fire: 'aim',    cd: 2.0 }
+  void:    { spr: 'void',    hp: 5,  r: 7,  sc: 200, pat: 'zig',   fire: 'aim',    cd: 2.0 },
+  /* pat: 'wall' = 直線下降（重用 wall 分支 f.y += f.vy；唔會設 f.wall，唔會觸發圍牆機制） */
+  /* ── 第 1 關「數字黎明」 ── */
+  num1:    { spr: 'num1',    hp: 2,  r: 6,  sc: 100, pat: 'wall',  fire: 'aim',    cd: 2.6 },
+  dice1:   { spr: 'dice1',   hp: 3,  r: 7,  sc: 130, pat: 'sway',  fire: 'mine',   cd: 2.4 },
+  ruler1:  { spr: 'ruler1',  hp: 4,  r: 8,  sc: 160, pat: 'hold',  fire: 'sniper', cd: 2.5 },
+  /* ── 第 2 關「雙軌星域」 ── */
+  omega2:  { spr: 'omega2',  hp: 3,  r: 6,  sc: 140, pat: 'wall',  fire: 'pair',   cd: 2.2 },
+  prism2:  { spr: 'prism2',  hp: 4,  r: 7,  sc: 170, pat: 'zig',   fire: 'spread', cd: 2.6 },
+  gyro2:   { spr: 'gyro2',   hp: 5,  r: 8,  sc: 190, pat: 'orbit', fire: 'spiral', cd: 2.4 },
+  /* ── 第 3 關「碎分帶」 ── */
+  shard3:  { spr: 'shard3',  hp: 3,  r: 5,  sc: 120, pat: 'wall',  fire: 'fan3',   cd: 2.3 },
+  crack3:  { spr: 'crack3',  hp: 5,  r: 7,  sc: 180, pat: 'wall',  fire: 'cross',  cd: 2.5 },
+  drill3:  { spr: 'drill3',  hp: 4,  r: 7,  sc: 170, pat: 'dive',  fire: 'stream', cd: 2.2 },
+  /* ── 第 4 關「量度邊疆」 ── */
+  square4:  { spr: 'square4',  hp: 3,  r: 7,  sc: 150, pat: 'wall',  fire: 'aim',    cd: 2.5 },
+  protractor4: { spr: 'protractor4', hp: 4, r: 7, sc: 190, pat: 'hold', fire: 'sniper', cd: 2.6 },
+  scale4:   { spr: 'scale4',   hp: 6,  r: 8,  sc: 230, pat: 'slide', fire: 'triple', cd: 2.4 },
+  /* ── 第 5 關「鏡界深空」 ── */
+  mirror5:  { spr: 'mirror5',  hp: 3,  r: 6,  sc: 160, pat: 'wall',  fire: 'aim',    cd: 2.3 },
+  shard5:   { spr: 'shard5',   hp: 4,  r: 6,  sc: 180, pat: 'orbit', fire: 'fan3',   cd: 2.4 },
+  prism5:   { spr: 'prism5',   hp: 5,  r: 8,  sc: 210, pat: 'dive',  fire: 'wave',   cd: 2.6 },
+  /* ── 第 6 關「圓周禁區」 ── */
+  ring6:    { spr: 'ring6',    hp: 3,  r: 6,  sc: 170, pat: 'wall',  fire: 'ring',   cd: 2.4 },
+  orb6:     { spr: 'orb6',     hp: 4,  r: 7,  sc: 200, pat: 'sway',  fire: 'spiral2', cd: 2.5 },
+  gear6:    { spr: 'gear6',    hp: 6,  r: 8,  sc: 240, pat: 'wall',  fire: 'flower', cd: 2.7 },
+  /* ── 第 7 關「三環試煉」 ── */
+  ringlet7: { spr: 'ringlet7', hp: 3,  r: 7,  sc: 180, pat: 'wall',  fire: 'ring',    cd: 2.4 },
+  triad7:   { spr: 'triad7',   hp: 5,  r: 8,  sc: 220, pat: 'slide', fire: 'triple',  cd: 2.5 },
+  spiral7:  { spr: 'spiral7',  hp: 4,  r: 7,  sc: 200, pat: 'orbit', fire: 'spiral2', cd: 2.4 },
+  /* ── 第 8 關「暗翼艦隊」 ── */
+  wing8:    { spr: 'wing8',    hp: 3,  r: 7,  sc: 210, pat: 'wall',  fire: 'aim',     cd: 2.2 },
+  turret8:  { spr: 'turret8',  hp: 7,  r: 8,  sc: 260, pat: 'hold',  fire: 'fan5',    cd: 2.6 },
+  carrier8: { spr: 'carrier8', hp: 8,  r: 9,  sc: 300, pat: 'sway',  fire: 'pair',    cd: 2.5 },
+  /* ── 第 9 關「終焉王座」 ── */
+  herald9:  { spr: 'herald9',  hp: 4,  r: 6,  sc: 230, pat: 'sway',  fire: 'aimed5',  cd: 2.3 },
+  /* ── 第 1–9 關追加雜兵（只經 phased pool 在第 2–4 段出現） ── */
+  scarab1:   { spr: 'scarab1',   hp: 3, r: 7, sc: 140, pat: 'wall',  fire: 'aim',    cd: 2.4 },
+  sentry1:   { spr: 'sentry1',   hp: 3, r: 6, sc: 150, pat: 'float', fire: 'aimed5', cd: 2.6 },
+  widow2:    { spr: 'widow2',    hp: 4, r: 8, sc: 180, pat: 'orbit', fire: 'spiral2', cd: 2.5 },
+  iris2:     { spr: 'iris2',     hp: 3, r: 6, sc: 170, pat: 'hold',  fire: 'cross',  cd: 2.4 },
+  crawler3:  { spr: 'crawler3',  hp: 3, r: 7, sc: 190, pat: 'zig',   fire: 'fan3',   cd: 2.3 },
+  plasma3:   { spr: 'plasma3',   hp: 4, r: 7, sc: 210, pat: 'sway',  fire: 'stream', cd: 2.2 },
+  mandible4: { spr: 'mandible4', hp: 5, r: 8, sc: 240, pat: 'dive',  fire: 'triple', cd: 2.5 },
+  drone4:    { spr: 'drone4',    hp: 3, r: 6, sc: 220, pat: 'slide', fire: 'ring',   cd: 2.4 },
+  weaver5:   { spr: 'weaver5',   hp: 5, r: 8, sc: 250, pat: 'orbit', fire: 'flower', cd: 2.6 },
+  lens5:     { spr: 'lens5',     hp: 3, r: 6, sc: 230, pat: 'float', fire: 'sniper', cd: 2.5 },
+  tick6:     { spr: 'tick6',     hp: 4, r: 7, sc: 260, pat: 'zig',   fire: 'drop',   cd: 2.3 },
+  spore6:    { spr: 'spore6',    hp: 5, r: 8, sc: 270, pat: 'sway',  fire: 'spread', cd: 2.5 },
+  tripod7:   { spr: 'tripod7',   hp: 5, r: 8, sc: 290, pat: 'slide', fire: 'fan5',   cd: 2.4 },
+  cyclops7:  { spr: 'cyclops7',  hp: 4, r: 8, sc: 300, pat: 'hold',  fire: 'wave',   cd: 2.6 },
+  reaper8:   { spr: 'reaper8',   hp: 6, r: 9, sc: 320, pat: 'dive',  fire: 'spiral', cd: 2.3 },
+  crawler8:  { spr: 'crawler8',  hp: 4, r: 7, sc: 310, pat: 'zig',   fire: 'mine',   cd: 2.2 },
+  gazer9:    { spr: 'gazer9',    hp: 5, r: 9, sc: 340, pat: 'float', fire: 'pair',   cd: 2.4 },
+  orb9:      { spr: 'orb9',      hp: 7, r: 9, sc: 360, pat: 'hold',  fire: 'chase',  cd: 2.7 },
+  blade9:   { spr: 'blade9',   hp: 5,  r: 7,  sc: 250, pat: 'dive',  fire: 'stream',  cd: 2.0 },
+  crown9:   { spr: 'crown9',   hp: 6,  r: 8,  sc: 280, pat: 'wall',  fire: 'spread',  cd: 2.6 }
 };
 
 /* ── 種子隨機（地圖重現用） ── */
@@ -1087,7 +1963,7 @@ function nebula(g, rnd, w, th, cols){
 /* ══════════════════════════════════════════════════════════
    地圖（三科 + 最終旗艦）
    ══════════════════════════════════════════════════════════ */
-const MAPS = [
+const MAPS_OLD = [
   /* ── 1 數學星 ── */
   {
     id: 'math', seed: 11, name: '數學星', topic: 'MATHEMATICA',
@@ -1324,7 +2200,7 @@ const MAPS = [
 
 /* ══════════════════════════════════════════════════════════
    背景裝飾道具（parallax props）— 純裝飾，唔參與碰撞
-   far 18 / mid 16 / near 8 = 42 個，只建立一次，循環重用
+   far 8 / mid 9 / near 7 = 24 個，只建立一次，循環重用
    ══════════════════════════════════════════════════════════ */
 const PROPCOL = {
   math: { rock:'#4a5578', lit:'#a8c4e8', dark:'#20263e', metal:'#5d6f92', metalD:'#2b3350',
@@ -1337,14 +2213,15 @@ const PROPCOL = {
           glow:'#ffb347', ember:'#ff7a1a',
           gas:['rgba(255,58,28,.36)', 'rgba(255,148,32,.30)', 'rgba(255,206,140,.26)'] }
 };
-/* 三層景深：n 上限 / spd 速度倍率 / r 尺寸 / a 透明度 */
+/* 三層景深：n 上限 / spd 速度倍率 / r 尺寸（半寬） / a 透明度 */
+/* 道具只做景深暗示，不可與敵人競爭注意力 */
 const PROPLAYER = {
-  far:  { n: 18, spd: 0.18, r0: 10, r1: 16, a0: 0.28, a1: 0.40, kinds: ['nebula', 'meteor'] },
-  mid:  { n: 16, spd: 0.42, r0: 16, r1: 26, a0: 0.45, a1: 0.60, kinds: ['meteor', 'sat', 'crystal'] },
-  near: { n: 8,  spd: 0.85, r0: 26, r1: 44, a0: 0.55, a1: 0.70, kinds: ['wreck', 'bigRock', 'ring'] }
+  far:  { n: 8, spd: 0.18, r0: 3,   r1: 4,   a0: 0.12, a1: 0.18, kinds: ['nebula', 'meteor'] },
+  mid:  { n: 9, spd: 0.42, r0: 4,   r1: 5.5, a0: 0.18, a1: 0.26, kinds: ['meteor', 'sat', 'crystal'] },
+  near: { n: 7, spd: 0.85, r0: 5,   r1: 7,   a0: 0.26, a1: 0.34, kinds: ['wreck', 'bigRock', 'ring'] }
 };
 const PROP_BASE = 44;      /* 基礎下墜 px/s，乘上層倍率 */
-let props = [];            /* 42 個固定物件，重用唔重建 */
+let props = [];            /* 24 個固定物件（8/9/7），重用唔重建 */
 
 /* 一次性計好外形（初始化時隨機，繪製時零 rnd） */
 function propShape(kind){
@@ -1365,9 +2242,6 @@ function propShape(kind){
     const base = [[-1, -0.34], [0.10, -0.52], [0.74, -0.20], [0.92, 0.16], [0.22, 0.44], [-0.68, 0.30], [-0.94, -0.06]];
     s.pts = [];
     for(const q of base) s.pts.push([q[0] + (rnd() - 0.5) * 0.12, q[1] + (rnd() - 0.5) * 0.12]);
-    s.hole = [0.04, -0.28, 0.44, 0.50];       /* 斷裂切口 */
-    s.ribs = [-0.14, 0.04, 0.22];             /* 外露骨架 */
-    s.em = [[-0.92, -0.04], [0.84, 0.10], [0.18, 0.40], [-0.58, 0.26]];   /* 餘燼 */
   } else if(kind === 'crystal'){
     s.sp = [];
     const n = 3 + Math.floor(rnd() * 2);
@@ -1427,7 +2301,8 @@ function updateProps(dt){
   }
 }
 
-/* ── 六款手繪道具（全部局部座標，外層已 translate/rotate/globalAlpha） ── */
+/* ── 六款手繪道具（全部局部座標，外層已 translate/rotate/globalAlpha）──
+   一律單色剪影：冇內部分件線、冇反光邊、冇鉚釘，只留輪廓。 */
 function drawMeteorProp(p, c){
   const R = p.r, pts = p.s.pts;
   ctx.beginPath();
@@ -1436,27 +2311,6 @@ function drawMeteorProp(p, c){
   ctx.closePath();
   ctx.fillStyle = c.rock;
   ctx.fill();
-  ctx.strokeStyle = c.dark;
-  ctx.lineWidth = 1;
-  ctx.stroke();
-  /* 邊緣受光 */
-  ctx.globalAlpha = p.a * 0.8;
-  ctx.strokeStyle = c.lit;
-  ctx.beginPath();
-  for(let i = 0; i < 3; i++){
-    const a = pts[i], b = pts[i + 1];
-    ctx.moveTo(a[0] * R, a[1] * R);
-    ctx.lineTo(b[0] * R, b[1] * R);
-  }
-  ctx.stroke();
-  /* 隕石坑 */
-  ctx.globalAlpha = p.a;
-  ctx.fillStyle = c.dark;
-  for(const q of p.s.cr){
-    ctx.beginPath();
-    ctx.arc(q[0] * R, q[1] * R, q[2] * R, 0, 6.283);
-    ctx.fill();
-  }
 }
 function drawNebulaProp(p, c){
   const R = p.r * 2.6;
@@ -1468,40 +2322,15 @@ function drawNebulaProp(p, c){
 }
 function drawSatProp(p, c){
   const R = p.r, q = R * 0.40;
-  /* 兩塊太陽能板 */
-  ctx.fillStyle = c.metalD;
+  /* 兩塊太陽能板 + 方形主體 + 天線：單色，唔畫柵格線 */
+  ctx.fillStyle = c.metal;
   ctx.fillRect(-R, -q * 0.6, R * 0.62, q * 1.2);
   ctx.fillRect(R * 0.38, -q * 0.6, R * 0.62, q * 1.2);
-  ctx.globalAlpha = p.a * 0.6;
-  ctx.strokeStyle = c.glow;
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for(let i = 1; i < 4; i++){
-    const dx = i / 4;
-    ctx.moveTo(-R + R * 0.62 * dx, -q * 0.6); ctx.lineTo(-R + R * 0.62 * dx, q * 0.6);
-    ctx.moveTo(R * 0.38 + R * 0.62 * dx, -q * 0.6); ctx.lineTo(R * 0.38 + R * 0.62 * dx, q * 0.6);
-  }
-  ctx.moveTo(-R, 0); ctx.lineTo(-R * 0.38, 0);
-  ctx.moveTo(R * 0.38, 0); ctx.lineTo(R, 0);
-  ctx.stroke();
-  ctx.globalAlpha = p.a;
-  /* 方形主體 */
-  ctx.fillStyle = c.metal;
   ctx.fillRect(-q, -q, q * 2, q * 2);
-  ctx.strokeStyle = c.metalD;
-  ctx.lineWidth = 1;
-  ctx.strokeRect(-q + 0.5, -q + 0.5, q * 2 - 1, q * 2 - 1);
-  ctx.fillStyle = c.dark;
-  ctx.fillRect(-q * 0.4, -q * 0.4, q * 0.8, q * 0.8);
-  /* 天線 + 訊號燈 */
-  ctx.fillStyle = c.metalD;
   ctx.fillRect(-1, -q - R * 0.32, 2, R * 0.32);
-  ctx.fillStyle = c.glow;
-  ctx.fillRect(-2, -q - R * 0.32 - 2, 4, 3);
 }
 function drawCrystalProp(p, c){
   const R = p.r;
-  ctx.globalAlpha = p.a * 0.55;
   ctx.fillStyle = c.glow;
   for(const sp of p.s.sp){
     ctx.beginPath();
@@ -1511,13 +2340,6 @@ function drawCrystalProp(p, c){
     ctx.closePath();
     ctx.fill();
   }
-  /* 尖晶亮邊 */
-  ctx.globalAlpha = p.a * 0.9;
-  ctx.strokeStyle = c.lit;
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for(const sp of p.s.sp){ ctx.moveTo(sp[2] * R, sp[3] * R); ctx.lineTo(sp[4] * R, sp[5] * R); }
-  ctx.stroke();
 }
 function drawWreckProp(p, c){
   const R = p.r, s = p.s;
@@ -1527,24 +2349,6 @@ function drawWreckProp(p, c){
   ctx.closePath();
   ctx.fillStyle = c.metal;
   ctx.fill();
-  ctx.strokeStyle = c.metalD;
-  ctx.lineWidth = 1;
-  ctx.stroke();
-  /* 斷裂切口 */
-  ctx.fillStyle = c.dark;
-  ctx.fillRect(s.hole[0] * R, s.hole[1] * R, s.hole[2] * R, s.hole[3] * R);
-  /* 外露骨架 */
-  ctx.strokeStyle = c.rock;
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for(const y of s.ribs){ ctx.moveTo(-0.52 * R, y * R); ctx.lineTo(0.34 * R, y * R); }
-  ctx.stroke();
-  /* 邊緣橙紅餘燼 */
-  ctx.globalCompositeOperation = 'lighter';
-  ctx.globalAlpha = p.a * 0.85;
-  ctx.fillStyle = c.ember;
-  for(const e of s.em) ctx.fillRect(e[0] * R, e[1] * R, 2, 2);
-  ctx.globalCompositeOperation = 'source-over';
 }
 function drawRingProp(p, c){
   const R = p.r;
@@ -1552,12 +2356,8 @@ function drawRingProp(p, c){
     const x = Math.round(Math.cos(st[0]) * st[1] * R);
     const y = Math.round(Math.sin(st[0]) * st[1] * R * 0.45);
     const sz = Math.max(1, Math.round(st[2] * R));
-    ctx.globalAlpha = p.a;
     ctx.fillStyle = c.rock;
     ctx.fillRect(x, y, sz, sz);
-    ctx.globalAlpha = p.a * 0.75;
-    ctx.fillStyle = c.lit;
-    ctx.fillRect(x, y, 1, 1);
   }
 }
 
@@ -1588,6 +2388,742 @@ function drawProps(layer){
 /* ══════════════════════════════════════════════════════════
    題庫（香港小學程度）
    ══════════════════════════════════════════════════════════ */
+/* ═══ 九關地圖架構（P1→P6 單年級 ×6、綜合 ×2、終局 ×1）═══
+   舊四關保留為 MAPS_OLD，僅作背景繪製來源；不再被遊戲引用。 */
+
+/* 第 1 關專用背景：破曉天光 + 訓練網格 */
+function paintDawn(g, layer, rnd, w, th){
+  if(layer === 0){
+    const gr = g.createLinearGradient(0, 0, 0, th);
+    gr.addColorStop(0, '#1a2340');
+    gr.addColorStop(0.55, '#2e2a52');
+    gr.addColorStop(1, '#ff9a4d');
+    g.fillStyle = gr; g.fillRect(0, 0, w, th);
+    /* 訓練場網格 */
+    g.fillStyle = 'rgba(255,232,200,.06)';
+    for(let x = 0; x < w; x += 32) g.fillRect(x, 0, 1, th);
+    for(let y = 0; y < th; y += 32) g.fillRect(0, y, w, 1);
+    /* 地平線光帶（三層疊出柔邊） */
+    const hy = Math.round(th * 0.76);
+    g.fillStyle = 'rgba(255,154,77,.18)'; g.fillRect(0, hy - 4, w, 11);
+    g.fillStyle = 'rgba(255,232,200,.32)'; g.fillRect(0, hy, w, 3);
+    g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(0, hy + 1, w, 1);
+    return;
+  }
+  /* 漂浮數字碎片 */
+  g.font = '10px monospace'; g.textBaseline = 'top'; g.textAlign = 'left';
+  g.fillStyle = 'rgba(255,232,200,.18)';
+  for(let i = 0; i < 16; i++){
+    const x = Math.round(rnd() * w), y = rnd() * th;
+    const d = String(Math.floor(rnd() * 10));
+    for(const yy of tiers(y, th)) g.fillText(d, x, Math.round(yy));
+  }
+}
+
+/* 第 2 關：雙軌星域（靛紫雙星互繞） */
+function paintM2(g, layer, rnd, w, th){
+  const bodies = [
+    { cx: Math.round(w * 0.02), cy: Math.round(th * 0.32), r: Math.round(w * 0.30), bands: false },
+    { cx: Math.round(w * 0.98), cy: Math.round(th * 0.62), r: Math.round(w * 0.26), bands: true }
+  ];
+  if(layer === 0){
+    const gr = g.createLinearGradient(0, 0, 0, th);
+    gr.addColorStop(0, '#070a24');
+    gr.addColorStop(0.5, '#141a52');
+    gr.addColorStop(1, '#2a1670');
+    g.fillStyle = gr; g.fillRect(0, 0, w, th);
+    const midY = th * 0.5;
+    /* 中央引力帶 */
+    for(let i = 0; i < 3; i++){
+      g.fillStyle = 'rgba(150,120,255,.08)';
+      g.fillRect(0, Math.round(midY) - 10 + i * 10, w, 2);
+    }
+    /* 行星：大氣邊緣光 + 弧面明暗 + 隕石坑／環帶 */
+    for(const b of bodies){
+      const r = b.r;
+      g.strokeStyle = 'rgba(120,170,255,.06)'; g.lineWidth = 12;
+      g.beginPath(); g.arc(b.cx, b.cy, r + 8, 0, 6.2832); g.stroke();
+      g.strokeStyle = 'rgba(170,205,255,.12)'; g.lineWidth = 3;
+      g.beginPath(); g.arc(b.cx, b.cy, r + 3, 0, 6.2832); g.stroke();
+      /* 同色不同明度的圓弧疊加造出弧面明暗 */
+      for(const sh of [[0, 0, 1, '#03040c'], [-0.06, -0.07, 0.90, '#0a0e2e'], [-0.14, -0.16, 0.78, '#101640'], [-0.24, -0.26, 0.60, '#1a2154']]){
+        g.fillStyle = sh[3];
+        g.beginPath(); g.arc(b.cx + r * sh[0], b.cy + r * sh[1], r * sh[2], 0, 6.2832); g.fill();
+      }
+      g.strokeStyle = 'rgba(200,220,255,.28)'; g.lineWidth = 2;
+      g.beginPath(); g.arc(b.cx, b.cy, r - 1, -2.8, -1.5); g.stroke();
+      if(b.bands){
+        for(let i = 0; i < 3; i++){
+          g.strokeStyle = 'rgba(168,190,255,.11)'; g.lineWidth = Math.max(2, r * 0.10);
+          g.beginPath(); g.arc(b.cx, b.cy, r * (0.40 + i * 0.17), 0.25, 2.9); g.stroke();
+        }
+      }
+      for(let i = 0; i < 5; i++){
+        const a = rnd() * 6.2832, dd = rnd() * r * 0.62;
+        const px = b.cx + Math.cos(a) * dd, py = b.cy + Math.sin(a) * dd;
+        const cr = Math.max(2, r * (0.05 + rnd() * 0.09));
+        g.fillStyle = 'rgba(2,3,10,.50)';
+        g.beginPath(); g.ellipse(px, py, cr, cr * 0.62, 0, 0, 6.2832); g.fill();
+        g.strokeStyle = 'rgba(150,180,245,.14)'; g.lineWidth = 1;
+        g.beginPath(); g.ellipse(px, py, cr, cr * 0.62, 0, 0, 6.2832); g.stroke();
+      }
+    }
+    /* 塵流向中央匯聚 */
+    for(let i = 0; i < 120; i++){
+      const side = i % 2 ? 1 : -1;
+      const t = Math.pow(rnd(), 2);
+      const x = Math.round(w * 0.5 + side * (0.06 + t * 0.46) * w);
+      const y = Math.round(midY + (rnd() - 0.5) * th * 0.55 * (0.25 + t));
+      g.fillStyle = rnd() > 0.55 ? 'rgba(214,236,255,.45)' : 'rgba(150,120,255,.28)';
+      g.fillRect(x, y, 1, 1);
+    }
+    /* 幾條彎曲細弧線 */
+    for(let i = 0; i < 6; i++){
+      const y0 = midY + (rnd() - 0.5) * th * 0.6;
+      g.strokeStyle = 'rgba(150,120,255,' + (0.10 + rnd() * 0.12).toFixed(3) + ')';
+      g.lineWidth = 1;
+      g.beginPath();
+      g.moveTo(0, y0);
+      g.quadraticCurveTo(w * 0.5, midY + (y0 - midY) * 0.12, w, y0 + (rnd() - 0.5) * 40);
+      g.stroke();
+    }
+    /* 小衛星 + 短拖尾 */
+    for(let i = 0; i < 5; i++){
+      const side = i % 2 ? 1 : -1;
+      const sx = Math.round(w * 0.5 + side * w * (0.16 + rnd() * 0.16));
+      const sy = Math.round(midY + (rnd() - 0.5) * th * 0.66);
+      g.fillStyle = 'rgba(226,238,255,.75)'; g.fillRect(sx, sy, 2, 2);
+      g.fillStyle = 'rgba(150,190,255,.20)';
+      g.fillRect(side > 0 ? sx + 3 : sx - 8, sy + 1, 5, 1);
+      g.fillStyle = 'rgba(150,190,255,.10)';
+      g.fillRect(side > 0 ? sx + 3 : sx - 12, sy + 2, 9, 1);
+    }
+    return;
+  }
+  /* 雙星軌道光點 */
+  for(const b of bodies){
+    for(let rI = 0; rI < 3; rI++){
+      const rad = Math.round(b.r * 0.9) + rI * 14;
+      g.fillStyle = rI === 1 ? 'rgba(214,236,255,.5)' : 'rgba(150,120,255,.4)';
+      for(let i = 0; i < 12; i++){
+        const a = (i / 12) * 6.2832 + rI * 0.55;
+        const x = Math.round(b.cx + Math.cos(a) * rad), y = b.cy + Math.sin(a) * rad;
+        for(const yy of tiers(y, th)) g.fillRect(x, Math.round(yy), 2, 2);
+      }
+    }
+  }
+  for(let i = 0; i < 36; i++){
+    const x = Math.round(rnd() * w), y = rnd() * th;
+    const len = 2 + Math.round(rnd() * 4);
+    g.fillStyle = 'rgba(190,210,255,.26)';
+    for(const yy of tiers(y, th)) g.fillRect(x, Math.round(yy), 1, len);
+  }
+}
+
+/* 第 3 關：碎分帶（石灰青碎片） */
+function paintM3(g, layer, rnd, w, th){
+  if(layer === 0){
+    const gr = g.createLinearGradient(0, 0, w, th);
+    gr.addColorStop(0, '#06121a');
+    gr.addColorStop(0.5, '#0d2a33');
+    gr.addColorStop(1, '#1e4a3c');
+    g.fillStyle = gr; g.fillRect(0, 0, w, th);
+    /* 深層大碎片 */
+    for(let i = 0; i < 18; i++){
+      const bw = 18 + Math.round(rnd() * 40), bh = 10 + Math.round(rnd() * 26);
+      const x = Math.round(rnd() * (w - bw)), y = Math.round(rnd() * (th - bh));
+      g.fillStyle = 'rgba(20,52,58,.85)'; g.fillRect(x, y, bw, bh);
+      g.fillStyle = 'rgba(120,255,220,.12)';
+      g.fillRect(x, y, bw, 1); g.fillRect(x, y + bh - 1, bw, 1);
+    }
+    /* 斷裂縫隙透青光 */
+    for(let i = 0; i < 9; i++){
+      const x = Math.round(rnd() * w), y = Math.round(rnd() * (th - 44));
+      const len = 14 + Math.round(rnd() * 30);
+      g.fillStyle = 'rgba(110,255,200,.20)'; g.fillRect(x, y, 1, len);
+      g.fillStyle = 'rgba(200,255,240,.5)'; g.fillRect(x, y + Math.round(len * 0.4), 1, Math.round(len * 0.2));
+    }
+    return;
+  }
+  /* 漂浮碎片：三層深淺不同 */
+  for(let band = 0; band < 3; band++){
+    const n = band === 0 ? 12 : band === 1 ? 10 : 8;
+    for(let i = 0; i < n; i++){
+      const bw = 10 + band * 8 + Math.round(rnd() * 18);
+      const bh = 6 + band * 4 + Math.round(rnd() * 12);
+      const x = Math.round(rnd() * (w - bw)), y = rnd() * th;
+      for(const yy of tiers(y, th)){
+        const Y = Math.round(yy);
+        g.fillStyle = band === 2 ? 'rgba(14,44,44,.92)' : 'rgba(22,60,62,.8)';
+        g.fillRect(x, Y, bw, bh);
+        g.fillStyle = 'rgba(140,255,215,.28)'; g.fillRect(x, Y, bw, 1);
+        g.fillStyle = 'rgba(60,220,180,.5)'; g.fillRect(x + bw - 1, Y, 1, Math.round(bh * 0.6));
+      }
+    }
+  }
+  for(let i = 0; i < 26; i++){
+    const x = Math.round(rnd() * w), y = rnd() * th;
+    g.fillStyle = 'rgba(180,255,230,.35)';
+    for(const yy of tiers(y, th)) g.fillRect(x, Math.round(yy), 1, 1);
+  }
+}
+
+/* 第 4 關：量度邊疆（銅金尺規） */
+function paintM4(g, layer, rnd, w, th){
+  if(layer === 0){
+    const gr = g.createLinearGradient(0, 0, 0, th);
+    gr.addColorStop(0, '#170d04');
+    gr.addColorStop(0.55, '#4a2a10');
+    gr.addColorStop(1, '#8a5520');
+    g.fillStyle = gr; g.fillRect(0, 0, w, th);
+    /* 彎曲網格 */
+    for(let r = 0; r < 5; r++){
+      const base = Math.round(th * (0.12 + r * 0.19)), amp = 10 + r * 4;
+      for(let x = 0; x < w; x += 16){
+        const dy = Math.round(Math.sin((x / w) * 6.2832 + r) * amp);
+        g.fillStyle = 'rgba(240,216,168,.10)'; g.fillRect(x, base + dy, 16, 1);
+      }
+    }
+    for(let c = 0; c < 5; c++){
+      const base = Math.round(w * (0.1 + c * 0.2));
+      for(let y = 0; y < th; y += 24){
+        const dx = Math.round(Math.sin((y / th) * 6.2832 + c) * 12);
+        g.fillStyle = 'rgba(240,216,168,.07)'; g.fillRect(base + dx, y, 1, 24);
+      }
+    }
+    /* 橫貫畫面的巨大刻度軸 */
+    const ay = Math.round(th * 0.5);
+    g.fillStyle = 'rgba(255,220,150,.35)'; g.fillRect(0, ay, w, 2);
+    for(let x = 0; x < w; x += 8){
+      const h2 = (x % 64 === 0) ? 13 : (x % 32 === 0) ? 8 : 4;
+      g.fillStyle = (x % 64 === 0) ? 'rgba(255,232,180,.75)' : 'rgba(255,200,130,.4)';
+      g.fillRect(x, ay - h2, 1, h2 * 2);
+    }
+    return;
+  }
+  /* 滑動副尺規 */
+  for(let i = 0; i < 3; i++){
+    const y0 = rnd() * th;
+    for(const yy of tiers(y0, th)){
+      const Y = Math.round(yy);
+      g.fillStyle = 'rgba(255,200,130,.16)'; g.fillRect(0, Y, w, 1);
+      for(let x = (i * 10) % 16; x < w; x += 16){
+        const h2 = (x % 64 === 0) ? 7 : 4;
+        g.fillStyle = 'rgba(255,220,160,.26)'; g.fillRect(x, Y - h2, 1, h2);
+      }
+    }
+  }
+  for(let i = 0; i < 30; i++){
+    const x = Math.round(rnd() * w), y = rnd() * th;
+    g.fillStyle = rnd() > 0.5 ? 'rgba(255,232,180,.4)' : 'rgba(200,150,80,.35)';
+    for(const yy of tiers(y, th)) g.fillRect(x, Math.round(yy), 1, 1);
+  }
+}
+
+/* 第 5 關：鏡界深空（垂直鏡面 + 上下倒影） */
+function paintM5(g, layer, rnd, w, th){
+  const axis = Math.round(th * 0.5);
+  if(layer === 0){
+    const gr = g.createLinearGradient(0, 0, 0, th);
+    gr.addColorStop(0, '#03080f');
+    gr.addColorStop(0.44, '#0b2a3d');
+    gr.addColorStop(0.5, '#123a52');
+    gr.addColorStop(0.56, '#0b2a3d');
+    gr.addColorStop(1, '#03080f');
+    g.fillStyle = gr; g.fillRect(0, 0, w, th);
+    const geo = [[0.13, 0.20, 26, 3], [0.40, 0.13, 17, 5], [0.66, 0.29, 30, 4], [0.87, 0.15, 14, 3], [0.29, 0.39, 20, 6], [0.58, 0.38, 12, 4]];
+    /* 上半物件 + 下半垂直翻轉倒影 */
+    for(const mir of [0, 1]){
+      const A = mir ? 0.56 : 1;
+      /* 細網格 */
+      g.lineWidth = 1;
+      g.strokeStyle = 'rgba(140,225,255,' + (0.10 * A).toFixed(3) + ')';
+      for(let i = 0; i < 7; i++){
+        const y = 24 + i * ((axis - 44) / 7);
+        const Y = mir ? axis * 2 - y : y;
+        g.beginPath(); g.moveTo(0, Y); g.lineTo(w, Y); g.stroke();
+      }
+      for(let i = 0; i < 10; i++){
+        const x = (i + 0.5) * (w / 10);
+        g.beginPath(); g.moveTo(x, mir ? axis * 2 - (axis - 26) : 26); g.lineTo(x, mir ? axis * 2 - 26 : axis - 26); g.stroke();
+      }
+      /* 漂浮幾何體 */
+      for(const q of geo){
+        const gx = w * q[0], gy = q[1] * th, rr = q[2], n = q[3];
+        g.beginPath();
+        for(let i = 0; i < n; i++){
+          const a = (i / n) * 6.2832 - 1.2;
+          const py = gy + Math.sin(a) * rr;
+          const px = gx + Math.cos(a) * rr, pY = mir ? axis * 2 - py : py;
+          if(i) g.lineTo(px, pY); else g.moveTo(px, pY);
+        }
+        g.closePath();
+        g.fillStyle = 'rgba(120,215,255,' + (0.07 * A).toFixed(3) + ')'; g.fill();
+        g.strokeStyle = 'rgba(198,244,255,' + (0.32 * A).toFixed(3) + ')'; g.lineWidth = 1; g.stroke();
+      }
+      /* 光斑 */
+      for(let i = 0; i < 8; i++){
+        const x = Math.round(w * (0.04 + rnd() * 0.92)), y = (0.05 + rnd() * 0.38) * th;
+        const s = 1 + Math.round(rnd() * 2);
+        g.fillStyle = 'rgba(232,248,255,' + (0.5 * A).toFixed(3) + ')';
+        g.fillRect(x, Math.round(mir ? axis * 2 - y : y), s, s);
+      }
+    }
+    /* 長條形光斑（垂直拉長） */
+    for(let i = 0; i < 9; i++){
+      const x = Math.round(rnd() * w), y = Math.round(rnd() * th), len = 30 + Math.round(rnd() * 90);
+      g.fillStyle = 'rgba(150,225,255,.09)'; g.fillRect(x - 1, y, 3, len);
+      g.fillStyle = 'rgba(210,246,255,.24)'; g.fillRect(x, y + Math.round(len * 0.2), 1, Math.round(len * 0.6));
+    }
+    /* 斜置薄鏡片：長條斜切 + 一道亮邊 */
+    for(let i = 0; i < 8; i++){
+      const mx = rnd() * w, my = rnd() * th;
+      const len = 60 + rnd() * 170, wid = 5 + rnd() * 12, an = -0.7 + rnd() * 1.4;
+      g.save();
+      g.translate(mx, my); g.rotate(an);
+      g.fillStyle = 'rgba(160,230,255,.07)';
+      g.fillRect(-len * 0.5, -wid * 0.5, len, wid);
+      g.fillStyle = 'rgba(205,246,255,.32)';
+      g.fillRect(-len * 0.5, -wid * 0.5, len, 1);
+      g.fillStyle = 'rgba(205,246,255,.11)';
+      g.fillRect(-len * 0.5, wid * 0.5 - 1, len * 0.55, 1);
+      g.restore();
+    }
+    /* 鏡軸：1–2px 半透明白色高光 */
+    g.fillStyle = 'rgba(255,255,255,.32)'; g.fillRect(0, axis, w, 1);
+    g.fillStyle = 'rgba(200,250,255,.10)'; g.fillRect(0, axis + 1, w, 1);
+    return;
+  }
+  /* 微光點 + 跨鏡軸倒影 */
+  for(let i = 0; i < 26; i++){
+    const x = Math.round(rnd() * w), y = rnd() * th, len = 2 + Math.round(rnd() * 5);
+    const mirY = axis * 2 - y;
+    g.fillStyle = 'rgba(210,245,255,.32)';
+    for(const yy of tiers(y, th)) g.fillRect(x, Math.round(yy), 1, len);
+    g.fillStyle = 'rgba(160,225,255,.14)';
+    for(const yy of tiers(mirY, th)) g.fillRect(x, Math.round(yy), 1, len);
+  }
+}
+
+/* 第 6 關：圓周禁區（同心圓環） */
+function paintM6(g, layer, rnd, w, th){
+  const cx = Math.round(w * 0.5), cy = Math.round(th * 0.5);
+  if(layer === 0){
+    const gr = g.createLinearGradient(0, 0, 0, th);
+    gr.addColorStop(0, '#02100c');
+    gr.addColorStop(0.5, '#063026');
+    gr.addColorStop(1, '#0a4a3c');
+    g.fillStyle = gr; g.fillRect(0, 0, w, th);
+    const cr = Math.round(w * 0.18);
+    const core = g.createRadialGradient(cx, cy, 0, cx, cy, cr);
+    core.addColorStop(0, 'rgba(200,255,240,.55)');
+    core.addColorStop(0.45, 'rgba(60,220,180,.20)');
+    core.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = core; g.fillRect(cx - cr, cy - cr, cr * 2, cr * 2);
+    const n = Math.round(w * 0.42 / 9);
+    g.lineWidth = 1;
+    for(let i = 1; i <= n; i++){
+      g.strokeStyle = (i % 2) ? 'rgba(120,255,220,.20)' : 'rgba(90,200,255,.12)';
+      g.beginPath(); g.arc(cx, cy, i * 9, 0, 6.2832); g.stroke();
+    }
+    g.fillStyle = 'rgba(230,255,250,.9)'; g.fillRect(cx - 1, cy - 1, 3, 3);
+    return;
+  }
+  /* 環上光點 */
+  for(let ring = 0; ring < 5; ring++){
+    const rad = 20 + ring * 18;
+    for(let i = 0; i < 14; i++){
+      const a = (i / 14) * 6.2832 + ring * 0.42;
+      g.fillStyle = (ring % 2) ? 'rgba(160,255,235,.5)' : 'rgba(110,220,255,.42)';
+      g.fillRect(Math.round(cx + Math.cos(a) * rad), Math.round(cy + Math.sin(a) * rad), 2, 2);
+    }
+  }
+  for(let i = 0; i < 20; i++){
+    const x = Math.round(rnd() * w), y = rnd() * th;
+    g.fillStyle = 'rgba(200,255,240,.35)';
+    for(const yy of tiers(y, th)) g.fillRect(x, Math.round(yy), 1, 1);
+  }
+}
+
+/* 第 7 關：三環試煉（青／紫／橙三環疊加） */
+function paintM13(g, layer, rnd, w, th){
+  /* 三個離心、異大小、異傾角的橢圓環（三角構圖） */
+  const rings = [
+    { cx: Math.round(w * 0.24), cy: Math.round(th * 0.27), rx: Math.round(w * 0.23), ry: Math.round(th * 0.14), rot: -0.40, c: [95, 232, 255] },
+    { cx: Math.round(w * 0.79), cy: Math.round(th * 0.74), rx: Math.round(w * 0.11), ry: Math.round(th * 0.07), rot: 0.55, c: [255, 154, 60] },
+    { cx: Math.round(w * 0.55), cy: Math.round(th * 0.53), rx: Math.round(w * 0.17), ry: Math.round(th * 0.10), rot: 0.95, c: [168, 107, 255] }
+  ];
+  if(layer === 0){
+    const gr = g.createLinearGradient(0, 0, 0, th);
+    gr.addColorStop(0, '#0a0c33');
+    gr.addColorStop(0.55, '#1b1466');
+    gr.addColorStop(1, '#2f1a80');
+    g.fillStyle = gr; g.fillRect(0, 0, w, th);
+    for(const R of rings){
+      const rgb = R.c[0] + ',' + R.c[1] + ',' + R.c[2];
+      /* 環內側淡光暈：多層半透明描邊（不用 shadowBlur） */
+      g.strokeStyle = 'rgba(' + rgb + ',.05)'; g.lineWidth = 12;
+      g.beginPath(); g.ellipse(R.cx, R.cy, R.rx, R.ry, R.rot, 0, 6.2832); g.stroke();
+      g.strokeStyle = 'rgba(' + rgb + ',.09)'; g.lineWidth = 5;
+      g.beginPath(); g.ellipse(R.cx, R.cy, R.rx * 0.96, R.ry * 0.96, R.rot, 0, 6.2832); g.stroke();
+      /* 環線本身：1–2px 細線 */
+      g.strokeStyle = 'rgba(' + rgb + ',.40)'; g.lineWidth = 2;
+      g.beginPath(); g.ellipse(R.cx, R.cy, R.rx, R.ry, R.rot, 0, 6.2832); g.stroke();
+      g.strokeStyle = 'rgba(' + rgb + ',.85)'; g.lineWidth = 1;
+      g.beginPath(); g.ellipse(R.cx, R.cy, R.rx, R.ry, R.rot, 0, 6.2832); g.stroke();
+    }
+    for(let i = 0; i < 34; i++){
+      g.fillStyle = 'rgba(214,236,255,.35)';
+      g.fillRect(Math.round(rnd() * w), Math.round(rnd() * th), 1, 1);
+    }
+    return;
+  }
+  /* 每環 5–7 顆光點沿橢圓分佈 */
+  for(const R of rings){
+    const ca = Math.cos(R.rot), sa = Math.sin(R.rot);
+    const rgb = R.c[0] + ',' + R.c[1] + ',' + R.c[2];
+    const n = 5 + Math.round(rnd() * 2);
+    for(let i = 0; i < n; i++){
+      const a = (i / n) * 6.2832 + R.rot;
+      const ex = Math.cos(a) * R.rx, ey = Math.sin(a) * R.ry;
+      const x = Math.round(R.cx + ex * ca - ey * sa), y = R.cy + ex * sa + ey * ca;
+      for(const yy of tiers(y, th)){
+        g.fillStyle = 'rgba(' + rgb + ',.20)'; g.fillRect(x - 1, Math.round(yy) - 1, 4, 4);
+        g.fillStyle = 'rgba(' + rgb + ',.9)'; g.fillRect(x, Math.round(yy), 2, 2);
+      }
+    }
+  }
+  for(let i = 0; i < 22; i++){
+    const x = Math.round(rnd() * w), y = rnd() * th;
+    g.fillStyle = 'rgba(214,236,255,.3)';
+    for(const yy of tiers(y, th)) g.fillRect(x, Math.round(yy), 1, 2);
+  }
+}
+
+/* 第 8 關：暗翼艦隊（巨大艦體殘骸，破洞透紅光） */
+function paintM46(g, layer, rnd, w, th){
+  if(layer === 0){
+    const gr = g.createLinearGradient(0, 0, 0, th);
+    gr.addColorStop(0, '#050203');
+    gr.addColorStop(0.5, '#1d070a');
+    gr.addColorStop(1, '#3f0b11');
+    g.fillStyle = gr; g.fillRect(0, 0, w, th);
+    const fleet = [
+      { cx: Math.round(w * 0.34), cy: Math.round(th * 0.26), L: Math.round(w * 0.66), Hh: Math.round(th * 0.13), d: 1 },
+      { cx: Math.round(w * 0.68), cy: Math.round(th * 0.60), L: Math.round(w * 0.56), Hh: Math.round(th * 0.10), d: -1 },
+      { cx: Math.round(w * 0.30), cy: Math.round(th * 0.88), L: Math.round(w * 0.44), Hh: Math.round(th * 0.07), d: 1 }
+    ];
+    for(const s of fleet){
+      const L = s.L, Hh = s.Hh, d = s.d;
+      const nose = s.cx - d * L * 0.5, tail = s.cx + d * L * 0.5;
+      /* 側翼（掃掠三角鰭） */
+      for(const sd of [-1, 1]){
+        g.fillStyle = '#150a0d';
+        g.beginPath();
+        g.moveTo(s.cx - d * L * 0.06, s.cy + sd * Hh * 0.16);
+        g.lineTo(s.cx + d * L * 0.34, s.cy + sd * Hh * 1.30);
+        g.lineTo(s.cx + d * L * 0.20, s.cy + sd * Hh * 0.10);
+        g.closePath(); g.fill();
+      }
+      /* 艦體：細長主體（尖首闊尾） */
+      g.beginPath();
+      g.moveTo(nose, s.cy);
+      g.lineTo(nose + d * L * 0.15, s.cy - Hh * 0.30);
+      g.lineTo(tail - d * L * 0.05, s.cy - Hh * 0.50);
+      g.lineTo(tail, s.cy - Hh * 0.30);
+      g.lineTo(tail, s.cy + Hh * 0.32);
+      g.lineTo(tail - d * L * 0.13, s.cy + Hh * 0.44);
+      g.lineTo(nose + d * L * 0.13, s.cy + Hh * 0.22);
+      g.closePath();
+      g.fillStyle = '#1e1116'; g.fill();
+      /* 受光邊：令艦體在黑紅天空下讀得出來 */
+      g.strokeStyle = 'rgba(148,80,76,.5)'; g.lineWidth = 1; g.stroke();
+      /* 分段甲板橫紋 */
+      g.lineWidth = 1;
+      for(let i = 0; i < 9; i++){
+        const t = 0.14 + i * 0.095;
+        const x = nose + d * L * t;
+        const up = Hh * 0.44 * Math.pow(t, 0.7), dn = Hh * 0.36 * Math.pow(t, 0.8);
+        g.strokeStyle = (i % 3 === 0) ? 'rgba(120,52,54,.55)' : 'rgba(74,30,34,.45)';
+        g.beginPath(); g.moveTo(x, s.cy - up); g.lineTo(x, s.cy + dn); g.stroke();
+      }
+      /* 甲板脊線 */
+      g.strokeStyle = 'rgba(255,96,60,.28)';
+      g.beginPath();
+      g.moveTo(nose + d * L * 0.06, s.cy - Hh * 0.10);
+      g.lineTo(tail + d * L * 0.02, s.cy - Hh * 0.26);
+      g.stroke();
+      /* 艦橋突起 + 頂部塔樓 + 燈窗 */
+      const bx = s.cx + d * L * 0.06, bw = Math.round(L * 0.14), bh = Math.round(Hh * 0.62);
+      g.fillStyle = '#241419';
+      g.fillRect(bx - bw * 0.5, s.cy - Hh * 0.50 - bh, bw, bh + 2);
+      g.fillStyle = '#2e1a20';
+      g.fillRect(bx - bw * 0.22, s.cy - Hh * 0.50 - bh - Math.round(bh * 0.55), Math.round(bw * 0.44), Math.round(bh * 0.55));
+      g.fillStyle = 'rgba(255,120,70,.55)';
+      g.fillRect(bx - Math.round(bw * 0.30), s.cy - Hh * 0.50 - Math.round(bh * 0.5), 2, 1);
+      g.fillRect(bx + Math.round(bw * 0.20), s.cy - Hh * 0.50 - Math.round(bh * 0.5), 2, 1);
+      /* 尾部推進器殘焰（短橙光錐） */
+      for(const sd of [-0.5, 0.4]){
+        const fx = tail, fy = s.cy + Hh * sd * 0.8;
+        g.fillStyle = 'rgba(255,70,26,.20)';
+        g.beginPath(); g.moveTo(fx, fy - Hh * 0.22); g.lineTo(fx, fy + Hh * 0.22);
+        g.lineTo(fx + d * Hh * 1.5, fy); g.closePath(); g.fill();
+        g.fillStyle = 'rgba(255,168,96,.34)';
+        g.beginPath(); g.moveTo(fx, fy - Hh * 0.11); g.lineTo(fx, fy + Hh * 0.11);
+        g.lineTo(fx + d * Hh * 0.72, fy); g.closePath(); g.fill();
+      }
+      /* 斷裂缺口（邊緣參差） */
+      for(const nt of [[0.34, -0.30, 0.10], [0.62, 0.26, 0.07], [0.80, -0.12, 0.05]]){
+        const nx = nose + d * L * nt[0], ny = s.cy + Hh * nt[1], nr = L * nt[2];
+        g.beginPath();
+        g.moveTo(nx - nr * 0.50, ny + Hh * 0.50);
+        g.lineTo(nx - nr * 0.30, ny + Hh * 0.10);
+        g.lineTo(nx - nr * 0.12, ny + Hh * 0.30);
+        g.lineTo(nx + nr * 0.05, ny - Hh * 0.22);
+        g.lineTo(nx + nr * 0.22, ny + Hh * 0.16);
+        g.lineTo(nx + nr * 0.40, ny - Hh * 0.10);
+        g.lineTo(nx + nr * 0.52, ny + Hh * 0.42);
+        g.closePath();
+        g.fillStyle = '#000'; g.fill();
+        g.strokeStyle = 'rgba(96,36,38,.5)'; g.lineWidth = 1; g.stroke();
+      }
+      /* 爆破破洞：透紅橙光、由中心向外衰減 + 外露骨架 */
+      for(const h of [[0.36, -0.26, 0.85], [0.74, 0.14, 0.6]]){
+        const hx = nose + d * L * h[0], hy = s.cy + Hh * h[1], hr = Math.max(8, Hh * h[2]);
+        const rg = g.createRadialGradient(hx, hy, 0, hx, hy, hr);
+        rg.addColorStop(0, 'rgba(255,120,52,.95)');
+        rg.addColorStop(0.35, 'rgba(255,58,28,.60)');
+        rg.addColorStop(1, 'rgba(255,58,28,0)');
+        g.fillStyle = rg;
+        g.beginPath(); g.arc(hx, hy, hr, 0, 6.2832); g.fill();
+        g.strokeStyle = 'rgba(10,4,5,.92)'; g.lineWidth = 2;
+        for(let b2 = 0; b2 < 3; b2++){
+          const a2 = -0.6 + b2 * 0.9;
+          g.beginPath();
+          g.moveTo(hx, hy);
+          g.lineTo(hx + Math.cos(a2) * hr * 1.9, hy + Math.sin(a2) * hr * 1.9);
+          g.stroke();
+        }
+      }
+    }
+    return;
+  }
+  /* 漂浮碎片群（大小差別明顯） */
+  for(let i = 0; i < 13; i++){
+    const big = rnd() > 0.7;
+    const sz = big ? 12 + rnd() * 22 : 3 + rnd() * 7;
+    const x = rnd() * w, y = rnd() * th;
+    for(const yy of tiers(y, th)){
+      g.beginPath();
+      for(let k = 0; k < 5; k++){
+        const a = (k / 5) * 6.2832 + i;
+        const rad = sz * (0.55 + ((k * 37 + i * 53) % 100) / 160);
+        const px = x + Math.cos(a) * rad, py = yy + Math.sin(a) * rad * 0.8;
+        if(k) g.lineTo(px, py); else g.moveTo(px, py);
+      }
+      g.closePath();
+      g.fillStyle = '#0a0406'; g.fill();
+      g.strokeStyle = 'rgba(120,40,42,.34)'; g.lineWidth = 1; g.stroke();
+      if(big && i % 2 === 0){
+        g.fillStyle = 'rgba(255,58,28,.45)';
+        g.fillRect(Math.round(x), Math.round(yy + sz * 0.1), Math.max(2, Math.round(sz * 0.35)), 1);
+      }
+    }
+  }
+  /* 餘火點 */
+  for(let i = 0; i < 26; i++){
+    const x = Math.round(rnd() * w), y = rnd() * th;
+    g.fillStyle = rnd() > 0.5 ? 'rgba(255,120,80,.42)' : 'rgba(255,210,160,.30)';
+    for(const yy of tiers(y, th)) g.fillRect(x, Math.round(yy), 1, 1);
+  }
+}
+
+/* 第 9 關：終焉王座（對稱建築 + 金色光柱） */
+function paintM16(g, layer, rnd, w, th){
+  const cx = Math.round(w * 0.5);
+  if(layer === 0){
+    const gr = g.createLinearGradient(0, 0, 0, th);
+    gr.addColorStop(0, '#0d0520');
+    gr.addColorStop(0.55, '#231040');
+    gr.addColorStop(1, '#3a1a5a');
+    g.fillStyle = gr; g.fillRect(0, 0, w, th);
+    /* 對稱王座塔：逐級收窄 */
+    const by = Math.round(th * 0.62);
+    for(let i = 0; i < 9; i++){
+      const hw2 = Math.round(w * (0.30 - i * 0.028));
+      const y = by - i * 9;
+      g.fillStyle = (i % 2) ? '#140a24' : '#1b0f30';
+      g.fillRect(cx - hw2, y, hw2 * 2, 10);
+      g.fillStyle = 'rgba(255,220,140,.30)';
+      g.fillRect(cx - hw2, y, hw2 * 2, 1);
+    }
+    /* 兩側立柱 */
+    for(const s2 of [-1, 1]){
+      for(let i = 0; i < 6; i++){
+        const x = cx + s2 * Math.round(w * (0.34 + i * 0.035));
+        const y0 = Math.round(th * 0.18), yh = Math.round(th * 0.62);
+        g.fillStyle = 'rgba(18,10,32,.9)'; g.fillRect(x - 3, y0, 6, yh);
+        g.fillStyle = 'rgba(255,210,120,.18)'; g.fillRect(x - 3, y0, 1, yh);
+      }
+    }
+    /* 金色光柱 */
+    const lg = g.createLinearGradient(cx - 26, 0, cx + 26, 0);
+    lg.addColorStop(0, 'rgba(255,210,120,0)');
+    lg.addColorStop(0.5, 'rgba(255,225,150,.28)');
+    lg.addColorStop(1, 'rgba(255,210,120,0)');
+    g.fillStyle = lg; g.fillRect(cx - 26, 0, 52, Math.round(th * 0.86));
+    g.fillStyle = 'rgba(255,240,190,.5)';
+    g.fillRect(cx - 1, Math.round(th * 0.12), 2, Math.round(th * 0.62));
+    return;
+  }
+  /* 光柱殘影 + 金色微粒 */
+  for(let i = 0; i < 8; i++){
+    const x0 = Math.round(rnd() * w), y0 = rnd() * th;
+    for(const yy of tiers(y0, th)){
+      g.fillStyle = 'rgba(255,215,140,.10)'; g.fillRect(x0, Math.round(yy), 2, 34);
+    }
+  }
+  for(let i = 0; i < 26; i++){
+    const x = Math.round(rnd() * w), y = rnd() * th;
+    const s2 = rnd() > 0.7 ? 2 : 1;
+    g.fillStyle = rnd() > 0.5 ? 'rgba(255,225,150,.5)' : 'rgba(200,170,255,.4)';
+    for(const yy of tiers(y, th)) g.fillRect(x, Math.round(yy), s2, s2);
+  }
+}
+
+/* ── 分段波次工廠：每關 4 段（t = 該段結束秒數），新敵人只從第 2 段加入 ── */
+function phs(d, base, add){
+  const q = Math.round(d / 4);
+  return [
+    { t: q,     pool: base,                  rate: 0.90, label: '第 1 波 · 例行巡邏' },
+    { t: q * 2, pool: base.concat([add[0]]), rate: 1.00, label: '第 2 波 · 增援抵達' },
+    { t: q * 3, pool: base.concat(add),      rate: 0.80, label: '第 3 波 · 精英前哨', elite: 1 },
+    { t: d,     pool: base.concat(add),      rate: 0.95, label: '第 4 波 · 全軍突擊' }
+  ];
+}
+
+const MAPS = [
+  /* ── 1 · P1 ── */
+  { id: 'm1', bgm: 0, seed: 101, name: '數字黎明', topic: 'NUMERIC DAWN', grade: 'P1',
+    speed: 22, sky: ['#1a2340', '#ff9a4d'], starCol: '#ffe8c8',
+    boss: 'bossTower', bossHp: 55, pool: ['num1', 'dice1', 'ruler1'], dur: 600, pat: 'ring',
+    phases: phs(600, ['num1','dice1','ruler1'], ['scarab1','sentry1']),
+    intro: '數字黎明：訓練航道。敵機只會慢慢直線下降——用呢關熟習操作。',
+    paint: paintDawn },
+  /* ── 2 · P2 ── */
+  { id: 'm2', bgm: 1, seed: 102, name: '雙軌星域', topic: 'TWIN ORBIT', grade: 'P2',
+    speed: 25, sky: ['#0a0c33', '#2f1a80'], starCol: '#d6ecff',
+    boss: 'bossTwin', bossHp: 70, pool: ['omega2', 'prism2', 'gyro2'], dur: 606, pat: 'twin',
+    phases: phs(606, ['omega2','prism2','gyro2'], ['widow2','iris2']),
+    intro: '雙軌星域：兩顆行星互繞。敵人成雙出現，擊落一隻另一隻會加速。',
+    paint: paintM2 },
+  /* ── 3 · P3 ── */
+  { id: 'm3', bgm: 2, seed: 103, name: '碎分帶', topic: 'FRACTION BELT', grade: 'P3',
+    speed: 27, sky: ['#0a0c33', '#2f1a80'], starCol: '#d6ecff',
+    boss: 'bossSplit', bossHp: 80, pool: ['shard3', 'crack3', 'drill3'], dur: 612, pat: 'split',
+    phases: phs(612, ['shard3','crack3','drill3'], ['crawler3','plasma3']),
+    intro: '碎分帶：碎石旋渦。擊中敵人會分裂成更細更快的碎片。',
+    paint: paintM3 },
+  /* ── 4 · P4 ── */
+  { id: 'm4', bgm: 3, seed: 104, name: '量度邊疆', topic: 'MEASURE FRONTIER', grade: 'P4',
+    speed: 29, sky: ['#2a1708', '#8a5520'], starCol: '#f0d8a8',
+    boss: 'bossGauge', bossHp: 85, pool: ['square4', 'protractor4', 'scale4'], dur: 618, pat: 'wall',
+    phases: phs(618, ['square4','protractor4','scale4'], ['mandible4','drone4']),
+    intro: '量度邊疆：巨型幾何構架。出現橫向圍牆編隊，要打穿缺口先過得。',
+    paint: paintM4 },
+  /* ── 5 · P5 ── */
+  { id: 'm5', bgm: 4, seed: 105, name: '鏡界深空', topic: 'MIRROR ABYSS', grade: 'P5',
+    speed: 31, sky: ['#050c16', '#1a4a6a'], starCol: '#e8f8ff',
+    boss: 'bossMirror', bossHp: 90, pool: ['mirror5', 'shard5', 'prism5'], dur: 624, pat: 'mirror',
+    phases: phs(624, ['mirror5','shard5','prism5'], ['weaver5','lens5']),
+    intro: '鏡界深空：上下鏡像星雲。兩層敵陣同步移動，打上層下層會反應。',
+    paint: paintM5 },
+  /* ── 6 · P6 ── */
+  { id: 'm6', bgm: 5, seed: 106, name: '圓周禁區', topic: 'CIRCLE VERGE', grade: 'P6',
+    speed: 33, sky: ['#04140f', '#0f5a4a'], starCol: '#c8fff0',
+    boss: 'bossCircle', bossHp: 95, pool: ['ring6', 'orb6', 'gear6'], dur: 630, pat: 'circle',
+    phases: phs(630, ['ring6','orb6','gear6'], ['tick6','spore6']),
+    intro: '圓周禁區：同心圓軌道。所有彈幕沿圓弧掃射，唔會直線飛。',
+    paint: paintM6 },
+  /* ── 7 · P1-P3 ── */
+  { id: 'm13', bgm: 6, seed: 107, name: '三環試煉', topic: 'TRIAD TRIAL', grade: 'P1–P3',
+    speed: 34, sky: ['#0a0c33', '#2f1a80'], starCol: '#d6ecff',
+    boss: 'bossVoid', bossHp: 140, pool: ['plus', 'div', 'frac', 'sine'], dur: 636, pat: 'waves',
+    phases: phs(636, ['plus','div','frac','sine'], ['scarab1','iris2']),
+    intro: '三環試煉：三層同心環。三波連續攻勢，每波敵種完全唔同。',
+    paint: paintM13 },
+  /* ── 8 · P4-P6 ── */
+  { id: 'm46', bgm: 7, seed: 108, name: '暗翼艦隊', topic: 'DARKWING ARMADA', grade: 'P4–P6',
+    speed: 36, sky: ['#0a0c33', '#2f1a80'], starCol: '#d6ecff',
+    boss: 'bossVoid', bossHp: 160, pool: ['cube', 'sine', 'frac', 'div'], dur: 642, pat: 'armada',
+    phases: phs(642, ['cube','sine','frac','div'], ['drone4','spore6']),
+    intro: '暗翼艦隊：密集艦隊剪影。精英比例拉高，編隊會互相掩護。',
+    paint: paintM46 },
+  /* ── 9 · P1-P6 ── */
+  { id: 'm16', bgm: 8, seed: 109, name: '終焉王座', topic: 'FINAL THRONE', grade: 'P1–P6',
+    speed: 38, sky: ['#0a0c33', '#2f1a80'], starCol: '#d6ecff',
+    boss: 'bossVoid', bossHp: 200, pool: ['plus', 'div', 'frac', 'sine', 'cube'], dur: 648, pat: 'final3',
+    phases: phs(648, ['plus','div','frac','sine','cube'], ['tripod7','gazer9']),
+    intro: '終焉王座：深空星雲。最終旗艦三階段，全彈幕。',
+    paint: paintM16 },
+  /* ── 10 · P1-P3（第三批） ── */
+  { id: 'm7', bgm: 6, seed: 110, name: '三環試煉', topic: 'TRIAD TRIAL', grade: 'P1–P3',
+    speed: 34, sky: ['#101830', '#4a7cff'], starCol: '#2fe0b8',
+    boss: 'bossTrial', bossHp: 100, pool: ['ringlet7', 'triad7', 'spiral7'], dur: 654, pat: 'waves',
+    phases: phs(654, ['ringlet7','triad7','spiral7'], ['tripod7','cyclops7']),
+    intro: '三環試煉：三層同心環航道。三波連續攻勢，每波敵種完全唔同。',
+    paint: paintM13 },
+  /* ── 11 · P4-P6（第三批） ── */
+  { id: 'm8', bgm: 7, seed: 111, name: '暗翼艦隊', topic: 'DARKWING ARMADA', grade: 'P4–P6',
+    speed: 36, sky: ['#14080a', '#8a1a24'], starCol: '#ff4a4a',
+    boss: 'bossArmada', bossHp: 110, pool: ['wing8', 'turret8', 'carrier8'], dur: 660, pat: 'armada',
+    phases: phs(660, ['wing8','turret8','carrier8'], ['reaper8','crawler8']),
+    intro: '暗翼艦隊：重裝甲艦隊剪影。精英比例拉高，編隊會互相掩護。',
+    paint: paintM46 },
+  /* ── 12 · P1-P6（第三批） ── */
+  { id: 'm9', bgm: 8, seed: 112, name: '終焉王座', topic: 'FINAL THRONE', grade: 'P1–P6',
+    speed: 38, sky: ['#1a0a2a', '#c8a020'], starCol: '#ffe89a',
+    boss: 'bossKing', bossHp: 150, pool: ['herald9', 'blade9', 'crown9'], dur: 660, pat: 'final3',
+    phases: phs(660, ['herald9','blade9','crown9'], ['gazer9','orb9']),
+    intro: '終焉王座：金紫王座航道。機械君王三階段，全彈幕。',
+    paint: paintM16 },
+];
+
+/* ── 分數推進（取代時間推進）──────────────────────────────
+   target      = 該關通關分數（Boss 進場門檻）
+   phases[].need = 該段結束所需的累積分數（取代舊 phases[].t）
+   比例 0.30 / 0.58 / 0.85 / 1.00 ≈ 1.7 / 3.3 / 4.8 / 5.6 分鐘的擊殺量
+   （以各關 pool 平均 sc × 約 420 次擊殺估算；後關略高） */
+const TGT = {
+  m1: 54000, m2: 60000, m3: 66000, m4: 72000, m5: 78000, m6: 84000,
+  m13: 92000, m46: 100000, m16: 112000,
+  m7: 96000, m8: 104000, m9: 116000          /* m7/m8/m9 = m13/m46/m16 的替代路線 */
+};
+const NEED_R = [0.30, 0.58, 0.85, 1.00];
+const PH_SAFE = 120;   /* 安全上限：每段最多 120s 未達標即強制推進（合共 8 分鐘） */
+
+/* ── 九（+3）隻獨立 Boss：專屬 sprite、半徑遞增、破壞部位、獨立攻擊序列 ── */
+const BOSS_CFG = {
+  m1:  { spr: 'bossTower',    r: 24, parts: 0, atk: ['wall',   'ring',   'burst'] },
+  m2:  { spr: 'bossTwin',     r: 25, parts: 0, atk: ['twin',   'twin',   'ring']  },
+  m3:  { spr: 'bossSplit',    r: 26, parts: 0, atk: ['split',  'split',  'burst'] },
+  m4:  { spr: 'bossGauge',    r: 27, parts: 2, atk: ['laser',  'wall',   'twin']  },
+  m5:  { spr: 'bossMirror',   r: 28, parts: 3, atk: ['twin',   'spiral', 'ring']  },
+  m6:  { spr: 'bossCircle',   r: 29, parts: 3, atk: ['ring',   'spiral', 'arc']   },
+  m13: { spr: 'bossGeo',      r: 31, parts: 4, atk: ['arc',    'spiral', 'burst'] },
+  m46: { spr: 'bossColossus', r: 33, parts: 4, atk: ['laser',  'wall',   'split'] },
+  m16: { spr: 'bossVoid',     r: 34, parts: 5, atk: ['shock',  'aimed',  'arc']   },
+  m7:  { spr: 'bossTrial',    r: 30, parts: 3, atk: ['arc',    'ring',   'spiral']},
+  m8:  { spr: 'bossArmada',   r: 32, parts: 4, atk: ['wall',   'twin',   'split'] },
+  m9:  { spr: 'bossKing',     r: 34, parts: 5, atk: ['burst',  'shock',  'arc']   }
+};
+MAPS.forEach(m => {
+  m.target = TGT[m.id] || 60000;
+  if(m.phases) m.phases.forEach((p, k) => { p.need = Math.round(m.target * NEED_R[k] / 100) * 100; });
+  const c = BOSS_CFG[m.id];
+  if(c){ m.boss = c.spr; m.bossR = c.r; m.parts = c.parts; m.atk = c.atk; }
+});
+
 const QUIZ = {
   math: [
     { q: '3/4 + 1/4 = ?', o: ['1', '4/8', '3/8', '1/2'], a: 0, e: '同分母分數相加，分子相加：3+1=4，即 4/4 = 1。' },
@@ -1597,31 +3133,86 @@ const QUIZ = {
     { q: '0.5 × 6 = ?', o: ['0.3', '3', '30', '0.03'], a: 1, e: '0.5 即一半，6 的一半是 3。' },
     { q: '三角形內角和是多少度？', o: ['90°', '180°', '270°', '360°'], a: 1, e: '任何三角形的三個內角加起來都是 180°。' }
   ],
-  sci: [
-    { q: '植物進行光合作用，需要以下哪一組條件？', o: ['陽光、水、二氧化碳', '月光、氧氣、泥土', '陽光、氧氣、沙', '水、氮氣、糖'], a: 0, e: '光合作用需要光能、水和二氧化碳，製造葡萄糖並釋出氧氣。' },
-    { q: '水在標準氣壓下加熱到 100°C 會變成甚麼？', o: ['冰', '水蒸氣', '鹽', '氫氣'], a: 1, e: '100°C 是水的沸點，水會沸騰變成水蒸氣（氣態）。' },
-    { q: '以下哪一種是可再生能源？', o: ['煤', '石油', '太陽能', '天然氣'], a: 2, e: '太陽能取之不盡，是可再生能源；煤、石油、天然氣都是化石燃料。' },
-    { q: '磁鐵的南極（S 極）會吸引哪一極？', o: ['南極', '北極', '兩極都吸引', '兩極都不吸引'], a: 1, e: '同名磁極相斥，異名磁極相吸，所以南極吸引北極。' },
-    { q: '聲音不能在哪一種環境中傳播？', o: ['空氣', '水', '鋼鐵', '真空'], a: 3, e: '聲音需要介質（固體、液體或氣體）傳播，真空中沒有介質。' },
-    { q: '水的三態不包括以下哪一項？', o: ['固態', '液態', '氣態', '等離子態'], a: 3, e: '小學階段水的三態是固態（冰）、液態（水）、氣態（水蒸氣）。' }
-  ],
-  hum: [
-    { q: '中國的首都是哪一個城市？', o: ['上海', '北京', '廣州', '南京'], a: 1, e: '北京是中華人民共和國的首都。' },
-    { q: '香港的市花是甚麼？', o: ['洋紫荊', '木棉花', '杜鵑花', '荷花'], a: 0, e: '洋紫荊（紫荊花）是香港的市花，區旗上也可見到。' },
-    { q: '地球自轉一周大約需要多少時間？', o: ['12 小時', '24 小時', '30 天', '365 天'], a: 1, e: '地球自轉一周約 24 小時，形成晝夜交替。' },
-    { q: '香港哪一處以六角形岩柱聞名，並列入世界地質公園？', o: ['太平山', '萬宜水庫', '大帽山', '南丫島'], a: 1, e: '萬宜水庫東壩一帶有壯觀的六角形火山岩柱。' },
-    { q: '以下哪一項是香港的法定古蹟？', o: ['尖沙咀鐘樓', '旺角商場', '迪士尼樂園', '青馬大橋'], a: 0, e: '尖沙咀鐘樓（前九廣鐵路鐘樓）於 1990 年列為法定古蹟。' },
-    { q: '香港位於中國哪一個方位？', o: ['東南方', '西北方', '東北方', '西南方'], a: 0, e: '香港位於中國廣東省東南沿海，珠江口東側。' }
-  ],
   final: [
     { q: '1/2 與 0.5 的關係是？', o: ['相等', '1/2 較大', '0.5 較大', '無法比較'], a: 0, e: '1/2 = 0.5，兩者數值相同。' },
-    { q: '聲音在下列哪一種介質中傳播得最快？', o: ['空氣', '水', '鋼鐵', '真空'], a: 2, e: '介質粒子排列越緊密，聲音傳播越快，固體最快。' },
-    { q: '地球繞太陽公轉一周需要多久？', o: ['24 小時', '一個月', '一年', '十年'], a: 2, e: '地球公轉一周約 365 天，即一年，形成四季。' },
+    { q: '一個長方形的長是 12cm、闊是 7cm，周界是多少？', o: ['38cm', '19cm', '84cm', '26cm'], a: 0, e: '周界 =（長 + 闊）× 2 =（12 + 7）× 2 = 38cm。' },
+    { q: '把 3/5 化為小數是多少？', o: ['0.35', '0.6', '0.53', '1.67'], a: 1, e: '3 ÷ 5 = 0.6，所以 3/5 = 0.6。' },
     { q: '一個正方形的邊長是 6cm，面積是多少？', o: ['24cm²', '36cm²', '12cm²', '6cm²'], a: 1, e: '正方形面積 = 邊長 × 邊長 = 6 × 6 = 36cm²。' },
     { q: '一個三角形的三個內角中，最多有幾個直角？', o: ['1 個', '2 個', '3 個', '0 個'], a: 0, e: '三角形內角和 180°，若兩個直角已是 180°，第三個角便無法存在。' },
-    { q: '哪一種能源在使用時不會直接產生二氧化碳？', o: ['煤', '石油', '風能', '汽油'], a: 2, e: '風能發電不燃燒燃料，不會直接產生二氧化碳。' }
+    { q: '一個數的 25% 是 15，這個數是多少？', o: ['45', '60', '75', '3.75'], a: 1, e: '設該數為 x，則 0.25x = 15，所以 x = 15 ÷ 0.25 = 60。' }
   ]
 };
+
+/* ── 九關題庫：每關 5 題（香港小學數學課程） ── */
+Object.assign(QUIZ, {
+  m1: [
+    { q: '48631 中，數字 8 代表的位值是哪一個？', o: ['個位', '十位', '百位', '千位'], a: 3, e: '8 在千位，代表 8000。' },
+    { q: '256 × 4 = ?', o: ['1024', '924', '1014', '824'], a: 0, e: '256 × 4 = 1024。' },
+    { q: '7200 ÷ 8 = ?', o: ['900', '90', '9000', '890'], a: 0, e: '8 × 900 = 7200。' },
+    { q: '以下哪個數最接近 5000？', o: ['4890', '5120', '4760', '5210'], a: 0, e: '4890 與 5000 相差 110，是四者中最少。' },
+    { q: '3 + 4 × 6 = ?', o: ['42', '27', '24', '30'], a: 1, e: '先乘後加：4 × 6 = 24，再加 3 得 27。' }
+  ],
+  m2: [
+    { q: '12 和 18 的最大公因數是多少？', o: ['3', '6', '36', '2'], a: 1, e: '12 和 18 的公因數有 1、2、3、6，最大是 6。' },
+    { q: '4 和 6 的最小公倍數是多少？', o: ['24', '12', '10', '18'], a: 1, e: '4 的倍數：4、8、12…；6 的倍數：6、12…；最小是 12。' },
+    { q: '數列 3, 6, 11, 18, 27, ? 的下一個數是多少？', o: ['36', '38', '35', '40'], a: 1, e: '相差 3、5、7、9，下一個差 11，27 + 11 = 38。' },
+    { q: '以下哪一個是質數？', o: ['9', '11', '21', '27'], a: 1, e: '11 只有 1 和 11 兩個因數；其餘都可被 3 整除。' },
+    { q: '一個數同時是 2、3、5 的倍數，最小是多少？', o: ['15', '20', '30', '60'], a: 2, e: '2、3、5 的最小公倍數是 30。' }
+  ],
+  m3: [
+    { q: '2/3 + 1/3 = ?', o: ['1', '3/6', '2/6', '3/3'], a: 0, e: '同分母相加，分子相加得 3/3 = 1。' },
+    { q: '5/8 − 2/8 = ?', o: ['3/8', '7/8', '3/16', '3/0'], a: 0, e: '同分母相減，分子相減得 3/8。' },
+    { q: '1/2 和 2/5 哪一個較大？', o: ['1/2', '2/5', '相等', '無法比較'], a: 0, e: '1/2 = 0.5，2/5 = 0.4，所以 1/2 較大。' },
+    { q: '把 6/8 約至最簡，結果是甚麼？', o: ['3/4', '2/8', '6/4', '1/2'], a: 0, e: '分子分母同除 2，得 3/4。' },
+    { q: '一盒有 24 粒糖，吃了 3/8，吃了多少粒？', o: ['8 粒', '9 粒', '12 粒', '6 粒'], a: 1, e: '24 ÷ 8 × 3 = 9 粒。' }
+  ],
+  m4: [
+    { q: '長方形長 9cm、闊 4cm，面積是多少？', o: ['13cm²', '26cm²', '36cm²', '18cm²'], a: 2, e: '面積 = 長 × 闊 = 9 × 4 = 36cm²。' },
+    { q: '1 公里等於多少米？', o: ['100 米', '1000 米', '10000 米', '10 米'], a: 1, e: '1 公里 = 1000 米。' },
+    { q: '正方體邊長 3cm，體積是多少？', o: ['9cm³', '27cm³', '12cm³', '18cm³'], a: 1, e: '體積 = 3 × 3 × 3 = 27cm³。' },
+    { q: '2.5 公斤等於多少克？', o: ['250 克', '2500 克', '25000 克', '25 克'], a: 1, e: '1 公斤 = 1000 克，2.5 × 1000 = 2500 克。' },
+    { q: '三角形底 8cm、高 5cm，面積是多少？', o: ['40cm²', '20cm²', '13cm²', '80cm²'], a: 1, e: '面積 = 底 × 高 ÷ 2 = 8 × 5 ÷ 2 = 20cm²。' }
+  ],
+  m5: [
+    { q: '一個正方形有幾多條對稱軸？', o: ['2 條', '4 條', '1 條', '8 條'], a: 1, e: '正方形的對稱軸有 4 條（兩條對邊中線 + 兩條對角線）。' },
+    { q: '以下哪個圖形沒有對稱軸？', o: ['等腰三角形', '長方形', '平行四邊形', '正方形'], a: 2, e: '一般平行四邊形沿任何方向對摺都無法完全重合。' },
+    { q: '等邊三角形有幾多條對稱軸？', o: ['1 條', '2 條', '3 條', '0 條'], a: 2, e: '等邊三角形三條中線都是對稱軸。' },
+    { q: '鏡子放在 y 軸上，點 (3, 2) 的鏡像在哪裡？', o: ['(−3, 2)', '(3, −2)', '(−3, −2)', '(2, 3)'], a: 0, e: '沿 y 軸反射，x 變號、y 不變，得 (−3, 2)。' },
+    { q: '圓形有幾多條對稱軸？', o: ['1 條', '2 條', '4 條', '無限多條'], a: 3, e: '任何一條穿過圓心的直線都是對稱軸。' }
+  ],
+  m6: [
+    { q: '直徑 10cm 的圓，圓周是多少？（π = 3.14）', o: ['15.7cm', '31.4cm', '78.5cm', '62.8cm'], a: 1, e: '圓周 = π × 直徑 = 3.14 × 10 = 31.4cm。' },
+    { q: '半徑 5cm 的圓，面積是多少？（π = 3.14）', o: ['31.4cm²', '78.5cm²', '15.7cm²', '157cm²'], a: 1, e: '面積 = π × 半徑² = 3.14 × 25 = 78.5cm²。' },
+    { q: '圓的半徑是直徑的多少？', o: ['1/2', '1/4', '2 倍', '4 倍'], a: 0, e: '直徑 = 2 × 半徑，所以半徑是直徑的 1/2。' },
+    { q: '直徑 20cm 的圓，面積是多少？（π = 3.14）', o: ['62.8cm²', '314cm²', '1256cm²', '628cm²'], a: 1, e: '半徑 10cm，面積 = 3.14 × 100 = 314cm²。' },
+    { q: '圓周 62.8cm 的圓，半徑約是多少？（π = 3.14）', o: ['20cm', '10cm', '5cm', '31.4cm'], a: 1, e: '直徑 = 62.8 ÷ 3.14 = 20cm，半徑 10cm。' }
+  ],
+  m13: [
+    { q: '3/4 化成百分數是多少？', o: ['34%', '75%', '43%', '7.5%'], a: 1, e: '3 ÷ 4 = 0.75 = 75%。' },
+    { q: '一項工程 8 天完成，每天完成幾分之幾？', o: ['1/4', '1/8', '8', '1/2'], a: 1, e: '整項工程看作 1，平均分 8 份，每天做 1/8。' },
+    { q: '45 的 20% 是多少？', o: ['9', '4.5', '20', '900'], a: 0, e: '45 × 0.2 = 9。' },
+    { q: '正方形周界 24cm，面積是多少？', o: ['36cm²', '24cm²', '576cm²', '48cm²'], a: 0, e: '邊長 = 24 ÷ 4 = 6cm，面積 = 6 × 6 = 36cm²。' },
+    { q: '0.75 化成分數是多少？', o: ['3/4', '7/5', '75/10', '1/4'], a: 0, e: '0.75 = 75/100，約簡得 3/4。' }
+  ],
+  m46: [
+    { q: '比例 2 : 5，若前者是 8，後者是多少？', o: ['16', '20', '10', '40'], a: 1, e: '2 變 8 是乘 4，所以後者 5 × 4 = 20。' },
+    { q: '580 增加 10% 後是多少？', o: ['590', '638', '580', '680'], a: 1, e: '580 × 1.1 = 638。' },
+    { q: '一件貨原價 80 元，打七五折，售價是多少？', o: ['60 元', '75 元', '72 元', '56 元'], a: 0, e: '七五折即原價的 75%：80 × 0.75 = 60 元。' },
+    { q: '甲 : 乙 = 3 : 4，總數 63，乙是多少？', o: ['27', '36', '21', '48'], a: 1, e: '總份數 7，每份 9，乙 = 4 × 9 = 36。' },
+    { q: '25 是 40 的百分之幾？', o: ['50%', '62.5%', '75%', '40%'], a: 1, e: '25 ÷ 40 = 0.625 = 62.5%。' }
+  ],
+  m16: [
+    { q: '圓柱底面積 30cm²、高 8cm，體積是多少？', o: ['38cm³', '240cm³', '120cm³', '480cm³'], a: 1, e: '體積 = 底面積 × 高 = 30 × 8 = 240cm³。' },
+    { q: '1/2 ÷ 1/4 = ?', o: ['2', '1/8', '8', '1/2'], a: 0, e: '除以 1/4 等於乘 4，1/2 × 4 = 2。' },
+    { q: '4、7、9、12 的平均數是多少？', o: ['7', '8', '9', '32'], a: 1, e: '(4 + 7 + 9 + 12) ÷ 4 = 32 ÷ 4 = 8。' },
+    { q: '一件貨先加價 20%，再減價 20%，最後價格與原價比較如何？', o: ['相等', '較原價高', '較原價低', '無法比較'], a: 2, e: '1 × 1.2 × 0.8 = 0.96，即是原價的 96%，較原價低。' },
+    { q: '某數的 3/5 是 27，某數是多少？', o: ['30', '45', '81', '54'], a: 1, e: '某數 = 27 ÷ 3 × 5 = 45。' }
+  ]
+});
+/* 替代路線沿用同一題庫 */
+QUIZ.m7 = QUIZ.m13;
+QUIZ.m8 = QUIZ.m46;
+QUIZ.m9 = QUIZ.m16;
 
 /* ══════════════════════════════════════════════════════════
    遊戲狀態
@@ -1650,7 +3241,8 @@ const G = {
   runLog: [],
   weps: ['S', null],     // 兩槽武器（FIFO），開局只有一槽散射
   wepBoost: [0, 0],      // 撿到重複武器 → 該槽 3 秒射速 ×1.4
-  wepFlash: [0, 0]       // HUD 槽位閃光剩餘時間
+  wepFlash: [0, 0],      // HUD 槽位閃光剩餘時間
+  wepAmmo: [0, 0]        // 傳奇武器剩餘彈藥（普通武器無限，長駐 0）
 };
 
 /* ── 設定（存 localStorage）── */
@@ -1659,9 +3251,9 @@ let SET = Object.assign({}, DEF_SET);
 try { SET = Object.assign(SET, JSON.parse(localStorage.getItem('gw_set') || '{}')); } catch(e){}
 function saveSet(){ try { localStorage.setItem('gw_set', JSON.stringify(SET)); } catch(e){} }
 const DIFFS = {
-  practice:  { label: '練習', lives: 6, foeHp: 0.60, spd: 0.58, bspd: 0.55 },
-  normal:    { label: '普通', lives: 4, foeHp: 0.85, spd: 0.78, bspd: 0.70 },
-  challenge: { label: '挑戰', lives: 3, foeHp: 1.15, spd: 1.00, bspd: 1.00 }
+  practice:  { label: '練習', lives: 5, foeHp: 0.55, spd: 0.55, bspd: 0.52, spawn: 0.70 },
+  normal:    { label: '普通', lives: 5, foeHp: 0.85, spd: 0.78, bspd: 0.70, spawn: 1.00 },
+  challenge: { label: '挑戰', lives: 5, foeHp: 1.15, spd: 1.00, bspd: 1.00, spawn: 1.30 }
 };
 const DF = () => DIFFS[SET.diff] || DIFFS.normal;
 
@@ -1779,8 +3371,8 @@ document.getElementById('fs').onclick = () => {
 };
 
 let player = null;
-let pbul = [], ebul = [], foes = [], bits = [], drops = [], stars = [], rings = [], voids = [];
-let spawnT = 0, spawnRate = 1.5, pending = [];
+let pbul = [], ebul = [], foes = [], bits = [], drops = [], stars = [], rings = [], voids = [], bolts = [];
+let spawnT = 0, spawnRate = 1.5, pending = [], waveIdx = 0, lastLean = 0;
 let bg0 = null, bg1 = null, bgKey = '';
 let scroll0 = 0, scroll1 = 0;
 let last = 0, rafId = 0;
@@ -1822,26 +3414,30 @@ function newPlayer(){
 }
 function resetRun(){
   const d = DF();
-  G.score = 0; G.lives = d.lives; G.bombs = 2; G.power = 1; G.revives = 2;
+  G.score = 0; G.lives = Math.max(5, d.lives); G.bombs = 2; G.power = 1; G.revives = 3;
   G.hyper = 0; G.hyperT = 0; G.hyperReady = 0;
   G.t = 0; G.mapIdx = 0; G.quizUsed = {}; G.kills = 0;
   G.combo = 0; G.comboT = 0; G.maxCombo = 0; G.runLog = []; G.adapt = 0;
-  pbul = []; ebul = []; foes = []; bits = []; drops = []; rings = []; voids = [];
-  G.weps = [null, null]; G.wepBoost = [0, 0]; G.wepFlash = [0, 0];  /* 開局只有主砲單發，武器靠拾取 */
+  pbul = []; ebul = []; foes = []; bits = []; drops = []; rings = []; voids = []; bolts = [];
+  G.weps = [null, null]; G.wepBoost = [0, 0]; G.wepFlash = [0, 0]; G.wepAmmo = [0, 0];  /* 開局只有主砲單發，武器靠拾取 */
   startMap(0);
 }
 function startMap(i){
   G.mapIdx = i;
   G.mt = 0;
+  G.mapScore0 = G.score;                      /* 分數推進以「本關累積分數」計，跨關分數唔累加 */
   G.boss = null; G.bossT = MAPS[i].dur;
+  G.phaseLabel = ''; G.phaseRate = 1;
   G.midDone = false;
-  spawnT = 1.2; spawnRate = 1.6;
-  ebul = []; foes = []; pending = []; voids = [];
+  spawnT = 1.2; spawnRate = 1.6; waveIdx = 0; lastLean = 0;
+  wallNext = 0; waveSeg = -1;
+  ebul = []; foes = []; pending = []; voids = []; bolts = [];
   bgKey = ''; makeBG();
   ctx.imageSmoothingEnabled = false;   // 換地圖重繪後保險
   scroll0 = 0; scroll1 = 0;
   newPlayer();
   const m = MAPS[i];
+  bgmPlay(m.bgm);
   banner(m.name, m.topic);
   if(m.intro) setTimeout(() => toast(m.intro), 1500);
   updateHUD();
@@ -1858,46 +3454,185 @@ function burst(x, y, n, col){
 }
 
 /* ── 敵人 ── */
-function spawnFoe(type, x, big){
+/* ── 關卡機制開關：只認 MAPS[].pat 嘅這些簽名值；其他值（ring/laser/arc/homing…）→ mech() 回 ''，其他關卡零影響 ── */
+const MECH = { twin:1, split:1, wall:1, mirror:1, waves:1, armada:1, final3:1 };
+function mech(){ const p = (MAPS[G.mapIdx] || {}).pat; return MECH[p] ? p : ''; }
+let wallNext = 0, waveSeg = -1;
+
+function spawnFoe(type, x, big, y, sub){
   const d = FOE[type];
-  if(!d) return;
+  if(!d) return null;
   const df = DF();
   const bx = x === undefined ? 30 + rnd() * (W - 60) : x;
-  foes.push({
-    t: type, x: bx, y: -20, hp: Math.round(d.hp * df.foeHp * (big ? 10 : 1)),
+  const f = {
+    t: type, x: bx, y: y === undefined ? -20 : y, hp: Math.round(d.hp * df.foeHp * (big ? 10 : 1)),
     r: big ? 15 : d.r * (d.sz || 1),
     cd: d.cd * (0.6 + rnd() * 0.8), t0: 0, hitT: 0,
     ph: rnd() * 6.283, baseX: bx, vy: (34 + rnd() * 26) * df.spd, dead: false, big: !!big,
     seed: Math.random() * 6.28      /* 浮動相位：建立時抽一次，繪製時唔再抽 */
-  });
-}
-const FORMS = ['line', 'v', 'column', 'spiral', 'single'];
-function spawnWave(){
-  const pool = MAPS[G.mapIdx].pool;
-  const pick = () => pool[Math.floor(rnd() * pool.length)];
-  const form = FORMS[Math.floor(rnd() * FORMS.length)];
-  const hard = G.mt > 25;
-  if(form === 'line'){
-    const n = 3 + (hard ? 1 : 0);
-    const x0 = 34 + rnd() * Math.max(4, W - 68 - (n - 1) * 32);
-    for(let i = 0; i < n; i++) pending.push({ t: i * 0.12, type: pick(), x: x0 + i * 32 });
-  } else if(form === 'v'){
-    for(let i = 0; i < 5; i++){
-      const k = i - 2;
-      pending.push({ t: Math.abs(k) * 0.13, type: pick(), x: W / 2 + k * 32 });
-    }
-  } else if(form === 'column'){
-    const x = 40 + rnd() * (W - 80), n = 3 + (hard ? 2 : 0);
-    for(let i = 0; i < n; i++) pending.push({ t: i * 0.2, type: pick(), x });
-  } else if(form === 'spiral'){
-    for(let i = 0; i < 6; i++) pending.push({ t: i * 0.15, type: pick(), x: W / 2 + Math.sin(i * 0.95) * 74 });
-  } else {
-    pending.push({ t: 0, type: pick() });
+  };
+  f.hpMax = f.hp;
+  foes.push(f);
+  if(sub) return f;                 /* 由機制生成嘅分身／子敵：唔再觸發其他機制 */
+  const M = mech();
+  /* m46 暗翼艦隊：75% 精英化。用 sz 放大，唔用 big（big 係 ×10 HP，75% 都咁會玩唔到） */
+  if(M === 'armada' && !big && rnd() < 0.75){
+    f.armadaElite = 1; f.sz = 1.45; f.hp = Math.round(f.hp * 2.5); f.hpMax = f.hp; f.r *= 1.45;
   }
+  if(M === 'split') f.canSplit = 1;
+  /* m2 雙軌星域：成對生成（左右鏡像），兩隻共用同一個 twin 標記 */
+  if(M === 'twin'){
+    f.twin = { pair: 2 };
+    const p2 = spawnFoe(type, clamp(W - bx, 24, W - 24), big, f.y, true);
+    if(p2){ p2.twin = f.twin; p2.baseX = p2.x; }
+  }
+  /* m5 鏡界深空：本體 + 上下鏡像分身（分身不死、唔計分、只發彈） */
+  if(M === 'mirror'){
+    const p2 = spawnFoe(type, bx, big, H - f.y, true);
+    if(p2){ p2.mirror = 1; p2.src = f; p2.cd = f.cd; }
+  }
+  return f;
+}
+/* 敵人死亡副作用（雙軌反怒、圍牆缺口、分裂），只在機制開啟時生效 */
+function foeDie(f){
+  /* m2：其中一隻被擊殺 → 另一隻 speed ×1.6 並加速射擊 */
+  if(f.twin){
+    for(const o of foes){
+      if(o === f || o.dead || o.twin !== f.twin) continue;
+      o.vy *= 1.6; o.cd *= 0.45; o.twinRage = 1;
+    }
+    f.twin = null;
+  }
+  /* m4：同行死 2 隻以上 → 缺口出現，其餘加速下墜 */
+  if(f.wall){
+    const wg = f.wall;
+    wg.dead = (wg.dead || 0) + 1;
+    if(!wg.brk && wg.dead >= 2){
+      wg.brk = true;
+      for(const o of foes) if(!o.dead && o.wall === wg) o.vy *= 3.2;
+      toast('圍牆破裂，缺口加速下墜');
+    }
+  }
+  /* m3：擊中分裂（splitLevel < 2 → 2 隻子敵，lv=2 起不再分裂） */
+  if(f.canSplit && (f.splitLevel || 0) < 2){
+    const lv = (f.splitLevel || 0) + 1;
+    for(let k = 0; k < 2; k++){
+      const c = spawnFoe(f.t, clamp(f.x + (k ? 15 : -15), 14, W - 14), false, f.y, true);
+      if(!c) continue;
+      c.splitLevel = lv; c.canSplit = lv < 2 ? 1 : 0;
+      c.r = Math.max(3, f.r * 0.7); c.sz = 0.7 * (f.sz || 1);
+      c.hp = Math.max(1, Math.round(f.hpMax / 2)); c.hpMax = c.hp;
+      c.vy = f.vy * 1.35;
+    }
+  }
+}
+/* m46：精英 80px 內有其他敵人 → 受到的傷害 ×0.5（互相掩護） */
+function coverMul(f){
+  if(!f.armadaElite) return 1;
+  for(const o of foes){
+    if(o === f || o.dead || o.mirror) continue;
+    if(dist2(o.x, o.y, f.x, f.y) < 6400) return 0.5;
+  }
+  return 1;
+}
+/* ── 編隊模板：成員 dx 相對隊形中心、dy 相對生成高度、t 入場延遲 ── */
+const FORMATIONS = [
+  /* 1 橫排 */ { k: 'line',   mk: () => [0, 1, 2, 3, 4].map(i => ({ dx: (i - 2) * 34, dy: 0, t: 0 })) },
+  /* 2 V 字 */ { k: 'vee', mk: () => [0, 1, 2, 3, 4, 5, 6].map(i => { const k = i - 3; return { dx: k * 32, dy: -Math.abs(k) * 24, t: Math.abs(k) * 0.13 }; }) },
+  /* 3 左右夾擊 */ { k: 'pincer', mk: () => [0, 1, 2, 3, 4, 5].map(i => ({ dx: i < 3 ? -(W * 0.40 - i * 26) : (W * 0.40 - (5 - i) * 26), dy: 0, t: (i % 3) * 0.12 })) },
+  /* 4 縱列 */ { k: 'column', mk: () => [0, 1, 2, 3].map(i => ({ dx: 0, dy: -i * 60, t: i * 0.20 })) },
+  /* 5 環形包圍（由畫面外縮入） */ { k: 'ring', mk: () => [0, 1, 2, 3, 4, 5].map(i => { const a = i / 6 * 6.283; return { dx: Math.cos(a) * 92, dy: Math.sin(a) * 92 - 120, t: i * 0.05 }; }) },
+  /* 6 斜線 */ { k: 'diag', mk: () => [0, 1, 2, 3, 4].map(i => ({ dx: (i - 2) * 42, dy: -i * 26, t: i * 0.08 })) },
+  /* 7 單獨精英 */ { k: 'solo', mk: () => [{ dx: 0, dy: 0, t: 0, big: true }] },
+  /* 8 雙翼：2 精英 + 4 雜兵 */ { k: 'wings', mk: () => [
+    { dx: -W * 0.22, dy: 0, t: 0, big: true },
+    { dx: W * 0.22, dy: 0, t: 0, big: true },
+    { dx: -81, dy: -20, t: 0.35 }, { dx: -27, dy: -20, t: 0.45 },
+    { dx: 27, dy: -20, t: 0.55 }, { dx: 81, dy: -20, t: 0.65 }] }
+];
+const WAVE_GAP = 1.5;   /* 波與波之間嘅空檔（秒），期間唔生成任何敵人 */
+
+/* 本關累積分數（G.score 跨關累加，推進只看本關） */
+function mapScore(){ return G.score - (G.mapScore0 || 0); }
+/* ── 分段波次：現時段由「累積分數」推出（G.mt 只作安全上限），無 phases 的舊地圖 fallback 回 MAPS[].pool ── */
+function curPhase(){
+  const ph = (MAPS[G.mapIdx] || {}).phases;
+  if(!ph || !ph.length) return null;
+  /* 安全上限：每段最多 PH_SAFE 秒，弱勢玩家 8 分鐘內一定推得完 4 段 */
+  const cap = Math.min(ph.length - 1, Math.floor(G.mt / PH_SAFE));
+  let i = 0;
+  while(i < ph.length - 1 && (mapScore() >= ph[i].need || i < cap)) i++;
+  return ph[i];
+}
+/* 每幀檢查：切段出橫幅；精英段額外插一波精英（重用 armada 精英化） */
+function updatePhase(){
+  const p = curPhase();
+  if(!p){ G.phaseRate = 1; return; }
+  G.phaseRate = p.rate;
+  if(p.label === G.phaseLabel) return;
+  const first = !G.phaseLabel;
+  G.phaseLabel = p.label;
+  if(first) return;                     /* 第 1 段唔蓋過開場 banner */
+  toast(p.label);
+  sfx('warn');
+  if(p.elite) spawnEliteWave(p.pool);
+}
+function spawnEliteWave(pool){
+  if(mech() === 'armada') return;       /* armada 關本身已 75% 精英化，唔重複疊血量 */
+  for(let k = 0; k < 2; k++){
+    const f = spawnFoe(pool[Math.floor(rnd() * pool.length)], W / 2 + (k ? 46 : -46), false, -26);
+    if(!f) continue;
+    f.armadaElite = 1; f.sz = 1.45; f.hp = Math.round(f.hp * 2.5); f.hpMax = f.hp; f.r *= 1.45;
+  }
+}
+function spawnWave(){
+  /* 同屏上限 14（連排隊未出場的都計）：無空位就跳過今波，spawnT 會再排，進度唔會卡死 */
+  const room = 14 - foes.length - pending.length;
+  if(room <= 0) return;
+  const M = mech();
+  const PH = curPhase();
+  const pool = PH ? PH.pool : MAPS[G.mapIdx].pool;
+  /* m4 量度邊疆：每 18 秒一排 5–7 隻，同行同 y、x 平均分佈，極慢下降 */
+  if(M === 'wall'){
+    const wi = Math.floor(G.mt / 18);
+    if(wi !== wallNext){
+      wallNext = wi;
+      const n = 5 + Math.floor(rnd() * 3);
+      const wg = { dead: 0, brk: false };
+      for(let k = 0; k < n; k++){
+        const f = spawnFoe(pool[Math.floor(rnd() * pool.length)],
+          n > 1 ? 26 + k * ((W - 52) / (n - 1)) : W / 2, false, -24);
+        if(!f) continue;
+        f.wall = wg; f.vy = 7 * DF().spd;
+      }
+      return;   /* 呢一波改成圍牆編隊，唔出普通隊形 */
+    }
+  }
+  /* m13 三環試煉：dur 三等分，每段只用一種敵（簡單 → 中 → 混合），切段出橫幅 */
+  let src = pool;
+  if(M === 'waves' && !(MAPS[G.mapIdx].phases)){   /* 已分段的地圖由 phases 負責切波 */
+    const seg = Math.min(2, Math.floor(G.mt / ((MAPS[G.mapIdx].dur || 82) / 3)));
+    if(seg !== waveSeg){
+      waveSeg = seg;
+      if(seg > 0) toast('第 ' + (seg + 1) + ' 波');
+    }
+    src = seg === 0 ? [pool[0]] : seg === 1 ? [pool[1] || pool[0]] : pool;
+  }
+  const type = src[Math.floor(rnd() * src.length)];   /* 同一波全部同款，學得一個固定型 */
+  /* 第 7 波（waveIdx 6）起 30% 機會出精英編隊，其餘 6 款輪抽 */
+  const fi = (waveIdx >= 6 && rnd() < 0.30)
+    ? 6 + Math.floor(rnd() * 2)
+    : Math.floor(rnd() * 6);
+  const mem = FORMATIONS[fi].mk();
+  /* 隊形中心落在畫面 28%–72%，成員相對中心偏移，最後夾在畫面內 */
+  const cx = W * (0.28 + rnd() * 0.44);
+  for(const m of mem.slice(0, room)) pending.push({ t: m.t, type: type, x: clamp(cx + m.dx, 24, W - 24), y: m.dy - 20, big: !!m.big });
+  waveIdx++;
 }
 
 /* ── 彈幕生成器（極座標 + 參數，唔硬編碼角度陣列） ── */
 const EB_MAX = 90;   // 敵彈總量上限，密度對 10–13 歲玩家受控
+const EB_SPD = 0.88; // 敵彈速度統一倍率（降難：0.88×）
 /* 單發：極座標 → 速度向量；extra 可帶 split / h 等旗標 */
 function pushBullet(x, y, a, speed, r, extra){
   if(ebul.length < EB_MAX){
@@ -1922,6 +3657,22 @@ function arcSweep(cx, cy, ang0, n, arcRad, speed, r){
   const step = n > 1 ? arcRad / (n - 1) : 0;
   for(let i = 0; i < n; i++) pushBullet(cx, cy, ang0 + i * step, speed, r);
 }
+/* 圓弧彈幕（m6「圓周禁區」簽名）：繞生成點做圓周運動，只改座標，唔用 ctx.rotate */
+function arcShot(cx, cy, src, n, col){
+  const CAP = 120;                       /* 同屏弧彈上限，超出唔生成 */
+  let live = 0;
+  for(const b of ebul) if(b.arc) live++;
+  for(let i = 0; i < n && live < CAP; i++, live++){
+    ebul.push({
+      x: cx, y: cy, vx: 0, vy: 0, r: 3, c: col,
+      arc: true, ox: cx, oy: cy, src: src || null,   /* src = 施放者，生成點跟隨其位置 */
+      a0: rnd() * 6.283,                             /* 起始角 */
+      av: (rnd() < 0.5 ? -1 : 1) * (0.9 + rnd() * 1.1),  /* 角速度，可正可負 */
+      rad: 30 + rnd() * 60,                          /* 半徑 30–90 */
+      t: 0
+    });
+  }
+}
 
 /* ── 敵人射擊 ── */
 function foeFire(f){
@@ -1929,9 +3680,11 @@ function foeFire(f){
   if(!d || d.fire === 'none') return;
   const ang = Math.atan2(player.y - f.y, player.x - f.x);
   const sp = 90 * DF().bspd * (SET.adaptive ? 1 + (G.adapt || 0) * 0.18 : 1);
-  const kind = f.big ? 'spread' : d.fire;
+  /* 關卡簽名為 arc（m6）時，全場敵人（含精英）改用圓弧彈幕 */
+  const pat = (MAPS[G.mapIdx] || {}).pat === 'arc' ? 'arc'
+            : ((FOE_ATK[f.t] || {}).pat || d.fire);   /* 每款敵人固定簽名彈型（精英唔換型） */
   const W2H = Math.PI * 0.5;   // 正下方
-  switch(kind){
+  switch(pat){
     /* ── 每種敵人各自彈型（彈數 / 速度 / 半徑與舊版一致） ── */
     case 'wave':
       for(let i = -1; i <= 1; i++){
@@ -2006,6 +3759,12 @@ function foeFire(f){
       ring(f.x, f.y, 4, sp * 0.55, 4, Math.PI / 4);
       arcSweep(f.x, f.y, Math.PI / 8, 4, Math.PI * 1.5, sp * 0.95, 3);
       break;
+    case 'chase':       // 追蹤：慢速單發，飛行中持續轉向（h 旗標，綠）
+      pushBullet(f.x, f.y, ang, sp * 0.55, 3, { h: true });
+      break;
+    case 'arc':         // 圓弧：繞生成點轉圈，半徑持續擴大（m6）
+      arcShot(f.x, f.y, f, 4, BCOL.spin);
+      break;
   }
   sfx('ebullet');
 }
@@ -2014,32 +3773,38 @@ function foeFire(f){
 function spawnBoss(){
   const m = MAPS[G.mapIdx];
   G.boss = {
-    spr: m.boss, x: W / 2, y: -40, hp: m.bossHp, maxhp: m.bossHp,
-    r: 28, t: 0, dir: 1, cd: 1.6, hitT: 0, phase: 0
+    spr: m.boss, x: W / 2, y: -80, hp: m.bossHp, maxhp: m.bossHp,
+    r: m.bossR || 28,
+    /* sprite 基本 2×；體型隨關卡由 24 → 34 遞增，繪製時再乘此係數 */
+    sc: 2 * (m.bossR || 28) / 24,
+    parts: m.parts || 0, atk: m.atk || ['ring', 'ring', 'ring'], spin: 0, burstN: 0,
+    t: 0, dir: 1, cd: 1.6, hitT: 0, phase: 0
   };
   drops.push({ x: W / 2, y: 40, vy: 46, kind: 'power', t: 0 });
   G.bossT = 9999;
+  bgmRate(1.12);   // Boss 出現：曲子加速一級
   sfx('warn');
   toast('警告：旗艦接近');
 }
 function bossUpdate(dt){
   const b = G.boss;
   b.t += dt;
-  if(b.y < 62){ b.y += 22 * dt; addShake(2, 0.10); }
-  else {
-    b.x += b.dir * (b.phase ? 34 : 26) * dt;
-    if(b.x > W - 52){ b.x = W - 52; b.dir = -1; }
-    if(b.x < 52){ b.x = 52; b.dir = 1; }
-  }
+  b.x = W / 2;   /* 橫向鎖定畫面正中，唔再左右漂 */
+  /* 由畫面外滑入，停定於 y=150；sprite 高 32，上下都完整可見 */
+  if(b.y < 150){ b.y += 30 * dt; addShake(2, 0.10); }
   if(b.hitT > 0) b.hitT -= dt;
+  if(b.invT > 0) b.invT -= dt;   /* m16 切段後 0.8s 無敵 */
   b.cd -= dt;
   if(b.cd <= 0 && b.y > 30){
     const ang = Math.atan2(player.y - b.y, player.x - b.x);
     const rage = b.hp < b.maxhp * 0.15 ? 1.65 : b.hp < b.maxhp * 0.4 ? 1.35 : 1;
-    const pat = MAPS[G.mapIdx].pat || 'ring';
-    if(b.phase === 0 && b.hp < b.maxhp * 0.4){
+    /* 每隻 Boss 有獨立攻擊序列（m.atk[階段]），唔再共用 MAPS[].pat */
+    const atk = b.atk || ['ring', 'ring', 'ring'];
+    const pat = atk[Math.min(b.phase, atk.length - 1)] || 'ring';
+    if(b.phase === 0 && b.hp < b.maxhp * 0.5){
       b.phase = 1;
       G.flash = 0.6; addShake(11, 0.30); hitFlash('#ff2d55'); G.hitstop = 0.1;
+      if(b.parts >= 4){ b.invT = 0.8; G.flash = 0.9; hitFlash('#ffffff'); }   /* 大型 Boss 全屏閃白 + 0.8s 無敵 */
       rings.push({ x: b.x, y: b.y, r: 6, max: 140, t: 0, life: 0.6, fire: true });
       for(let k = 0; k < 8; k++){
         const a2 = k / 8 * 6.283;
@@ -2049,9 +3814,10 @@ function bossUpdate(dt){
       sfx('warn');
     }
     /* 第三階段：狂暴 */
-    if(b.phase === 1 && b.hp < b.maxhp * 0.15){
+    if(b.phase === 1 && b.hp < b.maxhp * 0.2){
       b.phase = 2;
       G.flash = 0.85; addShake(17, 0.40); hitFlash('#ff2d55'); G.hitstop = 0.14;
+      if(b.parts >= 4){ b.invT = 0.8; G.flash = 1; hitFlash('#ffffff'); }   /* 大型 Boss 全屏閃白 + 震屏 + 0.8s 無敵 */
       rings.push({ x: b.x, y: b.y, r: 8, max: 200, t: 0, life: 0.75, fire: true });
       for(let k = 0; k < 14; k++){
         const a2 = k / 14 * 6.283;
@@ -2060,16 +3826,12 @@ function bossUpdate(dt){
       toast('旗艦進入最終階段');
       sfx('warn');
     }
-    b.cd = (1.5 / rage) * (0.8 + rnd() * 0.4) * (b.phase === 2 ? 0.7 : 1);
+    b.cd = (1.5 / rage) * (0.8 + rnd() * 0.4) * (b.phase === 2 ? 0.7 : 1) * 1.35;   // 降難：發射間隔 ×1.35
     const sp = 95 * rage * DF().bspd;
-    /* 最終階段簽名彈：五向瞄準扇形 */
-    if(b.phase === 2){
-      for(let i = -2; i <= 2; i++){
-        const a2 = ang + i * 0.22;
-        if(ebul.length < 100) ebul.push({ x: b.x, y: b.y + 10, vx: Math.cos(a2) * sp * 1.15, vy: Math.sin(a2) * sp * 1.15, r: 3 });
-      }
-    }
-    if(pat === 'ring'){
+    if(pat === 'arc'){
+      /* 三個階段都用 arc，彈數隨階段上升 */
+      arcShot(b.x, b.y, b, b.phase === 2 ? 10 : b.phase === 1 ? 7 : 5, BCOL.spin);
+    } else if(pat === 'ring'){
       const n = b.hp < b.maxhp * 0.5 ? 10 : 8;
       for(let i = 0; i < n; i++){
         const a = (i / n) * 6.283 + b.t;
@@ -2087,6 +3849,47 @@ function bossUpdate(dt){
         const a = ang + i * 0.5;
         if(ebul.length < 78) ebul.push({ x: b.x, y: b.y + 10, vx: Math.cos(a) * sp * 0.85, vy: Math.sin(a) * sp * 0.85, r: 5, split: 0.85 });
       }
+    } else if(pat === 'twin'){
+      /* 雙炮管：左右兩條彈柱，向下微擴 */
+      const n = b.phase >= 1 ? 4 : 3;
+      for(let i = 0; i < n; i++){
+        const yy = b.y + 10 + i * 15;
+        for(const sx of [-1, 1]){
+          if(ebul.length < 96) ebul.push({ x: b.x + sx * b.r * 0.8, y: yy, vx: sx * 26, vy: sp * 1.05, r: 3 });
+        }
+      }
+    } else if(pat === 'spiral'){
+      /* 螺旋：每次發射環整體旋轉一個角度 */
+      const n = b.phase >= 2 ? 5 : 3;
+      b.spin = (b.spin || 0) + 0.55;
+      for(let i = 0; i < n; i++){
+        const a = b.spin + i / n * 6.283;
+        if(ebul.length < 96) ebul.push({ x: b.x, y: b.y, vx: Math.cos(a) * sp * 0.62, vy: Math.sin(a) * sp * 0.62, r: 3 });
+      }
+    } else if(pat === 'wall'){
+      /* 橫排牆：留一個隨機缺口，迫玩家走位 */
+      const cols = 7, gap = Math.floor(rnd() * cols);
+      for(let i = 0; i < cols; i++){
+        if(i === gap || ebul.length >= 100) continue;
+        ebul.push({ x: 18 + i * ((W - 36) / (cols - 1)), y: b.y + 14, vx: 0, vy: sp * 0.85, r: 3 });
+      }
+    } else if(pat === 'burst'){
+      /* 三連扇形：同一輪內連射三次（第 3 發後把 cd 縮短） */
+      b.burstN = (b.burstN || 0) + 1;
+      const k = b.burstN % 3;
+      for(let i = -3; i <= 3; i++){
+        const a = ang + i * 0.16 + (k - 1) * 0.10;
+        if(ebul.length < 100) ebul.push({ x: b.x, y: b.y + 10, vx: Math.cos(a) * sp * 1.1, vy: Math.sin(a) * sp * 1.1, r: 3 });
+      }
+      if(k === 2) b.cd = 0.12;
+    } else if(pat === 'shock'){
+      /* 全屏衝擊波：18 向環 + 擴散環 */
+      rings.push({ x: b.x, y: b.y, r: 8, max: 190, t: 0, life: 0.8, fire: true });
+      for(let i = 0; i < 18; i++){
+        const a = i / 18 * 6.283;
+        if(ebul.length < 100) ebul.push({ x: b.x, y: b.y, vx: Math.cos(a) * sp * 0.9, vy: Math.sin(a) * sp * 0.9, r: 4 });
+      }
+      addShake(6, 0.25);
     } else {
       for(let i = -1; i <= 1; i++){
         const a = ang + i * 0.35;
@@ -2106,6 +3909,7 @@ function hitPlayer(){
   if(player.shield > 0){
     player.shield--;
     player.invT = 1.1;
+    hurtFx.t = hurtFx.dur;
     addShake(6, 0.22);
     hitFlash('#ffffff');
     sfx('big');
@@ -2116,7 +3920,8 @@ function hitPlayer(){
   }
   G.lives--;
   G.power = Math.max(1, G.power - 1);
-  player.invT = 2.2;
+  player.invT = 3.0;
+  hurtFx.t = hurtFx.dur;
   addShake(10, 0.35);
   hitFlash('#ffffff');
   G.flash = 0.5;
@@ -2331,7 +4136,7 @@ function update(dt){
   /* 延遲生成隊列 */
   for(let i = pending.length - 1; i >= 0; i--){
     pending[i].t -= dt;
-    if(pending[i].t <= 0){ spawnFoe(pending[i].type, pending[i].x); pending.splice(i, 1); }
+    if(pending[i].t <= 0){ spawnFoe(pending[i].type, pending[i].x, pending[i].big, pending[i].y); pending.splice(i, 1); }
   }
 
   /* 玩家移動：虛擬搖桿（相對位移）+ 鍵盤 */
@@ -2348,6 +4153,7 @@ function update(dt){
   player.y = clamp(player.y, 30, H - 16);
 
   if(player.invT > 0) player.invT -= dt;
+  if(player.revWingT > 0) player.revWingT -= dt;
   if(G.hyperT > 0){ G.hyperT -= dt; player.invT = Math.max(player.invT, 0.06); }
 
   /* 自動射擊 */
@@ -2369,6 +4175,11 @@ function update(dt){
     player.wepT[SLOT] = (player.wepT[SLOT] || 0) - dt;
     if(player.wepT[SLOT] > 0) continue;
     const wep = WEPS[W2];
+    /* 回生之翼：常駐被動道具，唔開火、唔耗彈、永不耗盡（佔一個槽就是代價） */
+    if(W2 === 'L6') continue;
+    /* 傳奇武器：彈藥有限（150 發），用完即清空該槽；普通武器唔受影響 */
+    const leg = W2.charAt(0) === 'L';
+    if(leg && !(G.wepAmmo[SLOT] > 0)){ G.weps[SLOT] = null; updateHUD(); continue; }
     const boost = G.wepBoost[SLOT] > 0 ? 1.4 : 1;        // 撿到重複武器：3 秒射速 ×1.4
     player.wepT[SLOT] = wep.cd / (SLOT === 1 ? 0.6 : 1) / boost;
     const bMark = pbul.length;
@@ -2410,8 +4221,36 @@ function update(dt){
         for(let k = -1; k <= 1; k++)
           pbul.push({ x: px + k * 9, y: py, vx: 0, vy: -wep.spd, r: wep.r, dmg: wep.dmg, wave: 1, wob: k * 6 });
         sfx('shoot'); break;
+      /* ── 傳奇武器 ── */
+      case 'L1':   // 星爆：白熱核心彈，命中向八方散射 8 粒碎片
+        pbul.push({ x: px, y: py, vx: 0, vy: -wep.spd, r: wep.r, dmg: wep.dmg, bang8: 1, lg: 1 });
+        sfx('shoot2'); break;
+      case 'L2':   // 雷神：由畫面底部升起整條垂直貫穿光柱（無視距離，打滿一列）
+        pbul.push({ x: px, y: H + 12, vx: 0, vy: -wep.spd, r: wep.r, dmg: wep.dmg, pierce: true, lg: 1 });
+        bolts.push({ t: 0, life: 0.28, seg: boltSeg(px) });
+        sfx('big'); break;
+      case 'L3':   // 黑洞：飛行中吸走敵彈，命中生成大引力場
+        pbul.push({ x: px, y: py, vx: 0, vy: -wep.spd, r: wep.r, dmg: wep.dmg,
+          voidHit: 1, voidR: 118, voidLife: 0.75, eat: 1, lg: 1 });
+        sfx('shoot2'); break;
+      case 'L4':   // 稜鏡陣：同一次扣機同時打出 3 種普通彈道（扇射／貫穿／追蹤）
+        for(const a of [-0.5, 0, 0.5])
+          pbul.push({ x: px, y: py, vx: Math.sin(a) * wep.spd, vy: -Math.cos(a) * wep.spd, r: 3.5, dmg: wep.dmg, c: '#ffe066', lg: 1 });
+        pbul.push({ x: px, y: py, vx: 0, vy: -1700, r: 2, dmg: wep.dmg, pierce: true, c: '#7cf0ff', lg: 1 });
+        pbul.push({ x: px, y: py, vx: 0, vy: -560, r: 3, dmg: wep.dmg * 1.2, homing: 0.8, c: '#ff7ce0', lg: 1 });
+        sfx('shoot2'); break;
+      case 'L6':   // 不會走到這裡：開火迴圈已提前 continue 跳過 L6
+        break;
+      case 'L5':   // 龍焰：近距離錐形火焰，貫穿所有敵人（drill 限制射程）
+        for(let k = -2; k <= 2; k++){
+          const a = k * 0.14;
+          pbul.push({ x: px, y: py, vx: Math.sin(a) * wep.spd, vy: -Math.cos(a) * wep.spd,
+            r: wep.r, dmg: wep.dmg, pierce: true, drill: 0.34, lg: 1 });
+        }
+        sfx('shoot'); break;
     }
-    for(let k = bMark; k < pbul.length; k++) pbul[k].c = WCOL[W2];
+    for(let k = bMark; k < pbul.length; k++) if(!pbul[k].c) pbul[k].c = WCOL[W2];
+    if(leg) G.wepAmmo[SLOT]--;
   }
 
   /* 玩家子彈 */
@@ -2424,7 +4263,7 @@ function update(dt){
       let tgt = G.boss;
       if(!tgt){
         let best = 1e9;
-        for(const f of foes){ if(f.dead) continue; const dd = dist2(b.x, b.y, f.x, f.y); if(dd < best){ best = dd; tgt = f; } }
+        for(const f of foes){ if(f.dead || f.mirror) continue; const dd = dist2(b.x, b.y, f.x, f.y); if(dd < best){ best = dd; tgt = f; } }
       }
       if(tgt){
         const a = Math.atan2(tgt.y - b.y, tgt.x - b.x);
@@ -2465,11 +4304,18 @@ function update(dt){
       b.t = (b.t || 0) + dt;
       if(b.t > b.drill){ pbul.splice(i, 1); continue; }
     }
+    /* 黑洞：飛行中吸走範圍內敵彈 */
+    if(b.eat){
+      for(let k = ebul.length - 1; k >= 0; k--){
+        const e2 = ebul[k];
+        if(dist2(e2.x, e2.y, b.x, b.y) < 1100){ bit(e2.x, e2.y, '#b06bff', 12); ebul.splice(k, 1); }
+      }
+    }
     b.x += b.vx * dt; b.y += b.vy * dt;
     if(b.y < -10 || b.x < -10 || b.x > W + 10){ pbul.splice(i, 1); continue; }
     let gone = false;
     for(const f of foes){
-      if(f.dead) continue;
+      if(f.dead || f.mirror) continue;
       if(dist2(b.x, b.y, f.x, f.y) < (f.r + b.r) * (f.r + b.r)){
         /* pierce=true 無限穿透；pierceN=n 只穿 n 個（光束 = 1） */
         if(b.pierce || b.pierceN !== undefined){
@@ -2477,7 +4323,7 @@ function update(dt){
           if(b.hits.indexOf(f) >= 0) continue;
           b.hits.push(f);
         }
-        f.hp -= b.dmg; f.hitT = 0.08;
+        f.hp -= b.dmg * coverMul(f); f.hitT = 0.08;
         bit(b.x, b.y, '#bfe8ff', 40);
         /* 集束：命中分裂成 4 粒小彈 */
         if(b.cluster && !b.split){
@@ -2488,10 +4334,21 @@ function update(dt){
               r: 2, dmg: 1.2, c: WCOL.C });
           }
         }
-        /* 黑洞：命中生成 0.4s 引力場 */
+        /* 黑洞：命中生成引力場（傳奇版半徑更大、更久） */
         if(b.voidHit && !b.voided){
           b.voided = 1;
-          voids.push({ x: b.x, y: b.y, r: 70, t: 0, life: 0.4 });
+          voids.push({ x: b.x, y: b.y, r: b.voidR || 70, t: 0, life: b.voidLife || 0.4 });
+        }
+        /* 星爆：命中向八方散射 8 粒碎片 */
+        if(b.bang8 && !b.banged){
+          b.banged = 1;
+          for(let k = 0; k < 8; k++){
+            const ra = k * Math.PI / 4;
+            pbul.push({ x: b.x, y: b.y, vx: Math.cos(ra) * 470, vy: Math.sin(ra) * 470 - 60,
+              r: 3, dmg: b.dmg * 0.6, c: '#fff0b8', lg: 1 });
+          }
+          rings.push({ x: b.x, y: b.y, r: 3, max: 54, t: 0, life: 0.28, fire: true });
+          addShake(3, 0.10);
         }
         if(b.chain && !b.chained){
           b.chained = true;
@@ -2509,6 +4366,7 @@ function update(dt){
         else if(!b.pierce && b.pierceN === undefined){ pbul.splice(i, 1); gone = true; }
         if(f.hp <= 0){
           f.dead = true;
+          foeDie(f);
           G.kills++;
           G.combo++; G.comboT = 2.2;
           if(G.combo > G.maxCombo) G.maxCombo = G.combo;
@@ -2525,12 +4383,16 @@ function update(dt){
           G.hitstop = Math.min(0.07, (G.hitstop || 0) + (f.big ? 0.07 : 0.03));
           sfx(f.big ? 'big' : 'boom');
           if(f.big) addShake(4, 0.15);   // 精英敵人死亡
-          const chance = f.big ? 1 : 0.65;   // 精英必掉；普通敵機 65%
+          /* 傳奇徽章：普通敵 0.4%、精英 6%（獨立擲骰，唔會影響普通掉落池） */
+          if(rnd() < (f.big ? 0.06 : 0.004)){
+            drops.push({ x: f.x, y: f.y, vy: 60, kind: 'legend', t: 0 });
+          }
+          const chance = f.big ? 1 : 0.40;   // 精英必掉；普通敵機 40%
           if(rnd() < chance){
             const roll = rnd();
             const kind = f.big ? 'shield'
-              : roll < 0.10 ? 'power' : roll < 0.18 ? 'bomb' : roll < 0.22 ? 'life'
-              : roll < 0.28 ? 'shield'
+              : roll < 0.10 ? 'power' : roll < 0.18 ? 'bomb' : roll < 0.28 ? 'life'
+              : roll < 0.34 ? 'shield'
               : 'MBCPSRHVFW'[Math.floor(rnd() * 10)];
             drops.push({ x: f.x, y: f.y, vy: 60, kind, t: 0 });
           }
@@ -2541,7 +4403,8 @@ function update(dt){
     if(gone) continue;
     const bo = G.boss;
     if(bo && dist2(b.x, b.y, bo.x, bo.y) < (bo.r + b.r) * (bo.r + b.r)){
-      bo.hp -= b.dmg; bo.hitT = 0.08;
+      if(!(bo.invT > 0)) bo.hp -= b.dmg;   /* m16 切段無敵 0.8s */
+      bo.hitT = 0.08;
       bit(b.x, b.y, '#bfe8ff', 40);
       pbul.splice(i, 1);
       if(bo.hp <= 0){
@@ -2555,27 +4418,33 @@ function update(dt){
         addShake(16, 0.70); hitFlash('#ff2d55'); G.flash = 1; G.hitstop = 0.18;
         sfx('big');
         G.boss = null;
+        bgmRate(1);   // Boss 爆 → 回復原速
         drops.push({ x: W / 2, y: 70, vy: 50, kind: 'power', t: 0 });
+        drops.push({ x: W / 2 + 40, y: 70, vy: 50, kind: 'legend', t: 0 });   /* Boss 必掉傳奇徽章 */
         G.bossDeadT = 0.9;
       }
     }
   }
 
   /* 敵人 */
+  updatePhase();
   spawnT -= dt;
-  if(spawnT <= 0 && G.mt < G.bossT - 4){
-    spawnT = spawnRate * (SET.adaptive ? 1 - (G.adapt || 0) * 0.14 : 1);
+  /* 雜兵只生到 target 為止；達標 → Boss 進場（舊的 G.bossT 計時不再驅動推進） */
+  if(spawnT <= 0 && !G.boss && mapScore() < m.target){
+    /* 波與波之間至少 1.5s 空檔；難度 spawn 值越大間隔越短 */
+    spawnT = Math.max(WAVE_GAP / (G.phaseRate || 1), spawnRate * (SET.adaptive ? 1 - (G.adapt || 0) * 0.14 : 1) / (DF().spawn || 1));
     spawnRate = Math.max(0.78, spawnRate - 0.012);
     spawnWave();
   }
-  /* 中樞艦（中 Boss） */
-  if(!G.midDone && G.mt > G.bossT * 0.5 && G.mt < G.bossT - 7){
+  /* 中樞艦（中 Boss）：分數過半時出現一次 */
+  if(!G.midDone && !G.boss && mapScore() >= m.target * 0.5 && mapScore() < m.target){
     G.midDone = true;
     spawnFoe(m.pool[0], W / 2, true);
     toast('中樞艦接近');
     sfx('warn');
   }
-  if(G.mt >= G.bossT && !G.boss && !G.bossPending){
+  /* 分數達標 → Boss；8 分鐘仍唔達標亦強制入場（保險，避免卡關） */
+  if((mapScore() >= m.target || G.mt > 480) && !G.boss && !G.bossPending){
     G.bossPending = true;
     spawnBoss();
     G.bossPending = false;
@@ -2588,7 +4457,7 @@ function update(dt){
     f.t0 += dt;
     if(f.hitT > 0) f.hitT -= dt;
     const d = FOE[f.t];
-    switch(f.big ? 'big' : d.pat){
+    switch(f.wall ? 'wall' : f.big ? 'big' : d.pat){
       case 'big':   if(f.y < 96) f.y += 30 * dt; else f.x = f.baseX + Math.sin(f.t0 * 1.1) * 72; break;
       case 'zig':   f.x = f.baseX + Math.sin(f.t0 * 2.2 + f.ph) * 34; f.y += f.vy * dt; break;
       case 'dive':  f.y += f.vy * 1.5 * dt; break;
@@ -2597,25 +4466,31 @@ function update(dt){
       case 'slide': f.x += Math.sin(f.t0 * 1.1 + f.ph) * 60 * dt * 2; f.y += f.vy * 0.9 * dt; break;
       case 'float': f.x = f.baseX + Math.sin(f.t0 * 1.6 + f.ph) * 20; f.y += Math.sin(f.t0 * 2) * 26 * dt; break;
       case 'hold':  if(f.y < 70) f.y += f.vy * dt; else f.x = f.baseX + Math.sin(f.t0 * 1.2) * 30; break;
+      case 'wall':  f.y += f.vy * dt; break;   /* m4 圍牆：整排慢速直線下墜 */
+    }
+    /* m5 上下鏡像分身：位置永遠 = H - 本體 y；本體死就跟住消失 */
+    if(f.mirror){
+      if(!f.src || f.src.dead){ foes.splice(i, 1); continue; }
+      f.x = f.src.x; f.y = H - f.src.y;
     }
     f.x = clamp(f.x, 10, W - 10);
-    if(f.t0 > 9) f.y += 72 * dt;   // 逗留太久就俯衝，避免塞住畫面
-    if(f.y > H + 24){ foes.splice(i, 1); continue; }
+    if(f.t0 > 9 && !f.wall) f.y += 72 * dt;   // 逗留太久就俯衝，避免塞住畫面
+    if(!f.mirror && f.y > H + 24){ f.dead = true; foes.splice(i, 1); continue; }   /* 死 marking：讓鏡像分身同步消失 */
     f.cd -= dt;
     /* 開火預告：最後 0.3s 砸口蓄能 */
     f.tele = (f.cd > 0 && f.cd <= 0.3) ? (0.3 - f.cd) / 0.3 : 0;
     if(f.tele > 0 && !f.teleSnd){ f.teleSnd = 1; sfx('charge'); }
     if(f.tele === 0) f.teleSnd = 0;
     if(f.cd <= 0 && f.y > 10){
-      f.cd = d.cd * (0.8 + rnd() * 0.5);
+      f.cd = d.cd * (0.8 + rnd() * 0.5) * 1.35 * (f.big ? 0.75 : 1) * (f.twinRage ? 0.45 : 1);   /* 降難 ×1.35；精英 ×0.75；雙軌反怒 ×0.45 */
       const bS = ebul.length;
       foeFire(f);
-      const ec = ECOL[d.fire] || '#ff4d6d';
+      const ec = (FOE_ATK[f.t] || {}).col || BCOL.slow;
       for(let k = bS; k < ebul.length; k++) ebul[k].c = ec;
     }
-    if(player.invT <= 0 && dist2(f.x, f.y, player.x, player.y) < (f.r + player.r) * (f.r + player.r)){
+    if(!f.mirror && player.invT <= 0 && dist2(f.x, f.y, player.x, player.y) < (f.r + player.r) * (f.r + player.r)){
       f.hp -= 3;
-      if(f.hp <= 0){ f.dead = true; burst(f.x, f.y, 10, '#ff9a3d'); sfx('boom'); G.score += FOE[f.t].sc; if(f.big) addShake(4, 0.15); }
+      if(f.hp <= 0){ f.dead = true; foeDie(f); burst(f.x, f.y, 10, '#ff9a3d'); sfx('boom'); G.score += FOE[f.t].sc; if(f.big) addShake(4, 0.15); }
       hitPlayer();
     }
   }
@@ -2638,7 +4513,17 @@ function update(dt){
         b.split = undefined;
       }
     }
-    b.x += b.vx * dt; b.y += b.vy * dt;
+    if(b.arc){
+      /* 弧彈：位置 = 生成點 + (cos(a0+av·t), sin(a0+av·t)) × rad，rad 每秒 +12px */
+      const s = b.src && b.src.hp > 0 ? b.src : null;
+      if(s){ b.ox = s.x; b.oy = s.y; }
+      b.t += dt; b.rad += 12 * dt;
+      const aa = b.a0 + b.av * b.t;
+      b.x = b.ox + Math.cos(aa) * b.rad;
+      b.y = b.oy + Math.sin(aa) * b.rad;
+    } else {
+      b.x += b.vx * EB_SPD * dt; b.y += b.vy * EB_SPD * dt;
+    }
     if(b.y > H + 12 || b.y < -12 || b.x < -12 || b.x > W + 12){ ebul.splice(i, 1); continue; }
     if(player.invT <= 0 && dist2(b.x, b.y, player.x, player.y) < (b.r + player.r) * (b.r + player.r)){
       ebul.splice(i, 1);
@@ -2680,9 +4565,28 @@ function update(dt){
       } else if(d.kind === 'bomb'){
         G.bombs = Math.min(5, G.bombs + 1); sfx('power'); syncBombBtn();
       } else if(d.kind === 'life'){
-        G.lives = Math.min(5, G.lives + 1); sfx('life'); toast('生命 +1');
+        G.lives = Math.min(8, G.lives + 1); sfx('life'); toast('生命 +1');
       } else if(d.kind === 'shield'){
         player.shield = Math.min(2, player.shield + 1); sfx('power');
+      } else if(d.kind === 'legend'){
+        /* 傳奇徽章：三題連鎖測試（答對 ≥2 才給隨機一把傳奇武器）；
+           擲中回生之翼要先過「5 題全對」終極測試，所以先擲武器再開考 */
+        sfx('power');
+        const id2 = LEGEND_IDS[Math.floor(rnd() * LEGEND_IDS.length)];
+        const nQ = 3;                          /* 回生之翼同其他傳奇一樣：3 題答對 2 題 */
+        toast('傳奇徽章！三題測試');
+        showLegendQuiz(MAPS[G.mapIdx].id, pass => {
+          if(!pass) return;                     /* 失敗：徽章消失，不扣命、不給武器 */
+          const slot = G.weps[0] ? 1 : 0;
+          if(slot === 1 && G.weps[1]){ G.weps[0] = G.weps[1]; G.wepAmmo[0] = G.wepAmmo[1]; }
+          G.weps[slot] = id2;
+          G.wepAmmo[slot] = LG_AMMO;
+          if(id2 === 'L6') G.revives = Math.min(revCap(), (G.revives || 0) + 1);
+          player.wepT[slot] = 0;
+          G.wepFlash[slot] = 0.3;
+          showPickup(id2, false);
+          updateHUD();
+        }, nQ);
       } else if(WEPS[d.kind]){
         const owned = G.weps.indexOf(d.kind);
         if(owned >= 0){
@@ -2692,7 +4596,7 @@ function update(dt){
         } else {
           /* FIFO：[S] + H → [S,H]；[S,H] + M → [H,M] */
           const slot = G.weps[0] ? 1 : 0;
-          if(slot === 1 && G.weps[1]) G.weps[0] = G.weps[1];
+          if(slot === 1 && G.weps[1]){ G.weps[0] = G.weps[1]; G.wepAmmo[0] = G.wepAmmo[1]; }
           G.weps[slot] = d.kind;
           player.wepT[slot] = 0;
           G.wepFlash[slot] = 0.3;
@@ -2710,6 +4614,11 @@ function update(dt){
     r.t += dt;
     if(r.t >= r.life){ rings.splice(i, 1); continue; }
     r.r = 2 + (r.max - 2) * (r.t / r.life);
+  }
+  /* 雷神落雷：生命倒數（視覺層，不影響判定） */
+  for(let i = bolts.length - 1; i >= 0; i--){
+    bolts[i].t += dt;
+    if(bolts[i].t >= bolts[i].life) bolts.splice(i, 1);
   }
   if(G.comboT > 0){ G.comboT -= dt; if(G.comboT <= 0) G.combo = 0; }
   for(let i = 0; i < 2; i++) if(G.wepFlash[i] > 0) G.wepFlash[i] = Math.max(0, G.wepFlash[i] - dt);
@@ -2740,28 +4649,41 @@ function hexPath(c, r){
   }
   c.closePath();
 }
+/* 雷神落雷：一次性生成鋸齒頂點，避免每幀重算 */
+function boltSeg(x){
+  const seg = [];
+  for(let y = 0; y <= H + 26; y += 26) seg.push(x + (rnd() - 0.5) * 18);
+  return seg;
+}
 function drawDropIcon(c, kind, col, t){
-  const L = DROPCOL[kind] ? DROPICON[kind] : kind;
+  const rb = kind === 'legend';        /* 傳奇徽章：彩虹 '?' */
+  const L = rb ? '?' : (DROPCOL[kind] ? DROPICON[kind] : kind);
   /* 脈動光環：半徑 10→14→10、alpha 0.3→0.6（週期 1.2s） */
   const s = Math.sin(t * 5.236);
   if(FX){
     c.globalCompositeOperation = 'lighter';
-    glow(col, 0, 0, 12 + s * 2, 0.45 + s * 0.15);
+    glow(rb ? '#ffffff' : col, 0, 0, (rb ? 18 : 12) + s * 2, rb ? 0.55 : 0.45 + s * 0.15);
     c.globalCompositeOperation = 'source-over';
   }
   c.lineJoin = 'round';
-  /* 底：該道具顏色 alpha 0.85 */
-  c.globalAlpha = 0.85;
-  c.fillStyle = col;
+  /* 底：與普通武器同一個六邊形，傳奇用單一深紫（不是彩虹底） */
+  c.globalAlpha = 0.9;
+  c.fillStyle = rb ? '#241536' : col;
   hexPath(c, 11); c.fill();
   c.globalAlpha = 1;
-  /* 2px 白色內框 */
+  /* 2px 白色內框（與普通武器一致） */
   c.lineWidth = 2;
   c.strokeStyle = '#ffffff';
   hexPath(c, 9); c.stroke();
-  /* 中央字符：深色，喺亮底上一眼睇得出 */
-  c.fillStyle = '#05070f';
-  c.font = '900 13px "Segoe UI",system-ui,sans-serif';
+  if(rb){
+    /* 只有外框是彩虹：單一條 2px 描邊，色相隨時間旋轉 */
+    c.lineWidth = 2;
+    c.strokeStyle = rbow(t * 1.4);
+    hexPath(c, 11.8); c.stroke();
+  }
+  /* 中央字符：普通武器用深色（亮底上），傳奇用白色（深底上） */
+  c.fillStyle = rb ? '#ff2d55' : '#05070f';
+  c.font = '900 ' + (rb ? 15 : 13) + 'px "Segoe UI",system-ui,sans-serif';
   c.textAlign = 'center';
   c.textBaseline = 'middle';
   c.fillText(L, 0, 1);
@@ -2809,8 +4731,8 @@ function drawEvil(ctx, dw, dh, tier, t){
 function drawLayer(img, off){
   if(!img) return;
   const y = ((off % H) + H) % H;
-  ctx.drawImage(img, 0, y);
-  ctx.drawImage(img, 0, y - H);
+  ctx.drawImage(img, 0, Math.round(y));
+  ctx.drawImage(img, 0, Math.round(y - H));
 }
 /* ══════════════════════════════════════════════════════════
    視覺後處理：additive 光暈 / screen shake / hit flash
@@ -2827,6 +4749,7 @@ function glowBuild(){
   cols.push('#ff7a1a', '#ffb84d', '#bfe8ff', '#3b3f8f');
   for(const c of cols){
     if(glowTex[c]) continue;
+    if(typeof c !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(c)) continue;   // 非 #RRGGBB 直接跳過，避免 NaN 顏色拋異常
     const r = parseInt(c.slice(1, 3), 16), g2 = parseInt(c.slice(3, 5), 16), b2 = parseInt(c.slice(5, 7), 16);
     const base = 'rgba(' + r + ',' + g2 + ',' + b2 + ',';
     const gcv = document.createElement('canvas');
@@ -2847,7 +4770,7 @@ function glow(c, x, y, r, a){
   if(!t || r <= 0 || a <= 0) return;
   const pa = ctx.globalAlpha;
   ctx.globalAlpha = a;
-  ctx.drawImage(t, x - r, y - r, r * 2, r * 2);
+  ctx.drawImage(t, Math.round(x - r), Math.round(y - r), Math.round(r * 2), Math.round(r * 2));
   ctx.globalAlpha = pa;
 }
 
@@ -2861,8 +4784,10 @@ function shakeStep(dt){ if(shake.t > 0) shake.t = Math.max(0, shake.t - dt); }
 
 /* ── hit flash：全畫面單色，120ms 由 0.35 淡到 0 ── */
 const flashFx = { t: 0, dur: 0.12, col: '#ffffff' };
+/* 受傷紅邊：四周 8px 漸層，0.25s 淡出 */
+const hurtFx = { t: 0, dur: 0.25 };
 function hitFlash(col){ if(!FX) return; flashFx.col = col; flashFx.t = flashFx.dur; }
-function flashStep(dt){ if(flashFx.t > 0) flashFx.t = Math.max(0, flashFx.t - dt); }
+function flashStep(dt){ if(flashFx.t > 0) flashFx.t = Math.max(0, flashFx.t - dt); if(hurtFx.t > 0) hurtFx.t = Math.max(0, hurtFx.t - dt); }
 
 /* ── 天空線性渐變：只有一份，地圖／畫面尺寸變更時重建 ── */
 let skyGrd = null;
@@ -2882,7 +4807,7 @@ function makeVignette(){
   const g = vigCv.getContext('2d');
   const rg = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.36, W / 2, H / 2, Math.max(W, H) * 0.72);
   rg.addColorStop(0, 'rgba(0,0,0,0)');
-  rg.addColorStop(1, 'rgba(0,0,0,0.55)');
+  rg.addColorStop(1, 'rgba(0,0,0,0.35)');
   g.fillStyle = rg;
   g.fillRect(0, 0, W, H);
 }
@@ -2890,6 +4815,8 @@ function makeVignette(){
 function draw(){
   const m = MAPS[G.mapIdx];
   ctx.save();
+  /* 每幀重設：save/restore、地圖切換後可能被重設，非整數邊緣會變矇 */
+  ctx.imageSmoothingEnabled = false;
   /* screen shake：只影響世界層，HUD／畫面層／輸入座標不受影響 */
   if(FX && shake.t > 0){
     const k = Math.pow(shake.t / shake.t0, 1.5);
@@ -2912,9 +4839,10 @@ function draw(){
   }
   ctx.globalAlpha = 1;
 
-  /* 背景道具：遠景 → 中景（在敵人之下） */
+  /* 背景道具：三層全部在敵人與戰機之下（near 層亦唔可以蓋住戰機） */
   drawProps('far');
   drawProps('mid');
+  drawProps('near');
   drawLandmark();
 
   /* 掉落物改由最上層繪製（見下方「掉落物（最上層）」） */
@@ -2924,16 +4852,16 @@ function draw(){
     const fd = FOE[f.t];
     const g = GFX[fd.spr];
     if(!g) continue;
-    const fs = (f.big ? 3 : 2) * (fd.sz || 1);
+    const fs = (f.big ? 2 : 1) * (fd.sz || 1) * (f.sz || 1);
     const dw = g.width * fs, dh = g.height * fs;
     ctx.save();
     /* 浮動只影響繪製：唔改 f.y，碰撞同生成節奏不受影響；精英 1.2px 唔笨重 */
-    ctx.translate(Math.round(f.x), Math.round(f.y) + Math.sin(G.t * 1.6 + f.seed) * (f.big ? 1.2 : 1.8));
-    ctx.drawImage(g, -dw / 2, -dh / 2, dw, dh);
+    ctx.translate(Math.round(f.x), Math.round(f.y + Math.sin(G.t * 1.6 + f.seed) * (f.big ? 1.2 : 1.8)));
+    ctx.drawImage(g, Math.round(-dw / 2), Math.round(-dh / 2), Math.round(dw), Math.round(dh));
     drawEvil(ctx, dw, dh, f.big ? 2 : ((fd.sz || fd.bio) ? 2 : 0), G.t);
     /* 開火預告 */
     if(f.tele > 0){
-      const k = f.tele, ec = ECOL[fd.fire] || '#ff4d6d';
+      const k = f.tele, ec = (FOE_ATK[f.t] || {}).col || BCOL.slow;
       ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = 0.35 + 0.55 * k;
       ctx.fillStyle = ec;
@@ -2962,7 +4890,7 @@ function draw(){
     if(f.hitT > 0){
       ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = 0.75;
-      ctx.drawImage(g, -dw / 2, -dh / 2, dw, dh);
+      ctx.drawImage(g, Math.round(-dw / 2), Math.round(-dh / 2), Math.round(dw), Math.round(dh));
     }
     ctx.restore();
   }
@@ -2972,29 +4900,48 @@ function draw(){
     const b = G.boss, g = GFX[b.spr];
     ctx.save();
     ctx.translate(Math.round(b.x), Math.round(b.y));
-    ctx.drawImage(g, -g.width, -g.height, g.width * 2, g.height * 2);
-    drawEvil(ctx, g.width * 2, g.height * 2, 3, G.t);
     if(FX){
-      /* 核心光暈：核心半徑 × 2.5 */
+      /* 核心光暈：核心半徑 × 2.5。先畫做底光，唔可以蓋住 sprite 邊緣 */
       ctx.globalCompositeOperation = 'lighter';
       glow('#ff4d6d', 0, 0, b.r * 2.5, 0.55);
       ctx.globalCompositeOperation = 'source-over';
     }
+    const bk = b.sc || 2, bw2 = g.width * bk, bh2 = g.height * bk;
+    ctx.drawImage(g, Math.round(-bw2 / 2), Math.round(-bh2 / 2), Math.round(bw2), Math.round(bh2));
+    drawEvil(ctx, bw2, bh2, 3, G.t);
+    /* 破壞部位：HP 每降一格就炸掉一塊部件（深色缺口覆蓋 sprite） */
+    if(b.parts){
+      const broken = Math.min(b.parts, Math.floor((1 - b.hp / b.maxhp) * b.parts + 1e-6));
+      const fh = bh2 / b.parts;
+      ctx.fillStyle = '#05070d';
+      for(let i = 0; i < broken; i++){
+        const right = i % 2 === 0;
+        ctx.fillRect(Math.round(right ? bw2 * 0.16 : -bw2 * 0.50),
+                     Math.round(-bh2 / 2 + i * fh), Math.round(bw2 * 0.34), Math.round(fh * 0.66));
+      }
+    }
     if(b.hitT > 0){
       ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = 0.7;
-      ctx.drawImage(g, -g.width, -g.height, g.width * 2, g.height * 2);
+      ctx.drawImage(g, Math.round(-bw2 / 2), Math.round(-bh2 / 2), Math.round(bw2), Math.round(bh2));
     }
     ctx.restore();
-    // 血條
-    const bw = W - 60;
+    // 血條（高 7px，左端三角標記，上方細字標籤）
+    const bw = W - 60, bh = 7, by = 26;
     ctx.fillStyle = 'rgba(0,0,0,.6)';
-    ctx.fillRect(30, 26, bw, 5);
+    ctx.fillRect(30, by, bw, bh);
     ctx.fillStyle = b.hp < b.maxhp * 0.4 ? '#ff4d6d' : '#ffe066';
-    ctx.fillRect(30, 26, bw * Math.max(0, b.hp / b.maxhp), 5);
+    ctx.fillRect(30, by, bw * Math.max(0, b.hp / b.maxhp), bh);
     ctx.strokeStyle = 'rgba(255,255,255,.35)';
     ctx.lineWidth = 1;
-    ctx.strokeRect(30.5, 26.5, bw, 5);
+    ctx.strokeRect(30.5, by + 0.5, bw, bh);
+    ctx.fillStyle = b.hp < b.maxhp * 0.4 ? '#ff4d6d' : '#ffe066';
+    ctx.beginPath();
+    ctx.moveTo(26, by + bh / 2); ctx.lineTo(30, by); ctx.lineTo(30, by + bh);
+    ctx.closePath(); ctx.fill();
+    ctx.font = '9px monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = 'rgba(255,255,255,.75)';
+    ctx.fillText('旗艦 FLAGSHIP', 30, by - 4);
   }
 
   /* 玩家 */
@@ -3009,6 +4956,8 @@ function draw(){
         ctx.arc(player.x, player.y, 20, 0, 6.283);
         ctx.stroke();
       }
+      /* 回生之翼護環（持有即常駐，絕對坐標，喺 translate 之前畫） */
+      if(hasL6()) drawRevWing(ctx, player.x, player.y, G.t);
       ctx.save();
       /* 側傾：由水平輸入（鍵盤／虛擬搖桿）決定，每幀 lerp 0.32 ≈ 0.12s 到位。
          只做剪切 + 橫向壓縮，機頭永遠向上（唔用 scale(-1,1)、唔旋轉） */
@@ -3016,29 +4965,44 @@ function draw(){
       const tgt = hi || (player.touch ? clamp(stick.dx, -1, 1) : 0);
       player.tilt = (player.tilt || 0) + (tgt - (player.tilt || 0)) * 0.32;
       const tl = player.tilt;
-      ctx.translate(Math.round(player.x), Math.round(player.y));
-      ctx.transform(1, 0, -0.14 * tl, 1, 0, 0);
-      ctx.scale(1 - 0.1 * Math.abs(tl), 1);
-      ctx.drawImage(g, -g.width, -g.height, g.width * 2, g.height * 2);
       if(FX){
-        /* 引擎焰光暈：8–14px 閃爍 */
+        /* 引擎焰光暈：8–14px 閃爍。先畫做底光，唔可以蓋住機身邊緣 */
         ctx.globalCompositeOperation = 'lighter';
-        glow('#ffb84d', 0, 15, 8 + Math.random() * 6, 0.40);
+        glow('#ffb84d', player.x, player.y + Math.round(g.height / 2) + 2, 11 + Math.random() * 7, 0.40);
         ctx.globalCompositeOperation = 'source-over';
+      }
+      ctx.translate(Math.round(player.x), Math.round(player.y));
+      /* 戰機永遠正向向上：唔剪切、唔旋轉、唔壓縮（用戶明確要求） */
+      ctx.drawImage(g, Math.round(-g.width / 2), Math.round(-g.height / 2), g.width, g.height);
+      /* 翼下武器掛架：2×3px（頂 1px 吊架 + 下 2×2 彈體），逐幀重畫以即時跟隨雙槽武器顏色 */
+      for(let pk = 0; pk < 2; pk++){
+        const pkx = pk ? 5 : -7;                             /* 左翼 -7..-6、右翼 +5..+6 */
+        const pkc = (G.weps && G.weps[pk] && (G.weps[pk].charAt(0) === 'L' ? rbow(G.t * 1.6) : WCOL[G.weps[pk]])) || '#2a3448';
+        ctx.fillStyle = '#0a1020';
+        ctx.fillRect(pkx, 4, 2, 1);                          /* 吊架 */
+        ctx.fillStyle = pkc;
+        ctx.fillRect(pkx, 5, 2, 2);                          /* 彈體 */
       }
       /* 推進器火焰：2 幀（0.09s 交替），純 fill，唔用 shadowBlur／filter */
       const f2 = Math.floor(G.t / 0.09) % 2;
-      const fw = f2 ? 5 : 4, fll = f2 ? 11 : 6;
+      const fw = f2 ? 4 : 3, fll = f2 ? 11 : 6;
+      const fy = Math.round(g.height / 2) - 1;            /* 由機尾開始燒，唔會穿入機身 */
       ctx.fillStyle = '#ffd27a';
       ctx.beginPath();
-      ctx.moveTo(-fw, 15); ctx.lineTo(fw, 15); ctx.lineTo(0, 15 + fll); ctx.closePath(); ctx.fill();
+      ctx.moveTo(-fw, fy); ctx.lineTo(fw, fy); ctx.lineTo(0, fy + fll); ctx.closePath(); ctx.fill();
       ctx.fillStyle = '#fff6c8';
       ctx.beginPath();
-      ctx.moveTo(-fw * 0.5, 15); ctx.lineTo(fw * 0.5, 15); ctx.lineTo(0, 15 + fll * 0.55); ctx.closePath(); ctx.fill();
+      ctx.moveTo(-fw * 0.5, fy); ctx.lineTo(fw * 0.5, fy); ctx.lineTo(0, fy + fll * 0.55); ctx.closePath(); ctx.fill();
+      /* 兩側引擎小焰（對應雙／四引擎） */
+      ctx.fillStyle = '#ffb84d';
+      ctx.beginPath();
+      ctx.moveTo(-fw * 1.7, fy - 2); ctx.lineTo(-fw * 1.15, fy - 2); ctx.lineTo(-fw * 1.45, fy + fll * 0.55); ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(fw * 1.15, fy - 2); ctx.lineTo(fw * 1.7, fy - 2); ctx.lineTo(fw * 1.45, fy + fll * 0.55); ctx.closePath(); ctx.fill();
       /* 翼尖火光：側傾夠大時補 1 粒 */
       if(Math.abs(tl) > 0.55){
         ctx.fillStyle = '#ff9a3d';
-        ctx.fillRect(Math.round(-tl * g.width * 0.9) - 1, -2, 3, 4);
+        ctx.fillRect(Math.round(-tl * g.width * 0.45) - 1, -2, 3, 4);
       }
       ctx.restore();
     }
@@ -3111,39 +5075,63 @@ function draw(){
       ctx.globalAlpha = 1;
     }
     if(FX) glow(bc, b.x, b.y, 5, 0.45);   // 子彈寬 × 1.6
+    /* 傳奇彈：彩虹外環（明顯粗過普通彈，一眼分得出） */
+    if(b.lg){
+      ctx.strokeStyle = rbow(G.t * 1.8 + b.x * 0.01);
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(b.x, b.y, (b.r || 3) * 2.2, 0, 6.283); ctx.stroke();
+    }
   }
   ctx.globalCompositeOperation = 'source-over';
 
-  /* 敵彈：白色外框（任何背景都保持可見）+ 暖色核心 + 高亮中心 */
+  /* 敵彈：一律菱形（形狀＝陣營），1px 深色外框；對角線 5px 小彈／9px 大彈 */
   for(const b of ebul){
     const bx = Math.round(b.x), by = Math.round(b.y);
-    const c = b.c || '#ff4d6d';
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(bx - 3, by - 4, 6, 8);
-    ctx.fillRect(bx - 4, by - 3, 8, 6);
+    const c = b.c || BCOL.slow;
+    const dg = b.r >= 4.2 ? 9 : 5, s = dg * 0.7071;
+    ctx.save();
+    ctx.translate(bx, by);
+    ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = '#3a1010';
+    ctx.fillRect(-s / 2 - 0.7, -s / 2 - 0.7, s + 1.4, s + 1.4);
     ctx.fillStyle = c;
-    ctx.fillRect(bx - 2, by - 3, 4, 6);
-    ctx.fillRect(bx - 3, by - 2, 6, 4);
+    ctx.fillRect(-s / 2, -s / 2, s, s);
     /* 2 幀閃爍：每 0.14s 白化 35% */
     if((Math.floor(G.t / 0.14) % 2) === 1){
       ctx.globalAlpha = 0.35;
       ctx.fillStyle = '#ffffff';
-      ctx.fillRect(bx - 3, by - 3, 6, 6);
+      ctx.fillRect(-s / 2, -s / 2, s, s);
       ctx.globalAlpha = 1;
     }
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(bx - 1, by - 1, 2, 2);
+    ctx.fillRect(-0.9, -0.9, 1.8, 1.8);
+    ctx.restore();
   }
 
   /* 敵彈光暈 */
   if(FX){
     ctx.globalCompositeOperation = 'lighter';
-    for(const b of ebul) glow(b.c || '#ff4d6d', b.x, b.y, 4.5, 0.35);
+    for(const b of ebul) glow(b.c || BCOL.slow, b.x, b.y, 4.5, 0.35);
     ctx.globalCompositeOperation = 'source-over';
   }
 
-  /* 背景道具：近景（子彈之後、掉落物之前，唔會遮住掉落物） */
-  drawProps('near');
+  /* 近景道具已移至背景層（與遠／中景同繪），避免蓋住戰機 */
+
+  /* 雷神落雷：鋸齒閃電 + 白閃 */
+  if(bolts.length){
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
+    for(const bl of bolts){
+      const fa = Math.max(0, 1 - bl.t / bl.life);
+      ctx.beginPath();
+      ctx.moveTo(bl.seg[0], 0);
+      for(let k = 1; k < bl.seg.length; k++) ctx.lineTo(bl.seg[k], k * 26);
+      ctx.globalAlpha = 0.42 * fa; ctx.strokeStyle = '#7cf0ff'; ctx.lineWidth = 10; ctx.stroke();
+      ctx.globalAlpha = fa; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
 
   /* 掉落物（最上層：敵機、玩家、子彈之上 + 光暈脈動） */
   for(const d of drops){
@@ -3252,7 +5240,22 @@ function draw(){
     ctx.globalAlpha = 1;
   }
 
-  if(vigCv) ctx.drawImage(vigCv, 0, 0, W, H);
+  if(vigCv) ctx.drawImage(vigCv, 0, 0, Math.round(W), Math.round(H));
+
+  /* 受傷紅邊：四周 8px 漸層，0.25s 淡出，令玩家知道「我被打了」 */
+  if(hurtFx.t > 0){
+    const a = 0.85 * (hurtFx.t / hurtFx.dur), bd = 8;
+    const gr = (x0, y0, x1, y1) => {
+      const g2 = ctx.createLinearGradient(x0, y0, x1, y1);
+      g2.addColorStop(0, 'rgba(255,40,60,' + a + ')');
+      g2.addColorStop(1, 'rgba(255,40,60,0)');
+      return g2;
+    };
+    ctx.fillStyle = gr(0, 0, bd, 0);     ctx.fillRect(0, 0, bd, H);
+    ctx.fillStyle = gr(W, 0, W - bd, 0); ctx.fillRect(W - bd, 0, bd, H);
+    ctx.fillStyle = gr(0, 0, 0, bd);     ctx.fillRect(0, 0, W, bd);
+    ctx.fillStyle = gr(0, H, 0, H - bd); ctx.fillRect(0, H - bd, W, bd);
+  }
 
   /* 虛擬搖桿：世界層之後、HUD（DOM）之前 */
   drawStick();
@@ -3267,19 +5270,42 @@ const elLife = document.getElementById('hLife');
 function updateHUD(){
   elScore.textContent = G.score;
   elHi.textContent = G.hi;
+  /* 右上角生命：玩家戰機剪影（18px）+ 大數字；≤2 轉紅並脈動 */
+  const ic = document.getElementById('lifeIcon');
+  if(ic){
+    const key = SHIPS[G.ship].spr;
+    if(ic._k !== key){
+      ic._k = key; ic.textContent = '';
+      const c = document.createElement('canvas');
+      c.width = c.height = 36;
+      c.style.width = c.style.height = '18px';
+      const i2 = c.getContext('2d');
+      i2.imageSmoothingEnabled = false;
+      const s = GFX[key];
+      if(s){
+        const k = 36 / Math.max(s.width, s.height);
+        i2.drawImage(s, (36 - s.width * k) / 2, (36 - s.height * k) / 2, s.width * k, s.height * k);
+      }
+      ic.appendChild(c);
+    }
+  }
+  const ln = document.getElementById('lifeNum');
+  ln.textContent = '×' + G.lives;
+  ln.classList.toggle('low', G.lives <= 2);
   let s = '';
-  for(let i = 0; i < G.lives; i++) s += '♥';
-  if(G.bombs > 0) s += '  ✦' + G.bombs;
-  if(player && player.shield > 0) s += '  ◈' + player.shield;
-  if(G.combo > 1) s += '  ×' + Math.min(G.combo, 9);
-  elLife.textContent = s || '—';
+  if(G.bombs > 0) s += '✦' + G.bombs;
+  if(G.combo > 1) s += ' ×' + Math.min(G.combo, 9);
+  document.getElementById('lifeExtra').textContent = s;
+  elLife.classList.toggle('shield', !!(player && (player.shield > 0 || player.invT > 0)));
   syncWepHud();
 }
 let bannerTimer = null;
 function banner(name, topic){
   const b = document.getElementById('banner');
   document.getElementById('bName').textContent = name;
-  document.getElementById('bTopic').textContent = topic;
+  const mk = MAPS[G.mapIdx];
+  document.getElementById('bTopic').textContent =
+    topic + (mk && mk.name === name && mk.grade ? '　·　' + mk.grade : '');
   b.classList.add('on');
   clearTimeout(bannerTimer);
   bannerTimer = setTimeout(() => b.classList.remove('on'), 2200);
@@ -3293,18 +5319,19 @@ function toast(msg){
   toastTimer = setTimeout(() => t.classList.remove('on'), 1600);
 }
 
-/* 拾到武器：畫面中央短暫顯示「取得：H 追蹤 HOMING」，1.2 秒淡出 */
+/* 拾到武器：頂部中央大字提示（DOM 層，永遠壓在 canvas 彈幕之上） */
 let pickupTimer = null;
 function showPickup(id, boost){
   const el = document.getElementById('pickup');
   const w = WEPS[id];
   if(!el || !w) return;
-  el.textContent = (boost ? '強化：' : '取得：') + id + ' ' + (WNAME[id] || w.en);
-  el.style.color = w.c;
-  el.style.textShadow = '0 0 16px ' + w.c;
+  el.style.setProperty('--wc', w.c);
+  el.innerHTML = '<span class="ico"></span>' +
+    '<span class="main">' + (boost ? '強化：' : '取得：') + id + '</span>' +
+    '<span class="sub">' + (WNAME[id] || w.en) + '</span>';
   el.classList.add('on');
   clearTimeout(pickupTimer);
-  pickupTimer = setTimeout(() => el.classList.remove('on'), 1200);
+  pickupTimer = setTimeout(() => el.classList.remove('on'), 1600);
 }
 
 /* 右下角武器欄：兩槽並排（邊框＝武器顏色） */
@@ -3316,7 +5343,7 @@ function syncWepHud(){
     const el = document.getElementById(i ? 'ws1' : 'ws0');
     if(!el) continue;
     const id = G.weps[i], w = id && WEPS[id];
-    const sig = w ? id + (G.wepFlash[i] > 0 ? '*' : '') : '';
+    const sig = w ? id + (G.wepFlash[i] > 0 ? '*' : '') + (id.charAt(0) === 'L' ? ':' + (G.wepAmmo[i] | 0) : '') : '';
     if(el._sig === sig) continue;   // 只在內容變動時重寫 innerHTML
     el._sig = sig;
     if(!w){
@@ -3325,11 +5352,14 @@ function syncWepHud(){
       el.innerHTML = '<b>·</b><i>空</i>';
       continue;
     }
+    const leg = id.charAt(0) === 'L';
     el.className = 'wslot' + (G.wepFlash[i] > 0 ? ' flash' : '');
-    el.style.borderColor = w.c;
+    el.style.borderColor = leg ? '#ffd24a' : w.c;          /* 傳奇武器：金色邊框 */
     el.style.color = w.c;
-    el.style.boxShadow = G.wepFlash[i] > 0 ? '0 0 14px ' + w.c : 'none';
+    el.style.boxShadow = leg ? '0 0 14px #ffd24a'
+      : G.wepFlash[i] > 0 ? '0 0 14px ' + w.c : 'none';
     el.innerHTML = '<b>' + id + '</b><i>' + w.n + '</i>' +
+      (leg ? '<span class="mul">' + (G.wepAmmo[i] | 0) + '</span>' : '') +
       (i === 1 ? '<span class="mul">×0.6</span>' : '');
   }
 }
@@ -3343,8 +5373,14 @@ const qOpts = document.getElementById('qOpts');
 const qFb = document.getElementById('qFb');
 const qNo = document.getElementById('qNo');
 let quizCb = null, quizCtx = null;
-const QICON = { math: '🔢', sci: '🔬', hum: '🏛', final: '🚀' };
-const QNAME = { math: '數學', sci: '科學', hum: '人文', final: '綜合' };
+const QICON = { math: '🔢', final: '🚀',
+m1: '🔢', m2: '🔀', m3: '💠', m4: '📐', m5: '🔮', m6: '⭕',
+m13: '🎯', m46: '⚔️', m16: '👑', m7: '🎯', m8: '⚔️', m9: '👑' };
+const QNAME = { math: '數學', final: '綜合',
+    m1: 'P1 數字黎明', m2: 'P2 雙軌星域', m3: 'P3 碎分帶', m4: 'P4 量度邊疆',
+    m5: 'P5 鏡界深空', m6: 'P6 圓周禁區', m13: 'P1–P3 三環試煉',
+    m46: 'P4–P6 暗翼艦隊', m16: '終局 終焉王座',
+    m7: 'P1–P3 三環試煉', m8: 'P4–P6 暗翼艦隊', m9: 'P1–P6 終焉王座' };
 let QLOG = {};
 try { QLOG = JSON.parse(localStorage.getItem('gw_log') || '{}'); } catch(e){}
 function saveLog(){ try { localStorage.setItem('gw_log', JSON.stringify(QLOG)); } catch(e){} }
@@ -3405,16 +5441,16 @@ function answer(btn, i, item){
   QLOG[key] = rec; saveLog();
   (G.runLog = G.runLog || []).push(ok);
   G.adapt = clamp((G.adapt || 0) + (ok ? 0.14 : -0.22), 0, 1);
-  const icon = QICON[c.mapId] || '❓';
+  const icon = QICON[c.mapId] ? QICON[c.mapId] + ' ' : '';
   if(ok){
     btn.classList.add('ok');
     sfx('right');
-    qFb.innerHTML = '<b>正確</b>　' + icon + ' ' + item.e;
+    qFb.innerHTML = '<b>正確</b>　' + icon + item.e;
   } else {
     btn.classList.add('no');
     kids[item.a].classList.add('ok');
     sfx('wrong');
-    qFb.innerHTML = '<b>再看一次</b>　' + icon + ' ' + item.e;
+    qFb.innerHTML = '<b>再看一次</b>　' + icon + item.e;
     if(!c.revive) (G.wrongQ = G.wrongQ || []).push({ map: c.mapId, idx: c.idx });
     if(SET.penalty && !c.revive){ G.lives--; updateHUD(); }
   }
@@ -3425,6 +5461,105 @@ function answer(btn, i, item){
     const fn = quizCb; quizCb = null;
     if(fn) fn();
   }, 2400);
+}
+
+/* ══════════════════════════════════════════════════════════
+   傳奇測試（三題連鎖）
+   教育目的：復活只喺失敗時出現，學生會迴避。傳奇武器將「答題」
+   變成主動追求的獎勵，練習由懲罰變成選擇。
+   ══════════════════════════════════════════════════════════ */
+const LG_NEED = 2;                    /* 三題答對 2 題就過 */
+/* 回生之翼：只要佔住任何一個槽就生效（無彈藥限制、無使用次數） */
+const hasL6 = () => (G.weps || []).some(k => k === 'L6');
+const revCap = () => 3 + (hasL6() ? 1 : 0);
+/* 回生之翼護環：兩圈緩慢反向旋轉的綠羽（半徑 26–34px），常駐脈動 */
+function drawRevWing(c, x, y, t){
+  const a = 0.42 + 0.12 * Math.sin(t * 2.2);
+  c.save();
+  c.globalCompositeOperation = 'lighter';
+  for(let ring = 0; ring < 2; ring++){
+    const R = 26 + ring * 8, rot = t * (ring ? -1.6 : 1.2);
+    c.fillStyle = 'rgba(90,255,160,' + a + ')';
+    for(let k = 0; k < 9; k++){
+      const an = rot + k * 6.283 / 9;
+      c.beginPath();
+      c.ellipse(x + Math.cos(an) * R, y + Math.sin(an) * R, 3.4, 1.6, an + 1.571, 0, 6.283);
+      c.fill();
+    }
+  }
+  c.strokeStyle = 'rgba(120,255,190,' + (a * 0.55) + ')';
+  c.lineWidth = 2;
+  c.beginPath(); c.arc(x, y, 30, 0, 6.283); c.stroke();
+  c.restore();
+}
+let lgCtx = null;
+function showLegendQuiz(mapId, onDone, nQ){
+  const N = nQ || 3;                  /* 預設 3 題；L6 傳 5 */
+  const bank = QUIZ[mapId] || QUIZ.final;
+  const pool = bank.map((q, i) => i);
+  const qs = [];
+  while(qs.length < N && pool.length){
+    qs.push(bank[pool.splice(Math.floor(rnd() * pool.length), 1)[0]]);
+  }
+  lgCtx = { qs, i: 0, ok: 0, rows: [], done: onDone, nQ: N };
+  G.mode = 'quiz';
+  lgAsk();
+}
+function lgAsk(){
+  const c = lgCtx, item = c.qs[c.i];
+  qNo.textContent = (c.nQ >= 5 ? '回生之翼 · 終極測試 ' : '傳奇測試 ') + (c.i + 1) + ' / ' + c.nQ + '　已答對 ' + c.ok + ' 題';
+  qText.textContent = item.q;
+  qFb.textContent = '';               /* 中途不顯示解釋（防背答案） */
+  qOpts.innerHTML = '';
+  item.o.forEach((txt, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = String.fromCharCode(65 + i) + '.  ' + txt;
+    b.onclick = () => lgAnswer(b, i, item);
+    qOpts.appendChild(b);
+  });
+  scrQuiz.classList.add('on');
+  sfx('quiz');
+}
+function lgAnswer(btn, i, item){
+  const c = lgCtx;
+  const kids = qOpts.querySelectorAll('.opt');
+  kids.forEach(k => { k.onclick = null; });
+  const ok = i === item.a;
+  if(ok) c.ok++;
+  btn.classList.add(ok ? 'ok' : 'no');
+  if(!ok) kids[item.a].classList.add('ok');
+  sfx(ok ? 'right' : 'wrong');
+  /* 只計入本局答題率，不扣命、不記錯題本 */
+  (G.runLog = G.runLog || []).push(ok);
+  c.rows.push({ a: item.o[item.a], e: item.e, ok });
+  c.i++;
+  setTimeout(() => { if(c.i < c.qs.length) lgAsk(); else lgFinish(); }, 900);
+}
+function lgFinish(){
+  const c = lgCtx, pass = c.nQ >= 5 ? c.ok === c.nQ : c.ok >= LG_NEED;   /* L6：5 題全對；其他：≥2/3 */
+  qNo.textContent = '傳奇測試完成　答對 ' + c.ok + ' / ' + c.nQ;
+  qText.textContent = pass ? '傳奇武器解鎖！' : '差一點點';
+  /* 三題做完一次過顯示解釋 */
+  qFb.innerHTML = c.rows.map((r, i) =>
+    '<div style="margin:.2em 0 .6em">' + (r.ok ? '✔ ' : '✘ ') + '<b>' + r.a + '</b><br>' + r.e + '</div>'
+  ).join('') + (pass
+    ? '<b>答對 ' + c.ok + '/' + c.nQ + '，解鎖傳奇武器 —— 繼續保持</b>'
+    : '答對 ' + c.ok + '/' + c.nQ + (c.nQ >= 5 ? '，5 題要全對：徽章消失，唔扣命。下次再試！' : '，未達 2 題：徽章消失，唔扣命。下次再試！'));
+  qOpts.innerHTML = '';
+  const go = document.createElement('button');
+  go.className = 'opt';
+  go.textContent = '繼續 ▸';
+  go.onclick = () => {
+    scrQuiz.classList.remove('on');
+    lgCtx = null;
+    G.mode = 'play';
+    const fn = c.done;
+    if(fn) fn(pass);
+    updateHUD();
+  };
+  qOpts.appendChild(go);
+  sfx(pass ? 'right' : 'wrong');
 }
 
 /* ══════════════════════════════════════════════════════════
@@ -3459,12 +5594,12 @@ function gameOver(final){
       const tail = (G.runLog || []).slice(-5);
       if(tail.filter(Boolean).length < 3){ gameOver(true); return; }
       G.mode = 'play';
-      G.lives = DF().lives;
+      G.lives = Math.max(5, DF().lives);
       G.power = Math.max(1, G.power);
       player.shield = 1;
-      player.invT = 2.5;
+      player.invT = 3.0;
       ebul = [];
-      if(typeof bgmStart === 'function') bgmStart();
+      bgmResume();
       banner('復活！', '生命已回滿');
       updateHUD();
     }, 4, true);
@@ -3478,6 +5613,7 @@ function gameOver(final){
     '得分 <b style="color:#ffe066">' + G.score + '</b><br>最高 <b style="color:#ffe066">' + G.hi + '</b><br>' +
     '抵達 ' + MAPS[G.mapIdx].name + runStats();
   show('scrOver');
+  if(typeof bgmStart === 'function') bgmStart();   // 結算畫面 → 首頁曲
   updateHUD();
 }
 function missionClear(){
@@ -3489,6 +5625,7 @@ function missionClear(){
     '得分 <b style="color:#ffe066">' + G.score + '</b><br>最高 <b style="color:#ffe066">' + G.hi + '</b><br>' +
     '四顆星球全部收復，居民安全了。' + runStats();
   show('scrWin');
+  if(typeof bgmStart === 'function') bgmStart();   // 通關畫面 → 首頁曲
   updateHUD();
 }
 function show(id){
@@ -3653,8 +5790,9 @@ function useBomb(){
   G.flash = 1; addShake(12, 0.40);
   sfx('bomb');
   for(const f of foes){
+    if(f.mirror) continue;
     f.hp -= 6;
-    if(f.hp <= 0){ f.dead = true; G.score += FOE[f.t].sc; burst(f.x, f.y, 10, '#ff9a3d'); }
+    if(f.hp <= 0){ f.dead = true; foeDie(f); G.score += FOE[f.t].sc; burst(f.x, f.y, 10, '#ff9a3d'); }
   }
   if(G.boss) G.boss.hp -= 18;
   for(let i = 0; i < 20; i++) bit(W / 2, H / 2, '#5fd0ff', 200);
@@ -3772,12 +5910,16 @@ document.addEventListener('visibilitychange', () => {
 function togglePause(){
   if(G.mode === 'play'){ onUp(); G.mode = 'pause'; show('scrPause'); }
   else if(G.mode === 'pause'){ G.mode = 'play'; hideAll();
-    if(typeof bgmStart === 'function') bgmStart(); }   // 由背景返嚟後音樂要續返
+    bgmResume(); }   // 由背景返嚟後音樂要續返
 }
 
 /* ══════════════════════════════════════════════════════════
    按鈕
    ══════════════════════════════════════════════════════════ */
+/* 首頁地圖選擇：每一關一粒掣（關名 + 年級），一點即入該關 */
+document.getElementById('mapPick').innerHTML = MAPS.map((m, i) =>
+  '<button class="btn mini jmap" data-m="' + i + '">' + (i + 1) + '\u00b7' + m.name +
+  '<small>' + m.grade + '</small></button>').join('');
 document.querySelectorAll('.jmap').forEach(el => el.onclick = () => {
   ac(); sfx('click');
   hideAll(); resetRun();
@@ -3795,24 +5937,28 @@ document.getElementById('btnGo').onclick = () => {
   hideAll();
   resetRun();
   G.mode = 'play';
-  bgmStart();
+  bgmResume();
 };
 document.getElementById('btnRetry').onclick = () => {
   sfx('click');
   hideAll();
   resetRun();
   G.mode = 'play';
-  bgmStart();
+  bgmResume();
 };
 document.getElementById('btnHome').onclick = () => {
   sfx('click');
+  bgmStop();
   show('scrTitle');
   G.mode = 'title';
+  if(typeof bgmStart === 'function') bgmStart();   // 回標題 → 首頁曲
 };
 document.getElementById('btnAgain').onclick = () => {
   sfx('click');
+  bgmStop();
   show('scrTitle');
   G.mode = 'title';
+  if(typeof bgmStart === 'function') bgmStart();   // 回標題 → 首頁曲
 };
 document.getElementById('btnResume').onclick = () => { sfx('click'); togglePause(); };
 document.getElementById('btnQuit').onclick = () => {
@@ -3820,6 +5966,7 @@ document.getElementById('btnQuit').onclick = () => {
   bgmStop();
   show('scrTitle');
   G.mode = 'title';
+  if(typeof bgmStart === 'function') bgmStart();   // 回標題 → 首頁曲
 };
 document.getElementById('mute').onclick = () => {
   muted = !muted;
@@ -3900,7 +6047,7 @@ window.__PW__ = {
   start(i){ G.ship = 0; hideAll(); resetRun(); if(i) startMap(i); G.mode = 'play'; },
   map: i => startMap(i),
   spawn: t => spawnFoe(t),
-  bossNow(){ G.bossT = 0; },
+  bossNow(){ G.score = (G.mapScore0 || 0) + (MAPS[G.mapIdx].target || 0); },
   quiz: id => showQuiz(id, () => {}),
   killBoss(){ if(G.boss){ G.boss.hp = 0; } },
   step(n){ for(let i = 0; i < (n || 1); i++){ update(1 / 60); draw(); } },
@@ -3910,8 +6057,8 @@ window.__PW__ = {
 <script>
 /* ═══ 題庫：匯入 / 派發 / 成績 ═══ */
 (function(){
-const SUBJ = { '數學':'math', '科學':'sci', '人文':'hum', 'math':'math', 'science':'sci', 'humanities':'hum', 'human':'hum' };
-const LBL  = { math:'數學', sci:'科學', hum:'人文' };
+const SUBJ = { '數學':'math', 'math':'math' };
+const LBL  = { math:'數學' };
 const $ = id => document.getElementById(id);
 const fw = s => String(s == null ? '' : s).replace(/[\uFF21-\uFF3A\uFF41-\uFF5A\uFF10-\uFF19]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).trim();
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -4034,7 +6181,7 @@ function applyBank(bank){
 }
 
 function summary(bank){
-  return ['數學','科學','人文'].map(k => LBL[k] + ' ' + (bank[k] ? bank[k].length : 0) + ' 題').join('　·　');
+  return '數學 ' + (bank.math ? bank.math.length : 0) + ' 題';
 }
 
 function load(rows, src){
@@ -4103,7 +6250,7 @@ function boot(){
   const seg = $('segSubj');
   if(seg){
     seg.innerHTML = '';
-    [['', '全部'], ['math', '數學'], ['sci', '科學'], ['hum', '人文']].forEach(p => {
+    [['', '全部'], ['math', '數學']].forEach(p => {
       const b = document.createElement('button');
       b.textContent = p[1];
       b.className = 'on';
@@ -4221,6 +6368,7 @@ window.__MUSIC__ = { el: A, mute: function(v){ muted = v; if(v){ A.pause(); } el
     b.className = on ? '' : 'off';
     b.title = on ? '背景音樂：開' : '背景音樂：關';
     if(window.__MUSIC__) window.__MUSIC__.mute(!on);
+    if(window.bgmSetMute) window.bgmSetMute(!on);   // 關卡 chiptune 一齊開關
   }
   b.onclick = function(){ on = !on; apply(); };
   apply();
