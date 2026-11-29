@@ -214,6 +214,56 @@
     text-shadow:0 0 18px rgba(95,208,255,.9),0 0 42px rgba(95,208,255,.5);}
   #storyEnd.on{opacity:1;}
   #btnStoryGo{margin-top:1.2em;}
+  /* ── 星戰式開場爬升（CSS 3D，GPU 合成） ── */
+  .storybar{position:absolute;left:0;right:0;height:8%;z-index:6;background:#000;pointer-events:none;}
+  .storybar.top{top:0;}
+  .storybar.bot{bottom:0;}
+  .storyvig{position:absolute;inset:0;z-index:3;pointer-events:none;
+    background:radial-gradient(125% 80% at 50% 46%,rgba(0,0,0,0) 34%,rgba(0,0,0,.55) 72%,rgba(0,0,0,.94) 100%);}
+  #story3d{position:absolute;left:0;right:0;top:8%;bottom:8%;z-index:2;overflow:hidden;
+    perspective:320px;perspective-origin:50% 42%;}
+  #storyCrawl{position:absolute;left:0;right:0;bottom:0;margin:0 auto;width:min(78%,32em);
+    transform-origin:50% 100%;transform:translateY(100%) rotateX(38deg);will-change:transform;
+    text-align:center;color:#e8e2d0;font-weight:700;font-size:clamp(14px,4.2vw,19px);
+    line-height:1.9;line-break:strict;overflow-wrap:break-word;
+    text-shadow:0 0 14px rgba(232,226,208,.22);}
+  #storyCrawl p{margin:0 0 1.6em;}
+  #storyCrawl p:last-child{margin-bottom:0;}
+  .crawl-open{font-size:.82em;font-weight:600;letter-spacing:.34em;text-indent:.34em;
+    color:#9fb4c6;margin-bottom:2.4em;}
+  .crawl-title{position:relative;overflow:hidden;font-size:2em;letter-spacing:.35em;text-indent:.35em;
+    color:#f4efdd;margin-bottom:.55em;text-shadow:0 0 24px rgba(150,200,255,.42);}
+  .crawl-title::after{content:'';position:absolute;top:0;left:-60%;width:45%;height:100%;pointer-events:none;
+    background:linear-gradient(100deg,rgba(205,230,255,0) 0%,rgba(205,230,255,.5) 50%,rgba(205,230,255,0) 100%);
+    animation:crawlSweep 3.4s 5s ease-out 1 both;}
+  @keyframes crawlSweep{from{left:-60%}to{left:112%}}
+  .crawl-sub{font-size:.6em;font-weight:600;letter-spacing:.42em;text-indent:.42em;
+    color:#8ea6ba;margin-bottom:2.6em;}
+  .crawl-you{font-size:1.6em;letter-spacing:.14em;text-indent:.14em;}
+  #scrStory #storyEnd{position:absolute;left:0;right:0;bottom:calc(8% + 4.4em);z-index:5;
+    margin:0;text-align:center;pointer-events:none;letter-spacing:.32em;text-indent:.32em;
+    font-size:clamp(14px,3.6vw,18px);color:#e8e2d0;text-shadow:0 0 18px rgba(150,200,255,.5);}
+  #scrStory #btnStoryGo{position:absolute;left:50%;bottom:calc(8% + 1.4em);z-index:6;
+    margin:0;transform:translateX(-50%);transition:opacity .6s;}
+  #scrStory #btnStoryGo.dim{opacity:0;pointer-events:none;}
+  #btnStorySkip{top:auto;bottom:calc(10px + var(--sab));right:calc(10px + var(--sar));
+    background:rgba(0,0,0,.34);border-color:rgba(232,226,208,.22);color:rgba(232,226,208,.55);
+    letter-spacing:.2em;padding:.45em .9em;font-size:clamp(10px,2.8vw,12px);}
+  @media (max-width:400px){
+    #storyCrawl{width:85%;font-size:14px;line-height:1.85;}
+    .crawl-title{font-size:1.9em;}
+  }
+  @media (orientation:landscape) and (max-height:560px){
+    .storybar{height:7%;}
+    #story3d{top:7%;bottom:7%;}
+    #storyCrawl{width:min(64%,30em);font-size:13px;line-height:1.65;}
+    #storyCrawl p{margin-bottom:1.1em;}
+    .crawl-title{font-size:1.75em;}
+    .crawl-open{margin-bottom:1.6em;}
+    .crawl-sub{margin-bottom:1.8em;}
+    #scrStory #storyEnd{bottom:calc(7% + 3.4em);font-size:13px;}
+    #scrStory #btnStoryGo{bottom:calc(7% + .9em);}
+  }
   @media (orientation:landscape) and (max-height:560px){
     .storypanel{margin-top:1.6em;padding:.7em .8em .6em .9em;max-width:34em;}
     .storytext{font-size:12px;line-height:1.5;margin-top:.4em;}
@@ -323,19 +373,25 @@
 
   <div class="screen" id="scrStory">
     <canvas id="storyCv"></canvas>
-    <div class="storyscan"></div>
-    <div class="storyalarm"><i></i>警報</div>
-    <button id="btnStorySkip">跳過</button>
-    <div class="storyin">
-      <div class="storypanel">
-        <div class="storytext">
-          <div id="storyLines"></div>
-          <div id="storyEnd">出發。</div>
-        </div>
-        <div class="storyframe"></div>
+    <div id="story3d">
+      <div id="storyCrawl">
+        <div class="crawl-open">很久以前，在一個遙遠的星系……</div>
+        <div class="crawl-title">宇宙守護者</div>
+        <div class="crawl-sub">UNIVERSE PROTECTOR</div>
+        <p>三百年來，宇宙守護者以星門為界，維持著九個星域的秩序。</p>
+        <p>直到有一天，黑暗艦隊穿過星門。星座一顆接一顆熄滅，居民被困在失守的航道之上。</p>
+        <p>守護者全軍出動，無一返航。</p>
+        <p>如今，只剩最後一架戰機，最後一位駕駛員。</p>
+        <p class="crawl-you">你。</p>
+        <p>飛過九道被封鎖的航道。擊落黑暗艦隊的旗艦。把光，還給每一個星球。</p>
       </div>
-      <button class="btn dim" id="btnStoryGo">出發</button>
     </div>
+    <div class="storyvig"></div>
+    <div class="storybar top"></div>
+    <div class="storybar bot"></div>
+    <div id="storyEnd">出發。</div>
+    <button class="btn dim" id="btnStoryGo">出發</button>
+    <button id="btnStorySkip">跳過 ▶▶</button>
   </div>
 
   <div class="screen" id="scrSelect">
@@ -8328,17 +8384,31 @@ function hideAll(){ show(''); }
 /* ══════════════════════════════════════════════════════════
    故事頁（不另開 rAF：由主迴圈 loop() 按 G.mode 呼叫 storyDraw）
    ══════════════════════════════════════════════════════════ */
-const STORY_LINES = [
-  '三百年前，守護者立下一個承諾：冇人會被留低。',
-  '今晚，黑暗艦隊封鎖咗航道。',
-  '四顆星球嘅求救訊號，一個接一個，然後全部靜咗。',
-  '指揮部只剩低你一個飛行員。',
-  '你嘅任務唔係打贏戰爭——',
-  '係逐顆星球飛過去，把人帶返嚟。'
-];
+const STORY_SEC = 26;                          // 爬升總秒數（24–28s）
 const storyTimers = [];
 let storyCtx = null, storyW = 0, storyH = 0, storyT = 0;
 let storyStars = [], storyPlanets = [], storySky = null;
+let storyCrawlEl = null, storyCrawlH = 0, storyStageH = 0, storyCrawlDone = false;
+
+/* 每幀只寫一個 transform（無重繪），透視交畀 #story3d 嘅 perspective */
+function storyCrawlSet(p){
+  if(!storyCrawlEl) return;
+  const y = storyCrawlH - p * (storyCrawlH + storyStageH);
+  storyCrawlEl.style.transform = 'translateY(' + y.toFixed(1) + 'px) rotateX(38deg)';
+}
+function storyCrawlFinish(){
+  storyCrawlDone = true;
+  storyCrawlSet(1);
+  document.getElementById('storyEnd').classList.add('on');
+  document.getElementById('btnStoryGo').classList.remove('dim');
+}
+/* 第一下：跳到結尾；結尾後再一下：離開（防誤觸跳過整個故事） */
+function storyJump(){
+  if(G.mode !== 'story') return;
+  if(!storyCrawlDone){ storyCrawlFinish(); return; }
+  sfx('click');
+  storyToSelect();
+}
 
 function storyResize(){
   const c = document.getElementById('storyCv');
@@ -8363,6 +8433,12 @@ function storyResize(){
     { x: 0.85, y: 0.32, r: 0.09, c: 'rgba(122,70,96,.42)' },
     { x: 0.68, y: 0.87, r: 0.21, c: 'rgba(40,66,104,.45)' }
   ];
+  /* 爬升區（兩側letterbox之間）尺寸一變就要重算總行程 */
+  storyCrawlEl = document.getElementById('storyCrawl');
+  storyCrawlH = storyCrawlEl ? storyCrawlEl.offsetHeight : 0;
+  const z = document.getElementById('story3d');
+  storyStageH = (z ? z.clientHeight : 0) || storyH;
+  storyCrawlSet(storyCrawlDone ? 1 : Math.min(1, storyT / STORY_SEC));
 }
 
 function storyDraw(dt){
@@ -8412,51 +8488,27 @@ function storyDraw(dt){
   c.fillStyle = 'rgba(95,208,255,.070)';
   c.fillRect(-storyW, -1, storyW * 2, 2);
   c.restore();
+
+  /* 星戰式爬升：由下方遠處迎面升起，退入星海 */
+  if(!storyCrawlDone){
+    const p = storyT / STORY_SEC;
+    if(p >= 1) storyCrawlFinish(); else storyCrawlSet(p);
+  }
 }
 
 function storyClearTimers(){
   for(const id of storyTimers) clearTimeout(id);
   storyTimers.length = 0;
 }
-function storyType(el, txt, i, done){
-  el.textContent = txt.slice(0, i);
-  if(i >= txt.length){ done(); return; }
-  storyTimers.push(setTimeout(() => storyType(el, txt, i + 1, done), 55));
-}
-function storyPlay(){
-  const box = document.getElementById('storyLines');
-  const endEl = document.getElementById('storyEnd');
-  const go = document.getElementById('btnStoryGo');
-  box.innerHTML = '';
-  endEl.classList.remove('on');
-  go.classList.add('dim');
-  const rows = STORY_LINES.map(t => {
-    const d = document.createElement('div');
-    d.className = 'storyline';
-    box.appendChild(d);
-    return { d, t };
-  });
-  let i = 0;
-  const step = () => {
-    if(G.mode !== 'story') return;
-    if(i >= rows.length){
-      endEl.classList.add('on');
-      go.classList.remove('dim');
-      return;
-    }
-    const r = rows[i++];
-    r.d.classList.add('on');
-    storyType(r.d, r.t, 0, () => storyTimers.push(setTimeout(step, 260)));
-  };
-  step();
-}
 function startStory(){
   storyClearTimers();
   storyT = 0;
+  storyCrawlDone = false;
+  document.getElementById('storyEnd').classList.remove('on');
+  document.getElementById('btnStoryGo').classList.add('dim');
   show('scrStory');
   G.mode = 'story';
   storyResize();
-  storyPlay();
 }
 function stopStory(){
   storyClearTimers();
@@ -8618,7 +8670,12 @@ document.getElementById('btnStart').onclick = () => {
   startStory();
 };
 document.getElementById('btnStorySkip').onclick = () => { sfx('click'); storyToSelect(); };
-document.getElementById('btnStoryGo').onclick = () => { sfx('click'); storyToSelect(); };
+document.getElementById('btnStoryGo').onclick = e => { e.stopPropagation(); sfx('click'); storyToSelect(); };
+/* 故事頁：點擊／按鍵／觸控一律先跳到結尾，再一下才離開 */
+document.getElementById('scrStory').addEventListener('click', e => {
+  if(e.target.id !== 'btnStorySkip') storyJump();
+});
+window.addEventListener('keydown', () => { if(G.mode === 'story') storyJump(); });
 document.getElementById('btnGo').onclick = () => {
   sfx('click');
   hideAll();
