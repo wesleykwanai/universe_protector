@@ -94,6 +94,10 @@
   #scrQuiz .fb{margin-top:1em;font-size:clamp(13px,3.6vw,17px);line-height:1.7;color:#8fb4cc;
     min-height:3.4em;max-width:20em;text-align:center;}
   #scrQuiz .fb b{color:#68e8a0;}
+  /* 復活獎勵小字：跟面板配色（淡藍灰、半透明），唔搶題目 */
+  #scrQuiz .qhint{display:none;margin-top:.9em;max-width:22em;text-align:center;
+    font-size:12px;line-height:1.7;letter-spacing:.02em;color:rgba(143,180,204,.6);}
+  #scrQuiz .qhint.on{display:block;}
   #toast{position:absolute;left:50%;top:16%;transform:translateX(-50%);pointer-events:none;
     font-size:18px;font-weight:700;letter-spacing:.16em;color:#ffe066;opacity:0;transition:opacity .3s;
     -webkit-text-stroke:1px #000;paint-order:stroke fill;text-shadow:0 2px 6px rgba(0,0,0,.9);}
@@ -111,9 +115,10 @@
     -webkit-text-stroke:2px #000;paint-order:stroke fill;text-shadow:0 2px 6px rgba(0,0,0,.85);}
   #pickup .sub{font-size:14px;color:#c9e2f2;letter-spacing:.06em;
     -webkit-text-stroke:1px #000;paint-order:stroke fill;}
-  /* 右下角武器欄：放喺 pause 按鈕上方，避開 --sab 與右下角按鈕 */
-  #wepHud{position:absolute;right:calc(8px + var(--sar));bottom:calc(102px + var(--sab));
-    padding-right:24px;display:none;gap:6px;align-items:flex-end;pointer-events:none;font-family:inherit;}
+  /* 右下角武器欄：貼底（12px）。右下三個按鈕佔右 8–40px（#mute/#fs/#pause，right:8px +
+     padding:6px + 字寬 ≈ 28–32px），ws1 嘅 ×0.6 溢出約 27px，所以 right 加到 74px 先避得開 */
+  #wepHud{position:absolute;right:calc(74px + var(--sar));bottom:calc(12px + var(--sab));
+    padding-right:0;display:none;gap:6px;align-items:flex-end;pointer-events:none;font-family:inherit;}
   #wepHud.on{display:flex;}
   .wslot{position:relative;width:50px;height:50px;border-radius:6px;
     background:rgba(6,12,24,.55);border:1.5px solid #2a3c56;
@@ -366,6 +371,7 @@
     <div class="q" id="qText"></div>
     <div class="opts" id="qOpts"></div>
     <div class="fb" id="qFb"></div>
+    <div class="qhint" id="qHint">答對 3 題可復活　·　4 題多 1 條命　·　5 題多 1 條命 + 8 秒護盾</div>
   </div>
 </div></div>
 <script>
@@ -6569,6 +6575,7 @@ function bossUpdate(dt){
 /* ── 玩家受傷 / 死亡 ── */
 function hitPlayer(){
   if(player.invT > 0) return;
+  if(player.reviveShieldT > 0) return;   /* 復活全對護盾：計時器期間不受傷，同 invT 一樣提早 return */
   if(player.shield > 0){
     player.shield--;
     player.invT = 1.1;
@@ -6817,6 +6824,7 @@ function update(dt){
 
   if(player.invT > 0) player.invT -= dt;
   if(player.revWingT > 0) player.revWingT -= dt;
+  if(player.reviveShieldT > 0) player.reviveShieldT -= dt;
   if(G.hyperT > 0){ G.hyperT -= dt; player.invT = Math.max(player.invT, 0.06); }
 
   /* 自動射擊 */
@@ -7611,6 +7619,16 @@ function draw(){
   if(player && G.mode !== 'over' && G.mode !== 'win'){
     const g = GFX[SHIPS[G.ship].spr];
     const blink = player.invT > 0 && Math.floor(player.invT * 12) % 2 === 0;
+    /* 復活全對 8 秒護盾：青白光環，最後 3 秒閃爍（純計時器，唔佔 G.weps 任何槽） */
+    if(player.reviveShieldT > 0 && (player.reviveShieldT > 3 || Math.floor(G.t * 8) % 2 === 0)){
+      const sa = (0.5 + 0.3 * Math.sin(G.t * 7)).toFixed(3);
+      ctx.strokeStyle = 'rgba(190,240,255,' + sa + ')';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(player.x, player.y, 27, 0, 6.283); ctx.stroke();
+      ctx.strokeStyle = 'rgba(95,208,255,' + (sa * 0.6).toFixed(3) + ')';
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(player.x, player.y, 27, 0, 6.283); ctx.stroke();
+    }
     if(!blink && g){
       if(player.shield > 0){
         ctx.strokeStyle = 'rgba(95,208,255,' + (0.45 + 0.25 * Math.sin(G.t * 6)) + ')';
@@ -8035,6 +8053,7 @@ const qText = document.getElementById('qText');
 const qOpts = document.getElementById('qOpts');
 const qFb = document.getElementById('qFb');
 const qNo = document.getElementById('qNo');
+const qHint = document.getElementById('qHint');
 let quizCb = null, quizCtx = null;
 const QICON = { math: '🔢', final: '🚀',
 m1: '🔢', m2: '🔀', m3: '💠', m4: '📐', m5: '🔮', m6: '⭕',
@@ -8079,6 +8098,7 @@ function showQuiz(mapId, cb, chain, revive){
   qNo.textContent = revive
     ? '復活測試 · 第 ' + (5 - (chain || 0)) + ' / 5 題　答對 3 題可復活'
     : '關卡校驗 · ' + MAPS[G.mapIdx].name + ' · ' + QNAME[mapId];
+  qHint.className = revive ? 'qhint on' : 'qhint';
   qText.textContent = item.q;
   qFb.textContent = '';
   qOpts.innerHTML = '';
@@ -8255,15 +8275,19 @@ function gameOver(final){
     bgmStop();
     showQuiz(MAPS[G.mapIdx].id, () => {
       const tail = (G.runLog || []).slice(-5);
-      if(tail.filter(Boolean).length < 3){ gameOver(true); return; }
+      const hits = tail.filter(Boolean).length;
+      if(hits < 3){ gameOver(true); return; }
       G.mode = 'play';
       G.lives = Math.max(5, DF().lives);
+      /* 4 題以上多 1 條命（維持現有 8 條上限）；5 題全對再加 8 秒護盾計時器 */
+      if(hits >= 4) G.lives = Math.min(8, G.lives + 1);
+      if(hits >= 5) player.reviveShieldT = 8;
       G.power = Math.max(1, G.power);
       player.shield = 1;
       player.invT = 3.0;
       ebul = [];
       bgmResume();
-      banner('復活！', '生命已回滿');
+      banner('復活！', '生命已回滿' + (hits >= 5 ? '　+ 8 秒護盾' : (hits >= 4 ? '　+ 1 條命' : '')));
       updateHUD();
     }, 4, true);
     return;
