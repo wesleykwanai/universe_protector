@@ -127,6 +127,21 @@
   #wepHud{position:absolute;right:calc(74px + var(--sar));bottom:calc(12px + var(--sab));
     padding-right:0;display:none;gap:6px;align-items:flex-end;pointer-events:none;font-family:inherit;}
   #wepHud.on{display:flex;}
+  /* 傳奇限時條：貼在武器欄上方（wepHud 高 50 + 12 = 62），無傳奇時整條隱藏 */
+  #legBar{position:absolute;right:calc(74px + var(--sar));bottom:calc(66px + var(--sab));
+    width:168px;display:none;flex-direction:column;gap:3px;pointer-events:none;font-family:inherit;}
+  #legBar.on{display:flex;}
+  #legBar .lgt{display:flex;justify-content:space-between;align-items:baseline;gap:6px;
+    font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000;white-space:nowrap;}
+  #legBar .lgs{font-size:11px;color:#ffd24a;text-shadow:0 1px 2px #000;}
+  #legBar .lgbar{height:6px;border-radius:3px;background:rgba(6,12,24,.62);
+    border:1px solid rgba(255,255,255,.25);overflow:hidden;}
+  #legBar .lgfill{height:100%;width:100%;border-radius:2px;
+    background:linear-gradient(90deg,#ff2d55,#ffd24a,#3ddc84,#4aa8ff,#b46bff,#ff2d55);
+    background-size:200% 100%;animation:lgflow 1.6s linear infinite;}
+  #legBar.warn .lgfill{background:#ff2d55;background-size:auto;animation:lgblink .5s steps(2,end) infinite;}
+  @keyframes lgflow{from{background-position:0 0;}to{background-position:-200% 0;}}
+  @keyframes lgblink{0%,49%{opacity:1;}50%,100%{opacity:.25;}}
   .wslot{position:relative;width:50px;height:50px;border-radius:6px;
     background:rgba(6,12,24,.55);border:1.5px solid #2a3c56;
     display:flex;flex-direction:column;align-items:center;justify-content:center;}
@@ -312,6 +327,10 @@
   <div id="banner"><div class="n" id="bName"></div><div class="t" id="bTopic"></div></div>
   <div id="toast"></div>
   <div id="pickup"></div>
+  <div id="legBar">
+    <div class="lgt"><span class="lgn">傳奇</span><span class="lgs">15.0s</span></div>
+    <div class="lgbar"><div class="lgfill"></div></div>
+  </div>
   <div id="wepHud">
     <div class="wslot empty" id="ws0"><b>·</b><i>空</i></div>
     <div class="wslot empty" id="ws1"><b>·</b><i>空</i></div>
@@ -796,7 +815,6 @@ const WEPS = {
   L6: { n: '回生之翼', en: 'REVIVAL WING', c: 'hsl(150,100%,64%)', cd: 1.20, dmg: 0.3, spd: 0, r: 5 }
 };
 const LEGEND_IDS = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6'];
-const LG_AMMO = 150;                                    /* 傳奇武器彈藥上限 */
 /* 彩虹色：色相隨時間旋轉（每秒 90°，4 秒一圈）；t 同時用作色相偏移 */
 const rbow = (t, a) => 'hsl(' + Math.round(((t * 90) % 360 + 360) % 360) + ',100%,' + (a || 64) + '%)';
 /* 子彈／掉落物顏色：直接由 WEPS 生成，保證唔會出現第二套色 */
@@ -6009,7 +6027,9 @@ const G = {
   weps: ['S', null],     // 兩槽武器（FIFO），開局只有一槽散射
   wepBoost: [0, 0],      // 撿到重複武器 → 該槽 3 秒射速 ×1.4
   wepFlash: [0, 0],      // HUD 槽位閃光剩餘時間
-  wepAmmo: [0, 0]        // 傳奇武器剩餘彈藥（普通武器無限，長駐 0）
+  wepAmmo: [0, 0],       // 傳奇武器彈藥（唔再用盡收回，改成 legendT 計時）
+  legendT: 0,            // 傳奇武器限時剩餘秒數（15 秒後自動收回）
+  legendId: null         // 身上那把限時傳奇武器的 id
 };
 
 /* ── 設定（存 localStorage）── */
@@ -6188,6 +6208,7 @@ function resetRun(keepMap){
   G.combo = 0; G.comboT = 0; G.maxCombo = 0; G.runLog = []; G.adapt = 0;
   pbul = []; ebul = []; foes = []; bits = []; drops = []; rings = []; voids = []; bolts = [];
   G.weps = [null, null]; G.wepBoost = [0, 0]; G.wepFlash = [0, 0]; G.wepAmmo = [0, 0];  /* 開局只有主砲單發，武器靠拾取 */
+  G.legendT = 0; G.legendId = null;          /* 限時傳奇武器清空（死亡選關一併收回） */
   startMap(mi);
 }
 function startMap(i){
@@ -6875,6 +6896,23 @@ function updateRhythm(dt, m){
 function update(dt){
   G.t += dt;
   G.dt = dt;            /* draw() 冇 dt 參數：子彈自轉要用 */
+
+  /* 傳奇武器限時：15 秒後自動收回（收回後兩槽自動塌陷） */
+  if(G.legendT > 0){
+    G.legendT -= dt;
+    if(G.legendT <= 0){
+      G.legendT = 0;
+      const i = G.weps.indexOf(G.legendId);
+      if(i >= 0){
+        G.weps.splice(i, 1); G.wepAmmo.splice(i, 1);
+        G.wepBoost.splice(i, 1); G.wepFlash.splice(i, 1);
+      }
+      G.legendId = null;
+      toast('傳奇武器已失效');
+      updateHUD();
+    }
+  }
+  syncLegBar();
   G.mt += dt;
   shakeStep(dt);
   flashStep(dt);
@@ -7336,24 +7374,22 @@ function update(dt){
       } else if(d.kind === 'shield'){
         player.shield = Math.min(2, player.shield + 1); sfx('power');
       } else if(d.kind === 'legend'){
-        /* 傳奇徽章：三題連鎖測試（答對 ≥2 才給隨機一把傳奇武器）；
-           擲中回生之翼要先過「5 題全對」終極測試，所以先擲武器再開考 */
+        /* 傳奇徽章：觸碰即得，隨機一把入武器槽，限時 15 秒後自動收回（不再開三題測試） */
         sfx('power');
         const id2 = LEGEND_IDS[Math.floor(rnd() * LEGEND_IDS.length)];
-        const nQ = 3;                          /* 回生之翼同其他傳奇一樣：3 題答對 2 題 */
-        toast('傳奇徽章！三題測試');
-        showLegendQuiz(MAPS[G.mapIdx].id, pass => {
-          if(!pass) return;                     /* 失敗：徽章消失，不扣命、不給武器 */
-          const slot = G.weps[0] ? 1 : 0;
-          if(slot === 1 && G.weps[1]){ G.weps[0] = G.weps[1]; G.wepAmmo[0] = G.wepAmmo[1]; }
-          G.weps[slot] = id2;
-          G.wepAmmo[slot] = LG_AMMO;
-          if(id2 === 'L6') G.revives = Math.min(revCap(), (G.revives || 0) + 1);
-          player.wepT[slot] = 0;
-          G.wepFlash[slot] = 0.3;
-          showPickup(id2, false);
-          updateHUD();
-        }, nQ);
+        /* 身上已有傳奇 → 原位替換並重置計時；否則沿用 FIFO */
+        const old = G.legendId ? G.weps.indexOf(G.legendId) : -1;
+        const slot = old >= 0 ? old : (G.weps[0] ? 1 : 0);
+        if(old < 0 && slot === 1 && G.weps[1]){ G.weps[0] = G.weps[1]; G.wepAmmo[0] = G.wepAmmo[1]; }
+        G.weps[slot] = id2;
+        G.wepAmmo[slot] = 999;                 /* 唔靠彈藥耗盡控制，改用 legendT 計時 */
+        G.legendT = 15; G.legendId = id2;
+        if(id2 === 'L6') G.revives = Math.min(revCap(), (G.revives || 0) + 1);
+        player.wepT[slot] = 0;
+        G.wepFlash[slot] = 0.3;
+        toast('傳奇武器 15 秒');
+        showPickup(id2, false);
+        updateHUD();
       } else if(WEPS[d.kind]){
         const owned = G.weps.indexOf(d.kind);
         if(owned >= 0){
@@ -8128,6 +8164,24 @@ function showPickup(id, boost){
   pickupTimer = setTimeout(() => el.classList.remove('on'), 1600);
 }
 
+/* 傳奇限時條：名稱 + 剩餘秒數，寬度隨時間縮短（≤5 秒閃紅） */
+function syncLegBar(){
+  const bar = document.getElementById('legBar');
+  if(!bar) return;
+  const on = G.legendT > 0 && !!G.legendId && G.mode === 'play';
+  bar.classList.toggle('on', on);
+  bar.classList.toggle('warn', on && G.legendT <= 5);
+  if(!on){ bar._sig = ''; return; }
+  const t = Math.max(0, G.legendT).toFixed(1);
+  const sig = G.legendId + t;
+  if(bar._sig === sig) return;
+  bar._sig = sig;
+  bar.querySelector('.lgn').textContent = WNAME[G.legendId] || G.legendId;
+  bar.querySelector('.lgs').textContent = t + 's';
+  bar.querySelector('.lgfill').style.width =
+    Math.max(0, Math.min(100, G.legendT / 15 * 100)).toFixed(1) + '%';
+}
+
 /* 右下角武器欄：兩槽並排（邊框＝武器顏色） */
 function syncWepHud(){
   const h = document.getElementById('wepHud');
@@ -8137,7 +8191,7 @@ function syncWepHud(){
     const el = document.getElementById(i ? 'ws1' : 'ws0');
     if(!el) continue;
     const id = G.weps[i], w = id && WEPS[id];
-    const sig = w ? id + (G.wepFlash[i] > 0 ? '*' : '') + (id.charAt(0) === 'L' ? ':' + (G.wepAmmo[i] | 0) : '') : '';
+    const sig = w ? id + (G.wepFlash[i] > 0 ? '*' : '') : '';
     if(el._sig === sig) continue;   // 只在內容變動時重寫 innerHTML
     el._sig = sig;
     if(!w){
@@ -8153,7 +8207,6 @@ function syncWepHud(){
     el.style.boxShadow = leg ? '0 0 14px #ffd24a'
       : G.wepFlash[i] > 0 ? '0 0 14px ' + w.c : 'none';
     el.innerHTML = '<b>' + id + '</b><i>' + w.n + '</i>' +
-      (leg ? '<span class="mul">' + (G.wepAmmo[i] | 0) + '</span>' : '') +
       (i === 1 ? '<span class="mul">×0.6</span>' : '');
   }
 }
