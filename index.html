@@ -6224,6 +6224,9 @@ function startMap(i){
   bgKey = ''; makeBG();
   ctx.imageSmoothingEnabled = false;   // 換地圖重繪後保險
   scroll0 = 0; scroll1 = 0;
+  /* 換關卡一律清空武器：武器只在本關有效，過關即回到無武裝狀態 */
+  G.weps = [null, null]; G.wepBoost = [0, 0]; G.wepFlash = [0, 0]; G.wepAmmo = [0, 0];
+  G.legendT = 0; G.legendId = null;
   newPlayer();
   const m = MAPS[i];
   bgmPlay(m.bgm);
