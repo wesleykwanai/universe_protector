@@ -7191,12 +7191,15 @@ function update(dt){
           const chance = f.big ? 1 : 0.40;   // 精英必掉；普通敵機 40%
           if(rnd() < chance){
             const roll = rnd();
-            /* 每個掉落物件 5% 係傳奇（彩虹 '?'），與普通武器共用同一擲骰，
-               所以擲中傳奇就唔會再跌普通武器 */
-            const kind = roll < 0.05 ? 'legend' : f.big ? 'shield'
-              : roll < 0.15 ? 'power' : roll < 0.23 ? 'bomb' : roll < 0.33 ? 'life'
-              : roll < 0.39 ? 'shield'
-              : 'MBCPSRHVFW'[Math.floor(rnd() * 10)];
+            /* 先決定種類：能量/炸彈/生命/護盾 共 34%，其餘 66% 係武器物件。
+               武器物件內部再擲：5% 傳奇（彩虹 '?'）、95% 普通武器 */
+            let kind;
+            if(f.big) kind = 'shield';
+            else if(roll < 0.10) kind = 'power';
+            else if(roll < 0.18) kind = 'bomb';
+            else if(roll < 0.28) kind = 'life';
+            else if(roll < 0.34) kind = 'shield';
+            else kind = rnd() < 0.05 ? 'legend' : 'MBCPSRHVFW'[Math.floor(rnd() * 10)];
             drops.push({ x: f.x, y: f.y, vy: 60, kind, t: 0 });
           }
         }
