@@ -3,6 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+  /* iPad / 手機 UX：禁止 Safari 手勢、文字選取、點擊高亮干擾操控 */
+  html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;
+            -webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;}
+  #cv{touch-action:none;}
+  /* 直向限定：橫向時蓋住畫面，提示學生轉直向 */
+  #rot{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;
+       background:rgba(4,7,18,.97);color:#9fd8ff;text-align:center;padding:2em;
+       font:600 22px/1.7 -apple-system,system-ui,'Noto Sans TC',sans-serif;letter-spacing:.05em;}
+  #rot span{display:block;font-size:44px;margin-bottom:.4em;}
+  @media (orientation:landscape) and (pointer:coarse){ #rot{display:flex;} }
+</style>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#05070f">
@@ -8688,7 +8700,8 @@ window.addEventListener('keyup', e => {
 });
 
 /* 觸控：虛擬搖桿（相對位移），放手即停、留在原地 */
-const STICK_R = 52, STICK_KNOB = 18, STICK_SPD = 210, STICK_DEAD = 6;
+const STICK_R = 52, STICK_KNOB = 18, STICK_SPD = 210, STICK_DEAD = 12;
+const STICK_LIFT = 60;   /* 底座畫喺手指上方，iPad 上唔會俾拇指遮住 */
 const stick = { on: false, ox: 0, oy: 0, kx: 0, ky: 0, dx: 0, dy: 0, offT: 0 };
 let lastTouchT = 0;
 function stagePos(ev){
@@ -8744,21 +8757,33 @@ function drawStick(){
   ctx.lineWidth = 2;
   ctx.fillStyle = 'rgba(95,208,255,0.06)';
   ctx.globalAlpha = 0.20 * a;
-  ctx.beginPath(); ctx.arc(stick.ox, stick.oy, STICK_R, 0, 6.283); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(stick.ox, stick.oy - STICK_LIFT, STICK_R, 0, 6.283); ctx.fill(); ctx.stroke();
   ctx.globalAlpha = 0.28 * a;
-  ctx.beginPath(); ctx.arc(stick.kx, stick.ky, STICK_KNOB, 0, 6.283); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(stick.kx, stick.ky - STICK_LIFT, STICK_KNOB, 0, 6.283); ctx.fill(); ctx.stroke();
   ctx.globalAlpha = 1;
   ctx.restore();
 }
-cv.addEventListener('touchstart', onDown, { passive: false });
-cv.addEventListener('touchmove', onMove, { passive: false });
-cv.addEventListener('touchend', onUp);
-cv.addEventListener('touchcancel', onUp);
+/* 全螢幕觸控：canvas 兩側黑邊一樣可以操控（原本只在 cv 上收不到觸控） */
+function onDownAny(ev){
+  const t = ev.target;
+  if(t && t.closest && t.closest('button')) return;   /* 按鈕區唔搶觸控 */
+  onDown(ev);
+}
+document.addEventListener('touchstart', onDownAny, { passive: false });
+document.addEventListener('touchmove', onMove, { passive: false });
+document.addEventListener('touchend', onUp);
+document.addEventListener('touchcancel', onUp);
 cv.addEventListener('mousedown', onDown);
 window.addEventListener('mousemove', onMove);
 window.addEventListener('mouseup', onUp);
-cv.addEventListener('pointercancel', onUp);   // 系統打斷手勢
 window.addEventListener('pointercancel', onUp);
+/* 橫向提示層：只在觸控裝置且橫向時顯示（CSS 控制） */
+(function(){
+  const d = document.createElement('div');
+  d.id = 'rot';
+  d.innerHTML = '<div><span>▯</span>請將裝置轉為直向<br>再開始遊戲</div>';
+  document.body.appendChild(d);
+})();
 window.addEventListener('blur', onUp);
 
 /* 切去背景：暫停 + 停 BGM；返嚟保持在暫停畫面，唔會偷跑 */
