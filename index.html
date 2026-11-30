@@ -7788,7 +7788,7 @@ function draw(){
       ctx.lineWidth = 5;
       ctx.beginPath(); ctx.arc(player.x, player.y, 27, 0, 6.283); ctx.stroke();
     }
-    if(!blink && g){
+    if(g){
       if(player.shield > 0){
         ctx.strokeStyle = 'rgba(95,208,255,' + (0.45 + 0.25 * Math.sin(G.t * 6)) + ')';
         ctx.lineWidth = 2;
@@ -7799,6 +7799,7 @@ function draw(){
       /* 回生之翼護環（持有即常駐，絕對坐標，喺 translate 之前畫） */
       if(hasL6()) drawRevWing(ctx, player.x, player.y, G.t);
       ctx.save();
+      if(blink) ctx.globalAlpha = 0.32;   /* 無敵閃爍：改為半透明，絕對唔會完全消失 */
       /* 側傾：由水平輸入（鍵盤／虛擬搖桿）決定，每幀 lerp 0.32 ≈ 0.12s 到位。
          只做剪切 + 橫向壓縮，機頭永遠向上（唔用 scale(-1,1)、唔旋轉） */
       const hi = (keys.right && !keys.left) ? 1 : ((keys.left && !keys.right) ? -1 : 0);
