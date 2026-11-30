@@ -401,11 +401,12 @@
   </div>
 
   <div class="screen" id="scrOver">
-    <h1 style="color:#ff8fa3;text-shadow:0 0 18px rgba(255,77,109,.6)">任務失敗</h1>
+    <h1 style="color:#ff8fa3;text-shadow:0 0 18px rgba(255,77,109,.6);letter-spacing:.14em">GAME OVER</h1>
+    <div class="qno" style="color:#ff8fa3;opacity:.85">任務失敗</div>
     <div class="tag" id="overInfo"></div>
     <div class="row" style="margin-top:1.2em">
-      <button class="btn" id="btnRetry">重新出擊</button>
-      <button class="btn dim" id="btnHome">回主頁</button>
+      <button class="btn" id="btnRetry">重試本關</button>
+      <button class="btn dim" id="btnHome">返回主選單</button>
     </div>
   </div>
 
@@ -442,9 +443,23 @@ const cv = document.getElementById('cv');
 const ctx = cv.getContext('2d');
 ctx.imageSmoothingEnabled = false;
 
-const W = 320;              // 邏輯寬度（固定，靠 CSS 縮放）
+const W = 278;              // 邏輯寬度（320 ÷ 1.15 = 278，即全畫面放大 15%；靠 CSS 縮放）
 let H = 480;                // 邏輯高度（依螢幕比例）
 let DPR = 1;
+/* 深色剪影快取（每隻 sprite 只做一次，唔重畫原圖）：用於敵人 1px 外描邊 */
+const DARK_SPR = {};
+function darkSpr(g, key){
+  if(DARK_SPR[key]) return DARK_SPR[key];
+  const c = document.createElement('canvas');
+  c.width = g.width; c.height = g.height;
+  const x = c.getContext('2d');
+  x.imageSmoothingEnabled = false;
+  x.drawImage(g, 0, 0);
+  x.globalCompositeOperation = 'source-in';
+  x.fillStyle = '#05070d';
+  x.fillRect(0, 0, c.width, c.height);
+  return (DARK_SPR[key] = c);
+}
 
 function resize(){
   const vw = window.innerWidth, vh = window.innerHeight;
@@ -502,6 +517,26 @@ function tone(f0, f1, dur, type, vol){
   g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + dur);
   o.connect(g); g.connect(a.destination);
   o.start(); o.stop(a.currentTime + dur + 0.03);
+}
+/* 每種武器獨立音色：射速高所以音量壓低（0.05–0.10）；同一幀同一武器只響一次 */
+const WEP_SND = {
+  M: () => tone(180, 90, .12, 'sawtooth', .07),
+  B: () => tone(1400, 900, .07, 'square', .05),
+  C: () => { tone(700, 1100, .06, 'square', .06); tone(1050, 700, .05, 'triangle', .04); },
+  P: () => tone(2000, 1600, .04, 'square', .05),
+  S: () => tone(520, 380, .08, 'triangle', .07),
+  R: () => tone(400, 1200, .10, 'sine', .07),
+  H: () => tone(900, 1000, .05, 'sine', .06),
+  V: () => tone(120, 60, .18, 'sine', .09),
+  F: () => tone(1200, 1500, .09, 'triangle', .06),
+  W: () => tone(600, 900, .11, 'sawtooth', .06)
+};
+const wepSndT = {};
+function wepSfx(id){
+  if(wepSndT[id] === G.t) return;   /* 同一幀內同一武器只響一次 */
+  wepSndT[id] = G.t;
+  const f = WEP_SND[id];
+  if(f) f();
 }
 function noise(dur, vol, cut){
   const a = ac(); if(!a || muted) return;
@@ -6137,15 +6172,16 @@ function newPlayer(){
     shield: 0, wepT: [0, 0]
   };
 }
-function resetRun(){
+function resetRun(keepMap){
   const d = DF();
+  const mi = keepMap ? (G.mapIdx | 0) : 0;   /* 地圖同伴命／分數分離：重玩只重置生命分數武器，唔重置關卡 */
   G.score = 0; G.lives = Math.max(5, d.lives); G.bombs = 2; G.power = 1; G.revives = 3;
   G.hyper = 0; G.hyperT = 0; G.hyperReady = 0;
-  G.t = 0; G.mapIdx = 0; G.quizUsed = {}; G.kills = 0;
+  G.t = 0; G.mapIdx = mi; G.quizUsed = {}; G.kills = 0;
   G.combo = 0; G.comboT = 0; G.maxCombo = 0; G.runLog = []; G.adapt = 0;
   pbul = []; ebul = []; foes = []; bits = []; drops = []; rings = []; voids = []; bolts = [];
   G.weps = [null, null]; G.wepBoost = [0, 0]; G.wepFlash = [0, 0]; G.wepAmmo = [0, 0];  /* 開局只有主砲單發，武器靠拾取 */
-  startMap(0);
+  startMap(mi);
 }
 function startMap(i){
   G.mapIdx = i;
@@ -6212,10 +6248,7 @@ function spawnFoe(type, x, big, y, sub){
     if(p2){ p2.twin = f.twin; p2.baseX = p2.x; }
   }
   /* m5 鏡界深空：本體 + 上下鏡像分身（分身不死、唔計分、只發彈） */
-  if(M === 'mirror'){
-    const p2 = spawnFoe(type, bx, big, H - f.y, true);
-    if(p2){ p2.mirror = 1; p2.src = f; p2.cd = f.cd; }
-  }
+  /* m5 鏡界深空：已停用上下鏡像分身（敵人不從畫面下方偷襲，統一由上向下） */
   return f;
 }
 /* 敵人死亡副作用（雙軌反怒、圍牆缺口、分裂），只在機制開啟時生效 */
@@ -6914,40 +6947,40 @@ function update(dt){
     switch(W2){
       case 'M':   // 慢速強追蹤，拖煙尾，命中大爆炸
         pbul.push({ x: px, y: py, vx: 0, vy: -wep.spd, r: wep.r, dmg: wep.dmg, homing: 1, smoke: 1 });
-        sfx('shoot2'); break;
+        wepSfx('M'); break;
       case 'B':   // 長直光束：白色核心 + 青色外緣，貫穿 1 個敵人
         pbul.push({ x: px, y: py, oy: py, vx: 0, vy: -wep.spd, r: wep.r, dmg: wep.dmg, pierceN: 1, beam: 1 });
-        sfx('shoot2'); break;
+        wepSfx('B'); break;
       case 'C':   // 命中分裂成 4 粒向四方散開
         pbul.push({ x: px, y: py, vx: 0, vy: -wep.spd, r: wep.r, dmg: wep.dmg, cluster: 1 });
-        sfx('shoot'); break;
+        wepSfx('C'); break;
       case 'P':   // 極高速幼線，穿透全部敵人
         pbul.push({ x: px, y: py, vx: 0, vy: -wep.spd, r: wep.r, dmg: wep.dmg, pierce: true });
-        sfx('shoot2'); break;
+        wepSfx('P'); break;
       case 'S':   // 扇形 5 發
         for(const a of [-0.62, -0.31, 0, 0.31, 0.62])
           pbul.push({ x: px, y: py, vx: Math.sin(a) * wep.spd, vy: -Math.cos(a) * wep.spd, r: wep.r, dmg: wep.dmg });
-        sfx('shoot'); break;
+        wepSfx('S'); break;
       case 'R':   // 飛到固定距離爆開成環狀 8 粒
         pbul.push({ x: px, y: py, sy: py, vx: 0, vy: -wep.spd, r: wep.r, dmg: wep.dmg, ringBurst: 1, dist: 220 });
-        sfx('shoot'); break;
+        wepSfx('R'); break;
       case 'H':   // 弱追蹤，最小傷害
         pbul.push({ x: px, y: py, vx: 0, vy: -wep.spd, r: wep.r, dmg: wep.dmg, homing: 0.34 });
-        sfx('shoot'); break;
+        wepSfx('H'); break;
       case 'V':   // 命中生成 0.4s 引力場，吸走範圍內敵彈
         pbul.push({ x: px, y: py, vx: 0, vy: -wep.spd, r: wep.r, dmg: wep.dmg, voidHit: 1 });
-        sfx('shoot2'); break;
+        wepSfx('V'); break;
       case 'F':   // 7 道深藍紫射線（純視覺引導）+ 沿線飛出的亮青白光球
         for(let k = 0; k < 7; k++){
           const a = -0.75 + k * 0.25;
           pbul.push({ x: px, y: py, vx: Math.sin(a) * wep.spd, vy: -Math.cos(a) * wep.spd,
             r: wep.r, dmg: wep.dmg, ray: 1, rox: px, roy: py, ang: a, rt: 0 });
         }
-        sfx('shoot'); break;
+        wepSfx('F'); break;
       case 'W':   // 正弦波動 3 連發，覆蓋左右
         for(let k = -1; k <= 1; k++)
           pbul.push({ x: px + k * 9, y: py, vx: 0, vy: -wep.spd, r: wep.r, dmg: wep.dmg, wave: 1, wob: k * 6 });
-        sfx('shoot'); break;
+        wepSfx('W'); break;
       /* ── 傳奇武器 ── */
       case 'L1':   // 星爆：白熱核心彈，命中向八方散射 8 粒碎片
         pbul.push({ x: px, y: py, vx: 0, vy: -wep.spd, r: wep.r, dmg: wep.dmg, bang8: 1, lg: 1 });
@@ -7111,7 +7144,7 @@ function update(dt){
           sfx(f.big ? 'big' : 'boom');
           if(f.big) addShake(4, 0.15);   // 精英敵人死亡
           /* 傳奇徽章：普通敵 0.4%、精英 6%（獨立擲骰，唔會影響普通掉落池） */
-          if(rnd() < (f.big ? 0.06 : 0.004)){
+          if(rnd() < (f.big ? 0.12 : 0.008)){
             drops.push({ x: f.x, y: f.y, vy: 60, kind: 'legend', t: 0 });
           }
           const chance = f.big ? 1 : 0.40;   // 精英必掉；普通敵機 40%
@@ -7584,6 +7617,9 @@ function draw(){
     ctx.save();
     /* 浮動只影響繪製：唔改 f.y，碰撞同生成節奏不受影響；精英 1.2px 唔笨重 */
     ctx.translate(Math.round(f.x), Math.round(f.y + Math.sin(G.t * 1.6 + f.seed) * (f.big ? 1.2 : 1.8)));
+    /* 1px 深色外描邊：放大後輪廓更清楚 */
+    const dk = darkSpr(g, fd.spr);
+    ctx.drawImage(dk, Math.round(-dw / 2) - 1, Math.round(-dh / 2) - 1, Math.round(dw) + 2, Math.round(dh) + 2);
     ctx.drawImage(g, Math.round(-dw / 2), Math.round(-dh / 2), Math.round(dw), Math.round(dh));
     drawEvil(ctx, dw, dh, f.big ? 2 : ((fd.sz || fd.bio) ? 2 : 0), G.t);
     /* 開火預告 */
@@ -7630,7 +7666,9 @@ function draw(){
     if(FX){
       /* 核心光暈：核心半徑 × 2.5。先畫做底光，唔可以蓋住 sprite 邊緣 */
       ctx.globalCompositeOperation = 'lighter';
-      glow('#ff4d6d', 0, 0, b.r * 2.5, 0.55);
+      /* 核心光暈：脈衝（半徑 ×2.1–2.9、亮度同步呼吸） */
+      const pk = 0.5 + 0.5 * Math.sin(G.t * 2.6);
+      glow('#ff4d6d', 0, 0, b.r * (2.1 + 0.8 * pk), 0.38 + 0.34 * pk);
       ctx.globalCompositeOperation = 'source-over';
     }
     const bk = b.sc || 2, bw2 = g.width * bk, bh2 = g.height * bk;
@@ -7711,6 +7749,12 @@ function draw(){
       ctx.translate(Math.round(player.x), Math.round(player.y));
       /* 戰機永遠正向向上：唔剪切、唔旋轉、唔壓縮（用戶明確要求） */
       ctx.drawImage(g, Math.round(-g.width / 2), Math.round(-g.height / 2), g.width, g.height);
+      /* 機身白色高光邊：向上 1px 疊一層微亮，放大後機身邊緣更清楚 */
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.14;
+      ctx.drawImage(g, Math.round(-g.width / 2), Math.round(-g.height / 2) - 1, g.width, g.height);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
       /* 翼下武器掛架：2×3px（頂 1px 吊架 + 下 2×2 彈體），逐幀重畫以即時跟隨雙槽武器顏色 */
       for(let pk = 0; pk < 2; pk++){
         const pkx = pk ? 5 : -7;                             /* 左翼 -7..-6、右翼 +5..+6 */
@@ -8189,7 +8233,7 @@ function answer(btn, i, item){
     btn.classList.add('no');
     kids[item.a].classList.add('ok');
     sfx('wrong');
-    qFb.innerHTML = '<b>再看一次</b>　' + icon + item.e;
+    qFb.innerHTML = '<b>正確答案：' + String.fromCharCode(65 + item.a) + '</b>　' + icon + item.e;
     if(!c.revive) (G.wrongQ = G.wrongQ || []).push({ map: c.mapId, idx: c.idx });
     if(SET.penalty && !c.revive){ G.lives--; updateHUD(); }
   }
@@ -8235,10 +8279,15 @@ let lgCtx = null;
 function showLegendQuiz(mapId, onDone, nQ){
   const N = nQ || 3;                  /* 預設 3 題；L6 傳 5 */
   const bank = QUIZ[mapId] || QUIZ.final;
-  const pool = bank.map((q, i) => i);
+  /* 與一般答題共用 G.quizUsed：同一局不再出已問過的題 */
+  const used = G.quizUsed[mapId] || [];
+  let pool = bank.map((q, i) => i).filter(i => used.indexOf(i) < 0);
+  if(pool.length < N){ G.quizUsed[mapId] = []; pool = bank.map((q, i) => i); }
   const qs = [];
   while(qs.length < N && pool.length){
-    qs.push(bank[pool.splice(Math.floor(rnd() * pool.length), 1)[0]]);
+    const idx = pool.splice(Math.floor(rnd() * pool.length), 1)[0];
+    G.quizUsed[mapId] = (G.quizUsed[mapId] || []).concat([idx]);
+    qs.push(bank[idx]);
   }
   lgCtx = { qs, i: 0, ok: 0, rows: [], done: onDone, nQ: N };
   G.mode = 'quiz';
@@ -8355,6 +8404,7 @@ function gameOver(final){
   document.getElementById('overInfo').innerHTML =
     '得分 <b style="color:#ffe066">' + G.score + '</b><br>最高 <b style="color:#ffe066">' + G.hi + '</b><br>' +
     '抵達 ' + MAPS[G.mapIdx].name + runStats();
+  document.getElementById('overInfo').innerHTML += '<br>擊破 <b style="color:#ffe066">' + (G.kills || 0) + '</b>';
   show('scrOver');
   if(typeof bgmStart === 'function') bgmStart();   // 結算畫面 → 首頁曲
   updateHUD();
@@ -8686,7 +8736,7 @@ document.getElementById('btnGo').onclick = () => {
 document.getElementById('btnRetry').onclick = () => {
   sfx('click');
   hideAll();
-  resetRun();
+  resetRun(true);   /* 留在同一關重試 */
   G.mode = 'play';
   bgmResume();
 };
