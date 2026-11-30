@@ -207,8 +207,7 @@
   /* ── 故事頁 ── */
   #scrStory{background:#03060e;backdrop-filter:none;overflow:hidden;padding:0;
     justify-content:flex-start;}
-  #storyCv{position:absolute;inset:0;width:100%;height:100%;z-index:0;
-    image-rendering:auto;pointer-events:none;}
+  #stMap{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;}
   #scrStory .storyin{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;
     align-items:center;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch;
     padding:calc(16px + var(--sat)) calc(14px + var(--sar)) calc(16px + var(--sab)) calc(14px + var(--sal));}
@@ -243,66 +242,39 @@
   .storyline{opacity:0;transform:translateY(6px);transition:opacity .45s,transform .45s;
     min-height:1.95em;}
   .storyline.on{opacity:1;transform:none;}
-  #storyEnd{margin-top:.5em;font-weight:800;letter-spacing:.18em;color:#dff4ff;opacity:0;
-    font-size:clamp(20px,6vw,30px);line-height:1.3;transition:opacity .9s;
-    text-shadow:0 0 18px rgba(95,208,255,.9),0 0 42px rgba(95,208,255,.5);}
-  #storyEnd.on{opacity:1;}
-  #btnStoryGo{margin-top:1.2em;}
-  /* ── 星戰式開場爬升（CSS 3D，GPU 合成） ── */
-  .storybar{position:absolute;left:0;right:0;height:8%;z-index:6;background:#000;pointer-events:none;}
-  .storybar.top{top:0;}
-  .storybar.bot{bottom:0;}
-  .storyvig{position:absolute;inset:0;z-index:3;pointer-events:none;
-    background:radial-gradient(125% 80% at 50% 46%,rgba(0,0,0,0) 34%,rgba(0,0,0,.55) 72%,rgba(0,0,0,.94) 100%);}
-  #story3d{position:absolute;left:0;right:0;top:8%;bottom:8%;z-index:2;overflow:hidden;
-    perspective:320px;perspective-origin:50% 42%;}
-  #storyCrawl{position:absolute;left:0;right:0;bottom:0;margin:0 auto;width:min(78%,32em);
-    transform-origin:50% 100%;transform:translateY(100%) rotateX(38deg);will-change:transform;
-    text-align:center;color:#e8e2d0;font-weight:700;font-size:clamp(14px,4.2vw,19px);
-    line-height:1.9;line-break:strict;overflow-wrap:break-word;
-    text-shadow:0 0 14px rgba(232,226,208,.22);}
-  #storyCrawl p{margin:0 0 1.6em;}
-  #storyCrawl p:last-child{margin-bottom:0;}
-  .crawl-open{font-size:.82em;font-weight:600;letter-spacing:.34em;text-indent:.34em;
-    color:#9fb4c6;margin-bottom:2.4em;}
-  .crawl-title{position:relative;overflow:hidden;font-size:2em;letter-spacing:.35em;text-indent:.35em;
-    color:#f4efdd;margin-bottom:.55em;text-shadow:0 0 24px rgba(150,200,255,.42);}
-  .crawl-title::after{content:'';position:absolute;top:0;left:-60%;width:45%;height:100%;pointer-events:none;
-    background:linear-gradient(100deg,rgba(205,230,255,0) 0%,rgba(205,230,255,.5) 50%,rgba(205,230,255,0) 100%);
-    animation:crawlSweep 3.4s 5s ease-out 1 both;}
-  @keyframes crawlSweep{from{left:-60%}to{left:112%}}
-  .crawl-sub{font-size:.6em;font-weight:600;letter-spacing:.42em;text-indent:.42em;
-    color:#8ea6ba;margin-bottom:2.6em;}
-  .crawl-you{font-size:1.6em;letter-spacing:.14em;text-indent:.14em;}
-  #scrStory #storyEnd{position:absolute;left:0;right:0;bottom:calc(8% + 4.4em);z-index:5;
-    margin:0;text-align:center;pointer-events:none;letter-spacing:.32em;text-indent:.32em;
-    font-size:clamp(14px,3.6vw,18px);color:#e8e2d0;text-shadow:0 0 18px rgba(150,200,255,.5);}
-  #scrStory #btnStoryGo{position:absolute;left:50%;bottom:calc(8% + 1.4em);z-index:6;
-    margin:0;transform:translateX(-50%);transition:opacity .6s;}
-  #scrStory #btnStoryGo.dim{opacity:0;pointer-events:none;}
-  #btnStorySkip{top:auto;bottom:calc(10px + var(--sab));right:calc(10px + var(--sar));
-    background:rgba(0,0,0,.34);border-color:rgba(232,226,208,.22);color:rgba(232,226,208,.55);
-    letter-spacing:.2em;padding:.45em .9em;font-size:clamp(10px,2.8vw,12px);}
+  /* ── 故事頁：全息星圖 ── */
+  #scrStory .stText{position:absolute;left:0;right:0;top:0;bottom:0;z-index:2;margin:0 auto;
+    max-width:760px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;
+    padding:calc(52px + var(--sat)) calc(18px + var(--sar)) calc(104px + var(--sab)) calc(18px + var(--sal));}
+  #scrStory .stL{margin:0;font-size:clamp(15px,2.2vw,19px);line-height:1.9;
+    color:rgba(200,235,255,.78);letter-spacing:.05em;opacity:0;}
+  #scrStory .stText.on .stL{animation:stIn .9s cubic-bezier(.22,.7,.3,1) both;}
+  #scrStory .stText.fast .stL{animation:none;opacity:1;transform:none;}
+  @keyframes stIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+  #scrStory .stBig{font-size:clamp(22px,3.6vw,34px);font-weight:800;line-height:1.5;
+    color:#fff;letter-spacing:.04em;text-shadow:0 0 18px #4cf;}
+  #scrStory .stGap{margin-top:.9em;}
+  #scrStory #btnStoryGo{position:absolute;left:50%;bottom:calc(30px + var(--sab));z-index:6;
+    margin:0;transform:translateX(-50%);opacity:0;pointer-events:none;transition:opacity .7s;}
+  #scrStory #btnStoryGo.on{opacity:1;pointer-events:auto;}
+  #btnStorySkip{top:calc(10px + var(--sat));bottom:auto;
+    background:rgba(0,0,0,.26);border-color:rgba(120,220,255,.20);color:rgba(150,220,255,.55);
+    letter-spacing:.2em;padding:.4em .8em;font-size:clamp(10px,2.8vw,12px);}
   @media (max-width:400px){
-    #storyCrawl{width:85%;font-size:14px;line-height:1.85;}
-    .crawl-title{font-size:1.9em;}
+    #scrStory .stL{font-size:14px;}
+    #scrStory .stBig{font-size:clamp(19px,5.6vw,26px);}
   }
   @media (orientation:landscape) and (max-height:560px){
-    .storybar{height:7%;}
-    #story3d{top:7%;bottom:7%;}
-    #storyCrawl{width:min(64%,30em);font-size:13px;line-height:1.65;}
-    #storyCrawl p{margin-bottom:1.1em;}
-    .crawl-title{font-size:1.75em;}
-    .crawl-open{margin-bottom:1.6em;}
-    .crawl-sub{margin-bottom:1.8em;}
-    #scrStory #storyEnd{bottom:calc(7% + 3.4em);font-size:13px;}
-    #scrStory #btnStoryGo{bottom:calc(7% + .9em);}
+    #scrStory .stText{padding-top:calc(30px + var(--sat));padding-bottom:calc(76px + var(--sab));}
+    #scrStory .stL{font-size:13px;line-height:1.6;}
+    #scrStory .stBig{font-size:clamp(18px,3vw,25px);}
+    #scrStory #btnStoryGo{bottom:calc(14px + var(--sab));height:48px;}
   }
   @media (orientation:landscape) and (max-height:560px){
     .storypanel{margin-top:1.6em;padding:.7em .8em .6em .9em;max-width:34em;}
     .storytext{font-size:12px;line-height:1.5;margin-top:.4em;}
     .storyline{min-height:1.5em;}
-    #storyEnd{font-size:18px;margin-top:.2em;}
     #btnStoryGo{margin-top:.6em;}
     #scrStory .storyin{padding:calc(6px + var(--sat)) calc(8px + var(--sar)) calc(6px + var(--sab)) calc(8px + var(--sal));}
     .storyalarm{left:calc(8px + var(--sal));top:calc(6px + var(--sat));}
@@ -326,6 +298,62 @@
     .tag{font-size:clamp(10px,2.4vw,12px);}
   }
   @media (max-height:520px){ .tag{line-height:1.6;} h1{font-size:20px;} }
+  /* ══════════ 標題頁：遊戲封面 ══════════ */
+  #scrTitle{justify-content:space-between!important;align-items:center;height:100%;
+    padding:4vh 5vw max(5vh,env(safe-area-inset-bottom));
+    background:radial-gradient(120% 70% at 50% 16%,#0a1c33 0%,#04070f 62%,#02040a 100%);}
+  .ttHero{display:flex;flex-direction:column;align-items:center;justify-content:center;
+    min-height:55vh;flex:0 0 auto;animation:ttFloat 4s ease-in-out infinite;}
+  .ttName{margin:0;font-size:clamp(38px,9vw,84px)!important;font-weight:900;letter-spacing:.14em;
+    color:#eaf9ff;text-shadow:0 0 12px #4ff,0 0 32px #08f,0 0 64px #036;
+    animation:ttGlow 3s ease-in-out infinite alternate;}
+  .ttSub{margin-top:.7em;font-size:13px;letter-spacing:.5em;text-indent:.5em;color:#6ff8ff;opacity:.55;}
+  .ttTag{margin-top:1.1em;font-size:15px;letter-spacing:.06em;color:#9fe8ff;opacity:.92;}
+  .ttCta{position:relative;margin-top:1.6em;width:min(360px,78vw);height:62px;border:0;flex:0 0 auto;
+    border-radius:999px;cursor:pointer;font-family:inherit;color:#fff;
+    background:linear-gradient(135deg,#0af,#06f 50%,#04a);
+    box-shadow:0 0 24px #0af8,inset 0 1px 0 #fff4;transition:.18s cubic-bezier(.2,.8,.3,1);}
+  .ttCta span{display:block;font-size:19px;font-weight:800;letter-spacing:.22em;text-indent:.22em;}
+  .ttCta b{display:block;margin-top:3px;font-size:9px;font-weight:600;letter-spacing:.4em;opacity:.7;}
+  .ttCta::after{content:'';position:absolute;inset:-4px;border-radius:999px;
+    border:2px solid #7fe9ff;pointer-events:none;animation:ttPulse 2s infinite;}
+  .ttCta:hover{filter:brightness(1.18);transform:translateY(-2px);}
+  #mapPick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:900px;
+    margin:1.8em 0 0;flex:0 0 auto;}
+  .mcard{position:relative;aspect-ratio:1.35;border:1px solid var(--mcb);border-radius:14px;
+    padding:10px 12px;cursor:pointer;font-family:inherit;text-align:left;color:#fff;overflow:hidden;
+    background:linear-gradient(150deg,var(--mca),transparent 70%);
+    transition:.18s cubic-bezier(.2,.8,.3,1);}
+  .mcard .mno{position:absolute;left:11px;top:9px;font-size:clamp(20px,3.4vw,30px);font-weight:900;
+    line-height:1;color:var(--mc);opacity:.95;}
+  .mcard .mnm{position:absolute;left:0;right:0;top:50%;transform:translateY(-30%);text-align:center;
+    font-size:15px;font-weight:700;letter-spacing:.05em;color:#fff;}
+  .mcard .mgr{position:absolute;right:9px;bottom:8px;font-size:10px;font-style:normal;padding:2px 8px;
+    border-radius:999px;color:var(--mc);background:var(--mca);}
+  .mcard::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;border-radius:14px 14px 0 0;
+    background:var(--mc);opacity:.9;}
+  .mcard:hover{transform:translateY(-4px) scale(1.03);border-color:var(--mc);box-shadow:0 0 20px var(--mcb);}
+  .mcard:active{transform:translateY(-1px) scale(1.01);}
+  .ttSec{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;
+    margin-top:auto;padding-top:2vh;opacity:.8;order:2;}
+  /* 動態插入嘅「最高紀錄」排喺按鈕列之上，唔打亂封面版面 */
+  #scrTitle #boardBox{order:1;max-width:420px!important;margin-top:1.2em;text-align:center;opacity:.72;}
+  .ttGhost{background:none;border:1px solid #ffffff22;border-radius:999px;padding:9px 22px;
+    color:#c9e2f2;font-size:11px;letter-spacing:.16em;font-family:inherit;cursor:pointer;}
+  .ttGhost:hover{background:#ffffff10;color:#fff;}
+  @keyframes ttGlow{from{opacity:.75;}to{opacity:1;}}
+  @keyframes ttFloat{0%,100%{transform:translateY(-6px);}50%{transform:translateY(6px);}}
+  @keyframes ttPulse{from{transform:scale(1);opacity:.6;}to{transform:scale(1.18);opacity:0;}}
+  @media (max-width:600px){
+    .ttName{font-size:34px!important;}
+    .ttHero{min-height:46vh;}
+    #mapPick{grid-template-columns:repeat(2,1fr);}
+    .ttCta{width:86vw;}
+  }
+  /* ══════════ 故事頁：出發按鈕 ══════════ */
+  #scrStory #btnStoryGo{width:min(360px,78vw);height:62px;border:0;border-radius:999px;
+    background:linear-gradient(135deg,#0af,#06f 50%,#04a);color:#fff;font-size:17px;font-weight:800;
+    letter-spacing:.22em;box-shadow:0 0 24px #0af8,inset 0 1px 0 #fff4;}
 </style>
 </head>
 <body>
@@ -353,18 +381,16 @@
   <button id="bomb" title="炸彈">✦<small>0</small></button>
 
   <div class="screen on" id="scrTitle">
-    <h1>Universe Protector<small>宇宙守護者</small></h1>
-    <div class="tag">黑暗艦隊突襲，星球上的人被困住了。<br>逐顆星球打過去，把人救返嚟。</div>
-    <button class="btn" id="btnStart">開始任務</button>
-    <div class="row" style="margin-top:.6em">
-      <button class="btn mini jmap" data-m="0">開始遊戲</button>
+    <div class="ttHero">
+      <h1 class="ttName">宇宙守護者</h1>
+      <div class="ttSub">UNIVERSE PROTECTOR</div>
+      <div class="ttTag">九顆星球，一条航線。你就是最后的防线。</div>
     </div>
     <div id="mapPick"></div>
-    <div class="tag" style="font-size:11px;opacity:.5;margin-top:.2em">直接跳關（教師示範用）</div>
-    <div class="row" style="margin-top:1em">
-      <button class="btn mini" id="btnSet">設定</button>
-      <button class="btn mini" id="btnLog">學習記錄</button>
-      <button class="btn mini" id="btnBank">題庫</button>
+    <div class="ttSec">
+      <button class="ttGhost" id="btnSet">設定</button>
+      <button class="ttGhost" id="btnLog">學習記錄</button>
+      <button class="ttGhost" id="btnBank">題庫</button>
     </div>
   </div>
 
@@ -410,26 +436,22 @@
   </div>
 
   <div class="screen" id="scrStory">
-    <canvas id="storyCv"></canvas>
-    <div id="story3d">
-      <div id="storyCrawl">
-        <div class="crawl-open">很久以前，在一個遙遠的星系……</div>
-        <div class="crawl-title">宇宙守護者</div>
-        <div class="crawl-sub">UNIVERSE PROTECTOR</div>
-        <p>三百年來，宇宙守護者以星門為界，維持著九個星域的秩序。</p>
-        <p>直到有一天，黑暗艦隊穿過星門。星座一顆接一顆熄滅，居民被困在失守的航道之上。</p>
-        <p>守護者全軍出動，無一返航。</p>
-        <p>如今，只剩最後一架戰機，最後一位駕駛員。</p>
-        <p class="crawl-you">你。</p>
-        <p>飛過九道被封鎖的航道。擊落黑暗艦隊的旗艦。把光，還給每一個星球。</p>
-      </div>
+    <canvas id="stMap"></canvas>
+    <div class="stText" id="stText">
+      <p class="stL">三百年來，這張星圖沒有變過。</p>
+      <p class="stL">九點光，九顆星，九座不夜城。</p>
+      <p class="stL stGap">這一夜，第一點熄了。</p>
+      <p class="stL">第二點。第八點。</p>
+      <p class="stL stBig">今夜，黑暗降臨了。</p>
+      <p class="stL stGap">頻道上只剩雜訊，和一句沒說完的話。</p>
+      <p class="stL stGap stBig">身為宇宙守護者的你，決定要行動了。</p>
+      <p class="stL stGap">為了正義，</p>
+      <p class="stL stBig">踏上充滿危機的征途，</p>
+      <p class="stL stBig">取回被奪走的一切。</p>
+      <p class="stL stGap">第九顆星還在等。</p>
     </div>
-    <div class="storyvig"></div>
-    <div class="storybar top"></div>
-    <div class="storybar bot"></div>
-    <div id="storyEnd">出發。</div>
-    <button class="btn dim" id="btnStoryGo">出發</button>
-    <button id="btnStorySkip">跳過 ▶▶</button>
+    <button class="ttCta" id="btnStoryGo"><span>出發</span><b>DEPART</b></button>
+    <button id="btnStorySkip">跳過 SKIP</button>
   </div>
 
   <div class="screen" id="scrSelect">
@@ -643,59 +665,65 @@ const mf = n => 440 * Math.pow(2, (n - 69) / 12);
 const KICK8 = [0, 2, 4, 6], SN8 = [2, 6], HAT8 = [0, 1, 2, 3, 4, 5, 6, 7];
 const BGM_TRACKS = [
   /* P1 數字黎明 · C 大調 · 132 · I–V–vi–IV */
-  { bpm: 132, key: 60, chords: [0, 7, 9, 5, 0, 7, 9, 5], lead: [
-      0, 4, 7, 12, null, 7, 4, 0,   7, 11, 14, 19, null, 14, 11, 7,
-      9, 12, 16, 21, null, 16, 12, 9,   5, 9, 12, 17, null, 12, 9, 5,
-     12, 7, 4, 7, 12, null, 14, 12,   11, 7, 2, 7, 11, null, 14, 11,
-      9, 12, 16, 12, 9, 7, 4, 0,   5, 9, 12, 17, 16, 12, 9, 5 ] },
+  { bpm: 152, key: 60, chords: [0, 7, 9, 5, 0, 7, 9, 5], br: [0,1,2,3,4,5,6,7], lead: [
+     12, 16, 19, 24, 19, 16, 19, 24,   19, 23, 26, 31, 26, 23, 26, 31,
+     21, 24, 28, 33, 28, 24, 28, 33,   17, 21, 24, 29, 24, 21, 24, 29,
+     12, 16, 19, 24, 19, 16, 19, 24,   19, 23, 26, 31, 26, 23, 26, 31,
+     21, 24, 28, 33, 28, 24, 28, 33,   17, 21, 24, 29, 24, 21, 24, 29 ] },
   /* P2 雙軌星域 · A 小調 · 140 · i–VI–III–VII（低句／高句左右呼應） */
-  { bpm: 140, key: 57, chords: [0, 8, 3, 10, 0, 8, 3, 10], lead: [
-      0, 3, 7, null, 12, null, 7, 3,   8, 12, 15, null, 20, null, 15, 12,
-      3, 7, 10, null, 15, null, 10, 7,   10, 14, 17, null, 22, null, 17, 14,
-     12, 15, 19, 15, 12, null, 7, 3,   20, 19, 15, 12, 8, null, 12, 8,
-     15, 19, 22, 19, 15, null, 10, 7,   22, 19, 14, 10, 7, null, 3, 0 ] },
+  { bpm: 156, key: 57, chords: [0, 8, 3, 10, 0, 8, 3, 10], br: [0,1,2,3,4,5,6,7], xk: [3, 7], lead: [
+     12, 19, 15, 24, 12, 19, 15, 24,   20, 27, 24, 32, 20, 27, 24, 32,
+     15, 22, 19, 27, 15, 22, 19, 27,   22, 29, 26, 22, 22, 29, 26, 22,
+     12, 19, 15, 24, 12, 19, 15, 24,   20, 27, 24, 32, 20, 27, 24, 32,
+     15, 22, 19, 27, 15, 22, 19, 27,   22, 29, 26, 22, 22, 29, 26, 22 ] },
   /* P3 碎分帶 · E 小調 · 148 · i–iv–V–i（切分、短點、休止多） */
-  { bpm: 148, key: 64, chords: [0, 5, 7, 0, 0, 5, 7, 0], br: [0, 4], xk: [3, 5], xs: [7], lead: [
-      0, null, 0, 7, null, 0, null, 3,   5, null, 5, 12, null, 5, null, 3,
-      7, null, 11, 14, null, 7, null, 2,   0, null, 3, 0, null, 7, null, 0,
-     12, null, 7, 0, null, 12, null, 3,   5, null, 9, 12, null, 5, null, 3,
-      7, null, 11, 14, null, 19, null, 14,   0, null, 7, null, 3, null, 0, null ] },
+  { bpm: 160, key: 64, chords: [0, 5, 7, 0, 0, 5, 7, 0], br: [0,1,2,3,4,5,6,7], xk: [3, 5], xs: [7], lead: [
+     12, 19, 12, 24, 19, 12, 24, 19,   17, 24, 17, 29, 24, 17, 29, 24,
+     19, 26, 19, 31, 26, 19, 31, 26,   12, 19, 12, 24, 19, 12, 24, 19,
+     12, 19, 12, 24, 19, 12, 24, 19,   17, 24, 17, 29, 24, 17, 29, 24,
+     19, 26, 19, 31, 26, 19, 31, 26,   12, 19, 12, 24, 19, 12, 24, 19 ] },
   /* P4 量度邊疆 · G 大調 · 136 · I–IV–V–I（成對方塊音型，機械方正） */
-  { bpm: 136, key: 55, chords: [0, 5, 7, 0, 0, 5, 7, 0], lead: [
-      0, 0, 7, 7, 12, 12, 7, 7,   5, 5, 12, 12, 17, 17, 12, 12,
-      7, 7, 14, 14, 19, 19, 14, 14,   0, 0, 7, 7, 12, 12, 7, 0,
-     12, 12, 7, 7, 0, 0, 7, 7,   17, 17, 12, 12, 5, 5, 12, 12,
-     19, 19, 14, 14, 7, 7, 14, 14,   12, 7, 0, 7, 0, null, null, null ] },
+  { bpm: 154, key: 55, chords: [0, 5, 7, 0, 0, 5, 7, 0], br: [0,1,2,3,4,5,6,7], lead: [
+     12, 12, 19, 19, 24, 24, 19, 19,   17, 17, 24, 24, 29, 29, 24, 24,
+     19, 19, 26, 26, 31, 31, 26, 26,   12, 12, 19, 19, 24, 24, 19, 19,
+     12, 12, 19, 19, 24, 24, 19, 19,   17, 17, 24, 24, 29, 29, 24, 24,
+     19, 19, 26, 26, 31, 31, 26, 26,   12, 12, 19, 19, 24, 24, 19, 19 ] },
   /* P5 鏡界深空 · D 小調 · 124 · i–VII–VI–V（長音稀疏，echo = 鏡像延遲） */
-  { bpm: 124, key: 62, chords: [0, 10, 8, 7, 0, 10, 8, 7], br: [0, 3, 6], echo: true, lead: [
-      0, null, null, null, 12, null, null, null,   10, null, null, null, 7, null, null, null,
-      8, null, null, 7, null, null, 3, null,   7, null, null, null, 2, null, null, null,
-      0, null, 7, null, 12, null, null, null,   10, null, 7, null, 3, null, null, null,
-      8, null, 15, null, 10, null, 7, null,   7, null, 2, null, null, null, null, null ] },
-  /* P6 圓周禁區 · F 小調 · 152 · i–VI–iv–V（同型音階繞圈，每兩小節上移） */
-  { bpm: 152, key: 65, chords: [0, 8, 5, 7, 0, 8, 5, 7], br: [0, 2, 4, 6], lead: [
-      0, 7, 12, 7, 15, 12, 7, 0,   8, 15, 20, 15, 8, 15, 20, 15,
-      5, 12, 17, 12, 5, 12, 17, 12,   7, 14, 19, 14, 7, 14, 19, 14,
-     15, 12, 7, 0, 12, 7, 3, 0,   20, 15, 8, 15, 20, 15, 12, 8,
-     17, 12, 5, 12, 17, 20, 24, 17,   19, 14, 7, 14, 7, 11, 7, 0 ] },
+  { bpm: 148, key: 62, chords: [0, 10, 8, 7, 0, 10, 8, 7], br: [0,1,2,3,4,5,6,7], echo: true, lead: [
+     12, 19, 24, 19, null, 19, 24, 19,   22, 29, 22, 29, null, 29, 22, 29,
+     20, 27, 32, 27, null, 27, 32, 27,   19, 26, 31, 26, null, 26, 31, 26,
+     12, 19, 24, 19, null, 19, 24, 19,   22, 29, 22, 29, null, 29, 22, 29,
+     20, 27, 32, 27, null, 27, 32, 27,   19, 26, 31, 26, null, 26, 31, 26 ] },
+  /* P6 環軌·零 · F 小調 · 164 · 琶音高速繞圈，低音八分推進 */
+  { bpm: 164, key: 65, chords: [0, 8, 5, 7, 0, 8, 5, 7], br: [0,1,2,3,4,5,6,7], xs: [3, 7], lead: [
+     12, 15, 19, 15, 12, 15, 19, 24,   20, 24, 27, 24, 20, 24, 27, 32,
+     17, 20, 24, 20, 17, 20, 24, 29,   19, 22, 26, 22, 19, 22, 26, 31,
+     12, 15, 19, 15, 12, 15, 19, 24,   20, 24, 27, 24, 20, 24, 27, 32,
+     17, 20, 24, 20, 17, 20, 24, 29,   19, 22, 26, 22, 19, 22, 26, 31 ] },
   /* P7 三環試煉 · B 小調 · 144 · i–V–i–iv（第 3 段 dbl 加高八度疊音＝換配器） */
-  { bpm: 144, key: 59, chords: [0, 7, 0, 5, 0, 7, 0, 5], dbl: 40, lead: [
-      0, 3, 7, 3, 0, 3, 7, 10,   7, 11, 14, 11, 7, 11, 14, 19,
-     12, 10, 7, 3, 0, 3, 7, 12,   5, 8, 12, 8, 5, 8, 12, 15,
-      0, 7, 12, 7, 0, 3, 7, 12,   19, 14, 11, 7, 11, 14, 19, 14,
-     12, 7, 3, 0, 7, 3, 0, null,   5, 8, 12, 15, 12, 8, 5, null ] },
+  { bpm: 162, key: 59, chords: [0, 7, 0, 5, 0, 7, 0, 5], br: [0,1,2,3,4,5,6,7], xk: [2, 6], lead: [
+     12, 15, 19, 12, 15, 19, 24, 19,   19, 22, 26, 19, 22, 26, 31, 26,
+     12, 15, 19, 12, 15, 19, 24, 19,   17, 20, 24, 17, 20, 24, 29, 24,
+     12, 15, 19, 12, 15, 19, 24, 19,   19, 22, 26, 19, 22, 26, 31, 26,
+     12, 15, 19, 12, 15, 19, 24, 19,   17, 20, 24, 17, 20, 24, 29, 24 ] },
   /* P8 暗翼艦隊 · C 小調 · 158 · i–VI–V–i（行進、低音八分推、反拍大鼓） */
-  { bpm: 158, key: 60, chords: [0, 8, 7, 0, 0, 8, 7, 0], br: [0, 2, 4, 6], xk: [7], lead: [
-      0, 0, 3, 0, 0, 0, 3, 7,   8, 8, 12, 8, 8, 8, 12, 15,
-      7, 7, 11, 7, 7, 7, 11, 14,   0, 0, 3, 0, 12, 10, 7, 3,
-      0, 0, 3, 0, 0, 0, 7, 3,   8, 8, 12, 8, 15, 12, 8, 12,
-      7, 7, 11, 7, 14, 11, 7, 11,   0, 0, 3, 0, 0, 3, 7, 12 ] },
+  { bpm: 166, key: 60, chords: [0, 8, 7, 0, 0, 8, 7, 0], br: [0,1,2,3,4,5,6,7], xk: [7], lead: [
+     19, 19, 24, 19, 12, 19, 24, 24,   27, 27, 32, 27, 20, 27, 32, 32,
+     26, 26, 31, 26, 19, 26, 31, 31,   19, 19, 24, 19, 12, 19, 24, 24,
+     19, 19, 24, 19, 12, 19, 24, 24,   27, 27, 32, 27, 20, 27, 32, 32,
+     26, 26, 31, 26, 19, 26, 31, 31,   19, 19, 24, 19, 12, 19, 24, 24 ] },
   /* P9 終焉王座 · D 小調 · 168 · i–V–VI–III–iv–V（第 7 小節半音上行，第 6 段起加疊音） */
-  { bpm: 168, key: 62, chords: [0, 7, 8, 3, 5, 7, 8, 7], br: [0, 2, 4, 6], xk: [2, 6], xs: [7], dbl: 48, lead: [
-      0, 3, 7, 3, 12, 7, 3, 0,   7, 11, 14, 11, 19, 14, 11, 7,
-      8, 12, 15, 12, 20, 15, 12, 8,   3, 7, 10, 7, 15, 10, 7, 3,
-      5, 8, 12, 8, 17, 12, 8, 5,   7, 11, 14, 19, 22, 19, 14, 11,
-      8, 9, 10, 11, 12, null, 15, null,   7, 11, 14, 19, 14, 11, 7, 0 ] }
+  { bpm: 168, key: 62, chords: [0, 7, 8, 3, 5, 7, 8, 0], br: [0,1,2,3,4,5,6,7], xk: [2, 6], xs: [7], lead: [
+     12, 15, 19, 24, 19, 15, 19, 24,   19, 22, 26, 31, 26, 22, 26, 31,
+     20, 24, 27, 32, 27, 24, 27, 32,   15, 19, 22, 27, 22, 19, 22, 27,
+     17, 20, 24, 29, 24, 20, 24, 29,   19, 22, 26, 31, 26, 22, 26, 31,
+     20, 24, 27, 32, 27, 24, 27, 32,   24, 23, 22, 21, 20, 19, 17, 12 ] },
+  /* 故事頁 · 熄滅的星圖 · A 小調 · 92 · 長音→琶音→推進→收乾（nd = 唔打鼓的步區間） */
+  { bpm: 92, key: 57, chords: [0, 0, 0, 8, 0, 7, 0, 0], br: [0, 4], nd: [[0, 15], [48, 63]], lead: [
+     null, null, null, null, null, null, null, null,   null, null, null, null, null, null, null, null,
+     12, null, 19, null, 24, null, 19, null,           20, null, 15, null, 12, null, 15, null,
+     -12, 12, 24, 12, -12, 12, 24, 12,                 -5, 7, 19, 7, -5, 7, 19, 7,
+     12, 12, 12, 12, 12, 12, 12, 12,                   12, 12, 12, 12, 12, 12, 12, 12 ] }
 ];
 function bgmTick(){
   if(bgmMuted || muted || !AC) return;
@@ -710,9 +738,13 @@ function bgmTick(){
   }
   const rf = mf(T.key - 12 + T.chords[bar]);
   if((T.br || [0, 4]).indexOf(pos) >= 0) tone(rf, rf, dur * 1.6, 'triangle', 0.055);
-  if((T.xk ? KICK8.concat(T.xk) : KICK8).indexOf(pos) >= 0) noise(0.06, 0.07, 700);
-  if((T.xs ? SN8.concat(T.xs) : SN8).indexOf(pos) >= 0) noise(0.09, 0.05, 2600);
-  if(HAT8.indexOf(pos) >= 0) noise(0.025, 0.022, 6000);
+  const nodrum = T.nd && T.nd.some(r => s >= r[0] && s <= r[1]);
+  if(!nodrum){
+    if((T.xk ? KICK8.concat(T.xk) : KICK8).indexOf(pos) >= 0) noise(0.06, 0.07, 700);
+    if((T.xs ? SN8.concat(T.xs) : SN8).indexOf(pos) >= 0) noise(0.09, 0.05, 2600);
+    if(HAT8.indexOf(pos) >= 0) noise(0.025, 0.022, 6000);
+    if(pos === 0) noise(0.03, 0.03, 9000);   /* 每小節（8 格）一下高音 hi-hat 重音 */
+  }
 }
 function bgmArm(){
   if(bgmTimer) clearInterval(bgmTimer);
@@ -1469,7 +1501,7 @@ const SPR_SHARD5 = makeSprite(jetSprite(    /* 鋸邊突擊機（17×16） */
 const SPR_PRISM5 = makeSprite(jetSprite(    /* 稜鏡重甲機：翼展 19（19×17） */
   [2,3,5,8,9,9,9,9,9,9,8,8,6,5,3,2,0]));
 
-/* ── 第 6 關「圓周禁區」：寬體環形翼 ── */
+/* ── 第 6 關「環軌·零」：寬體環形翼 ── */
 const SPR_RING6 = makeSprite(jetSprite(     /* 環翼機（17×15） */
   [3,3,5,8,8,8,8,8,8,7,6,5,3,2,0]));
 const SPR_ORB6 = makeSprite(jetSprite(      /* 球異重甲機（17×16） */
@@ -2028,7 +2060,7 @@ const FOE = {
   mirror5:  { spr: 'mirror5',  hp: 3,  r: 6,  sc: 160, pat: 'wall',  fire: 'aim',    cd: 2.3 },
   shard5:   { spr: 'shard5',   hp: 4,  r: 6,  sc: 180, pat: 'orbit', fire: 'fan3',   cd: 2.4 },
   prism5:   { spr: 'prism5',   hp: 5,  r: 8,  sc: 210, pat: 'dive',  fire: 'wave',   cd: 2.6 },
-  /* ── 第 6 關「圓周禁區」 ── */
+  /* ── 第 6 關「環軌·零」 ── */
   ring6:    { spr: 'ring6',    hp: 3,  r: 6,  sc: 170, pat: 'wall',  fire: 'ring',   cd: 2.4 },
   orb6:     { spr: 'orb6',     hp: 4,  r: 7,  sc: 200, pat: 'sway',  fire: 'spiral2', cd: 2.5 },
   gear6:    { spr: 'gear6',    hp: 6,  r: 8,  sc: 240, pat: 'wall',  fire: 'flower', cd: 2.7 },
@@ -2839,7 +2871,7 @@ function paintM5(g, layer, rnd, w, th){
   }
 }
 
-/* 第 6 關：圓周禁區（同心圓環） */
+/* 第 6 關：環軌·零（同心圓環） */
 function paintM6(g, layer, rnd, w, th){
   const cx = Math.round(w * 0.5), cy = Math.round(th * 0.5);
   if(layer === 0){
@@ -3173,11 +3205,11 @@ const MAPS = [
     intro: '鏡界深空：上下鏡像星雲。兩層敵陣同步移動，打上層下層會反應。',
     paint: paintM5 },
   /* ── 6 · P6 ── */
-  { id: 'm6', bgm: 5, seed: 106, name: '圓周禁區', topic: 'CIRCLE VERGE', grade: 'P6',
+  { id: 'm6', bgm: 5, seed: 106, name: '環軌·零', topic: 'ORBIT ZERO', grade: 'P6',
     speed: 33, sky: ['#04140f', '#0f5a4a'], starCol: '#c8fff0',
     boss: 'bossCircle', bossHp: 95, pool: ['ring6', 'orb6', 'gear6'], dur: 630, pat: 'circle',
     phases: phs(630, ['ring6','orb6','gear6'], ['tick6','spore6']),
-    intro: '圓周禁區：同心圓軌道。所有彈幕沿圓弧掃射，唔會直線飛。',
+    intro: '環軌·零：同心圓軌道。所有彈幕沿圓弧掃射，唔會直線飛。',
     paint: paintM6 },
   /* ── 7 · P1-P3 ── */
   { id: 'm13', bgm: 6, seed: 107, name: '三環試煉', topic: 'TRIAD TRIAL', grade: 'P1–P3',
@@ -6458,7 +6490,7 @@ function arcSweep(cx, cy, ang0, n, arcRad, speed, r){
   const step = n > 1 ? arcRad / (n - 1) : 0;
   for(let i = 0; i < n; i++) pushBullet(cx, cy, ang0 + i * step, speed, r);
 }
-/* 圓弧彈幕（m6「圓周禁區」簽名）：繞生成點做圓周運動，只改座標，唔用 ctx.rotate */
+/* 圓弧彈幕（m6「環軌·零」簽名）：繞生成點做圓周運動，只改座標，唔用 ctx.rotate */
 function arcShot(cx, cy, src, n, col){
   const CAP = 120;                       /* 同屏弧彈上限，超出唔生成 */
   let live = 0;
@@ -8249,7 +8281,7 @@ m1: '🔢', m2: '🔀', m3: '💠', m4: '📐', m5: '🔮', m6: '⭕',
 m13: '🎯', m46: '⚔️', m16: '👑', m7: '🎯', m8: '⚔️', m9: '👑' };
 const QNAME = { math: '數學', final: '綜合',
     m1: 'P1 數字黎明', m2: 'P2 雙軌星域', m3: 'P3 碎分帶', m4: 'P4 量度邊疆',
-    m5: 'P5 鏡界深空', m6: 'P6 圓周禁區', m13: 'P1–P3 三環試煉',
+    m5: 'P5 鏡界深空', m6: 'P6 環軌·零', m13: 'P1–P3 三環試煉',
     m46: 'P4–P6 暗翼艦隊', m16: '終局 終焉王座',
     m7: 'P1–P3 三環試煉', m8: 'P4–P6 暗翼艦隊', m9: 'P1–P6 終焉王座' };
 let QLOG = {};
@@ -8523,34 +8555,43 @@ function hideAll(){ show(''); }
 /* ══════════════════════════════════════════════════════════
    故事頁（不另開 rAF：由主迴圈 loop() 按 G.mode 呼叫 storyDraw）
    ══════════════════════════════════════════════════════════ */
-const STORY_SEC = 26;                          // 爬升總秒數（24–28s）
+const STORY_SEC = 14;                          // 文字入場總時長（約 14s）
 const storyTimers = [];
 let storyCtx = null, storyW = 0, storyH = 0, storyT = 0;
-let storyStars = [], storyPlanets = [], storySky = null;
-let storyCrawlEl = null, storyCrawlH = 0, storyStageH = 0, storyCrawlDone = false;
+let storyStars = [], storyDone = false;
+let stKill = {}, stTone = {};
+const ST_KILL = { 2: [0], 3: [1, 7] };          /* 文字行索引 → 熄滅的節點 */
+let stDark = -1;                                /* 黑暗降臨後整張星圖壓暗 */
+/* 九個節點：不規則分佈（畫布比例）＋星球名 */
+const ST_NODES = [
+  { x: 0.19, y: 0.30, n: '數字黎明' }, { x: 0.47, y: 0.15, n: '雙軌星域' },
+  { x: 0.76, y: 0.25, n: '碎分帶' },  { x: 0.12, y: 0.55, n: '量度邊疆' },
+  { x: 0.37, y: 0.46, n: '鏡界深空' }, { x: 0.66, y: 0.53, n: '環軌·零' },
+  { x: 0.89, y: 0.46, n: '三環試煉' }, { x: 0.26, y: 0.76, n: '暗翼艦隊' },
+  { x: 0.61, y: 0.79, n: '終焉王座' }
+];
+const ST_EDGES = [[0,1],[1,2],[0,4],[4,5],[5,2],[3,4],[3,7],[7,4],[5,8],[8,7],[6,5],[6,2],[8,6]];
 
-/* 每幀只寫一個 transform（無重繪），透視交畀 #story3d 嘅 perspective */
-function storyCrawlSet(p){
-  if(!storyCrawlEl) return;
-  const y = storyCrawlH - p * (storyCrawlH + storyStageH);
-  storyCrawlEl.style.transform = 'translateY(' + y.toFixed(1) + 'px) rotateX(38deg)';
+/* 舊爬升機制已移除；保留函數名以免其他呼叫點報錯 */
+function storyCrawlSet(){}
+function storyReveal(){
+  storyDone = true;
+  document.getElementById('btnStoryGo').classList.add('on');
 }
-function storyCrawlFinish(){
-  storyCrawlDone = true;
-  storyCrawlSet(1);
-  document.getElementById('storyEnd').classList.add('on');
-  document.getElementById('btnStoryGo').classList.remove('dim');
-}
-/* 第一下：跳到結尾；結尾後再一下：離開（防誤觸跳過整個故事） */
+/* 點畫面／按鍵：即刻顯示全部文字同按鈕；再一下才離開 */
 function storyJump(){
   if(G.mode !== 'story') return;
-  if(!storyCrawlDone){ storyCrawlFinish(); return; }
+  if(!storyDone){
+    document.getElementById('stText').classList.add('fast');
+    storyReveal();
+    return;
+  }
   sfx('click');
   storyToSelect();
 }
 
 function storyResize(){
-  const c = document.getElementById('storyCv');
+  const c = document.getElementById('stMap');
   if(!c) return;
   const r = c.getBoundingClientRect();
   const d = Math.min(window.devicePixelRatio || 1, 2);
@@ -8560,79 +8601,124 @@ function storyResize(){
   c.height = Math.round(storyH * d);
   storyCtx = c.getContext('2d');
   storyCtx.setTransform(d, 0, 0, d, 0, 0);
-  storySky = null;
   storyStars = [];
-  const n = Math.round(storyW * storyH / 6500);
-  for(let i = 0; i < n; i++){
-    storyStars.push({ x: Math.random() * storyW, y: Math.random() * storyH,
-      s: Math.random() > 0.86 ? 2 : 1, v: 4 + Math.random() * 14, a: 0.18 + Math.random() * 0.6 });
+  const n = Math.round(storyW * storyH / 5200);
+  for(let i = 0; i < n; i++){                  /* 固定 seed：每次載入星點一樣 */
+    const a = Math.sin(i * 12.9898) * 43758.5453;
+    const b = Math.sin(i * 78.233) * 12345.6789;
+    storyStars.push({ x: (a - Math.floor(a)) * storyW, y: (b - Math.floor(b)) * storyH,
+      s: i % 9 === 0 ? 2 : 1, a: 0.18 + (i % 7) * 0.09 });
   }
-  storyPlanets = [
-    { x: 0.17, y: 0.18, r: 0.15, c: 'rgba(58,86,132,.55)' },
-    { x: 0.85, y: 0.32, r: 0.09, c: 'rgba(122,70,96,.42)' },
-    { x: 0.68, y: 0.87, r: 0.21, c: 'rgba(40,66,104,.45)' }
-  ];
-  /* 爬升區（兩側letterbox之間）尺寸一變就要重算總行程 */
-  storyCrawlEl = document.getElementById('storyCrawl');
-  storyCrawlH = storyCrawlEl ? storyCrawlEl.offsetHeight : 0;
-  const z = document.getElementById('story3d');
-  storyStageH = (z ? z.clientHeight : 0) || storyH;
-  storyCrawlSet(storyCrawlDone ? 1 : Math.min(1, storyT / STORY_SEC));
+}
+
+/* 全息星圖 */
+function drawStMap(dt){
+  const c = storyCtx;
+  if(!c) return;
+  storyT += dt;
+  const W = storyW, H = storyH, t = storyT;
+
+  const g = c.createLinearGradient(0, 0, W * 0.6, H);
+  g.addColorStop(0, '#040a16'); g.addColorStop(0.55, '#02050c'); g.addColorStop(1, '#071323');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+
+  c.fillStyle = '#dff4ff';
+  for(const s of storyStars){ c.globalAlpha = s.a; c.fillRect(s.x, s.y, s.s, s.s); }
+  c.globalAlpha = 1;
+
+  /* 微傾斜全息網格：上窄下寬 */
+  const cx = W * 0.5, top = H * 0.20, bot = H * 0.90;
+  const hT = W * 0.17, hB = W * 0.60;
+  c.save();
+  c.translate(cx, (top + bot) * 0.5); c.rotate(-0.055); c.translate(-cx, -(top + bot) * 0.5);
+  c.strokeStyle = 'rgba(80,200,255,.10)';
+  c.lineWidth = 1;
+  const ROWS = 7, COLS = 10;
+  for(let i = 0; i <= ROWS; i++){
+    const p = i / ROWS, y = top + (bot - top) * p * p, hw = hT + (hB - hT) * p * p;
+    c.beginPath(); c.moveTo(cx - hw, y); c.lineTo(cx + hw, y); c.stroke();
+  }
+  for(let j = 0; j <= COLS; j++){
+    const u = j / COLS * 2 - 1;
+    c.beginPath(); c.moveTo(cx + u * hT, top); c.lineTo(cx + u * hB, bot); c.stroke();
+  }
+  c.restore();
+
+  /* 節點連線 */
+  c.strokeStyle = 'rgba(80,200,255,.18)';
+  for(const e of ST_EDGES){
+    const a = ST_NODES[e[0]], b = ST_NODES[e[1]];
+    c.beginPath(); c.moveTo(a.x * W, a.y * H); c.lineTo(b.x * W, b.y * H); c.stroke();
+  }
+
+  /* 九個節點：1／2／8 熄滅，第 9 個呼吸 */
+  const pulse = 0.5 + 0.5 * Math.sin(t * 6.2832 / 2.4);
+  let dead = 0;
+  for(let i = 0; i < ST_NODES.length; i++){
+    const nd = ST_NODES[i], x = nd.x * W, y = nd.y * H;
+    let col = 'rgba(120,230,255,', al = 1, rad = i === 8 ? 6 + 2 * pulse : 5;
+    const kt = stKill[i];
+    if(kt !== undefined && t >= kt){
+      const k = t - kt;
+      if(!stTone[i]){ stTone[i] = true; tone(112, 54, 0.85, 'triangle', 0.09); }
+      col = 'rgba(255,84,96,';
+      al = Math.max(0, 1 - k / 0.6);
+      rad = 5 + k * 7;
+      dead++;
+    }
+    c.save();
+    c.globalAlpha = al;
+    c.lineWidth = 1.4;
+    c.strokeStyle = col + '0.72)';
+    c.beginPath(); c.arc(x, y, rad + 3, 0, 6.2832); c.stroke();
+    c.fillStyle = col + '0.92)';
+    c.beginPath(); c.arc(x, y, i === 8 ? 3 + 1.6 * pulse : 2.6, 0, 6.2832); c.fill();
+    if(i === 8){
+      c.strokeStyle = 'rgba(120,230,255,' + (0.16 * (1 - pulse)).toFixed(3) + ')';
+      c.beginPath(); c.arc(x, y, rad + 12 + 14 * pulse, 0, 6.2832); c.stroke();
+    }
+    c.fillStyle = 'rgba(150,220,255,.55)';
+    c.font = '9px system-ui,sans-serif';
+    c.textAlign = 'center';
+    c.fillText(nd.n, x, y + rad + 16);
+    c.restore();
+  }
+
+  /* 掃描線：每 4 秒一次 */
+  const sy = (t % 4) / 4 * H;
+  c.fillStyle = 'rgba(120,240,255,.05)'; c.fillRect(0, sy - 24, W, 24);
+  c.fillStyle = 'rgba(120,240,255,.12)'; c.fillRect(0, sy, W, 1.5);
+
+  /* 四角資料讀數 */
+  c.fillStyle = 'rgba(120,220,255,.35)';
+  c.font = '9px ui-monospace,monospace';
+  c.textAlign = 'left';
+  c.fillText('X ' + (1240.5 + Math.sin(t * 1.7) * 3).toFixed(2), 12, 20);
+  c.fillText('Y ' + (880.25 + Math.cos(t * 1.3) * 3).toFixed(2), 12, H - 14);
+  c.textAlign = 'right';
+  c.fillText('SCAN ' + (61 + Math.sin(t * 2.3) * 12).toFixed(1) + '%', W - 12, 46);
+  c.fillText('NODES ' + (9 - dead) + '/9', W - 12, H - 14);
+  c.textAlign = 'left';
+
+  /* 黑暗降臨：整張星圖壓暗，只留第九顆星在呼吸 */
+  if(stDark >= 0 && t >= stDark){
+    const dk = Math.min(1, (t - stDark) / 2.0);
+    c.fillStyle = 'rgba(2,4,12,' + (dk * 0.62).toFixed(3) + ')';
+    c.fillRect(0, 0, W, H);
+    const n8 = ST_NODES[8], x8 = n8.x * W, y8 = n8.y * H;
+    c.save();
+    c.strokeStyle = 'rgba(120,230,255,' + (0.55 + 0.35 * pulse).toFixed(3) + ')';
+    c.lineWidth = 1.6;
+    c.beginPath(); c.arc(x8, y8, 9 + 4 * pulse, 0, 6.2832); c.stroke();
+    c.fillStyle = 'rgba(180,245,255,.95)';
+    c.beginPath(); c.arc(x8, y8, 3.4, 0, 6.2832); c.fill();
+    c.restore();
+  }
 }
 
 function storyDraw(dt){
   if(!storyW || !storyH) storyResize();
-  const c = storyCtx;
-  if(!c) return;
-  storyT += dt;
-  if(!storySky){
-    storySky = c.createLinearGradient(0, 0, storyW * 0.7, storyH);
-    storySky.addColorStop(0, '#050a18');
-    storySky.addColorStop(0.5, '#03060e');
-    storySky.addColorStop(1, '#0b1526');
-  }
-  c.fillStyle = storySky;
-  c.fillRect(0, 0, storyW, storyH);
-
-  /* 遠處行星剪影 + 大氣圈 */
-  const R0 = Math.min(storyW, storyH);
-  for(const p of storyPlanets){
-    const px = p.x * storyW, py = p.y * storyH, pr = p.r * R0;
-    c.fillStyle = p.c;
-    c.beginPath(); c.arc(px, py, pr, 0, 6.283); c.fill();
-    c.strokeStyle = 'rgba(95,208,255,.20)';
-    c.lineWidth = 1;
-    c.beginPath(); c.arc(px, py, pr, 0, 6.283); c.stroke();
-    c.strokeStyle = 'rgba(95,208,255,.09)';
-    c.beginPath(); c.arc(px, py, pr * 1.22, 0, 6.283); c.stroke();
-  }
-
-  /* 緩慢移動星點 */
-  c.fillStyle = '#dff4ff';
-  for(const s of storyStars){
-    s.y -= s.v * dt;
-    if(s.y < -3){ s.y = storyH + 3; s.x = Math.random() * storyW; }
-    c.globalAlpha = s.a;
-    c.fillRect(s.x, s.y, s.s, s.s);
-  }
-  c.globalAlpha = 1;
-
-  /* 斜向掃描光帶 */
-  const bandY = ((storyT * 26) % (storyH + 300)) - 150;
-  c.save();
-  c.translate(storyW * 0.5, bandY);
-  c.rotate(-0.30);
-  c.fillStyle = 'rgba(95,208,255,.030)';
-  c.fillRect(-storyW, -26, storyW * 2, 52);
-  c.fillStyle = 'rgba(95,208,255,.070)';
-  c.fillRect(-storyW, -1, storyW * 2, 2);
-  c.restore();
-
-  /* 星戰式爬升：由下方遠處迎面升起，退入星海 */
-  if(!storyCrawlDone){
-    const p = storyT / STORY_SEC;
-    if(p >= 1) storyCrawlFinish(); else storyCrawlSet(p);
-  }
+  drawStMap(dt);
 }
 
 function storyClearTimers(){
@@ -8642,22 +8728,36 @@ function storyClearTimers(){
 function startStory(){
   storyClearTimers();
   storyT = 0;
-  storyCrawlDone = false;
-  document.getElementById('storyEnd').classList.remove('on');
-  document.getElementById('btnStoryGo').classList.add('dim');
+  storyDone = false;
+  stKill = {}; stTone = {}; stDark = -1;
+  const box = document.getElementById('stText');
+  const ls = box ? box.querySelectorAll('.stL') : [];
+  let d = 0, k = 0;
+  for(let i = 0; i < ls.length; i++){
+    if(i > 0) d += 0.55;                        /* 每行遞增 0.55s */
+    ls[i].style.animationDelay = d.toFixed(2) + 's';
+    if(ST_KILL[i]) for(const nid of ST_KILL[i]) stKill[nid] = d;   /* 同步熄燈 */
+    if(i === 4) stDark = d;                                      /* 黑暗降臨 */
+    if(i === 2 || i === 4 || i === 6) d += 2.0;                  /* 戲劇停頓 */
+  }
+  if(box){ box.classList.remove('on', 'fast'); void box.offsetWidth; box.classList.add('on'); }
+  document.getElementById('btnStoryGo').classList.remove('on');
   show('scrStory');
   G.mode = 'story';
   storyResize();
+  bgmPlay(9);
+  storyTimers.push(setTimeout(storyReveal, 13800));
 }
 function stopStory(){
   storyClearTimers();
   if(storyCtx) storyCtx.clearRect(0, 0, storyW, storyH);
 }
+/* 故事結束 → 九宮格選關（#scrTitle 內的 .mcard） */
 function storyToSelect(){
   stopStory();
-  buildShipCards();
-  show('scrSelect');
-  G.mode = 'select';
+  bgmStop();
+  show('scrTitle');
+  G.mode = 'title';
 }
 
 /* 炸彈 */
@@ -8808,19 +8908,22 @@ function togglePause(){
    按鈕
    ══════════════════════════════════════════════════════════ */
 /* 首頁地圖選擇：每一關一粒掣（關名 + 年級），一點即入該關 */
-document.getElementById('mapPick').innerHTML = MAPS.map((m, i) =>
-  '<button class="btn mini jmap" data-m="' + i + '">' + (i + 1) + '\u00b7' + m.name +
-  '<small>' + m.grade + '</small></button>').join('');
+/* 首頁只列 9 關；m7/m8/m9 係 m13/m46/m16 嘅分支路線，唔入選單（MAPS 資料與觸發邏輯保留） */
+const MENU9 = [['m1', '#5fd0ff'], ['m2', '#8f7bff'], ['m3', '#c07bff'], ['m4', '#ffc24d'],
+  ['m5', '#4fe0d0'], ['m6', '#3ddc84'], ['m13', '#ff8f4d'], ['m46', '#ff5f8f'], ['m16', '#ffe066']];
+document.getElementById('mapPick').innerHTML = MENU9.map(([id, col], n) => {
+  const i = MAPS.findIndex(x => x.id === id), m = MAPS[i];
+  return '<button class="mcard jmap" data-m="' + i + '" style="--mc:' + col +
+    ';--mca:' + col + '1f;--mcb:' + col + '66">' +
+    '<b class="mno">' + (n + 1) + '</b><span class="mnm">' + m.name + '</span>' +
+    '<i class="mgr">' + m.grade + '</i></button>';
+}).join('');
 document.querySelectorAll('.jmap').forEach(el => el.onclick = () => {
   ac(); sfx('click');
   hideAll(); resetRun();
   G.ship = 0; startMap(+el.dataset.m); G.mode = 'play';
 });
 
-document.getElementById('btnStart').onclick = () => {
-  ac(); sfx('click');
-  startStory();
-};
 document.getElementById('btnStorySkip').onclick = () => { sfx('click'); storyToSelect(); };
 document.getElementById('btnStoryGo').onclick = e => { e.stopPropagation(); sfx('click'); storyToSelect(); };
 /* 故事頁：點擊／按鍵／觸控一律先跳到結尾，再一下才離開 */
@@ -8933,6 +9036,7 @@ initProps();
 glowBuild();
 newPlayer();
 rafId = requestAnimationFrame(loop);
+startStory();   /* 每次載入都先播故事頁（不再用 localStorage 記住） */
 
 /* 測試掛鉤 */
 window.__PW__ = {
