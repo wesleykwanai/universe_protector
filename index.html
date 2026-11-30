@@ -7191,7 +7191,8 @@ function update(dt){
           G.hitstop = Math.min(0.07, (G.hitstop || 0) + (f.big ? 0.07 : 0.03));
           sfx(f.big ? 'big' : 'boom');
           if(f.big) addShake(4, 0.15);   // 精英敵人死亡
-          const chance = f.big ? 1 : 0.40;   // 精英必掉；普通敵機 40%
+          /* 新關卡開場 10 秒內掉落率加倍，避免換關清空武器後開頭無武裝硬碰 */
+          const chance = f.big ? 1 : (G.mt < 10 ? 0.80 : 0.40);   // 精英必掉；普通敵機 40%（開場 80%）
           if(rnd() < chance){
             const roll = rnd();
             /* 先決定種類：能量/炸彈/生命/護盾 共 34%，其餘 66% 係武器物件。
