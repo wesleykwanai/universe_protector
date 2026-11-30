@@ -6909,6 +6909,11 @@ function update(dt){
       if(i >= 0){
         G.weps.splice(i, 1); G.wepAmmo.splice(i, 1);
         G.wepBoost.splice(i, 1); G.wepFlash.splice(i, 1);
+        /* splice 令陣列長度變 1，補回第二槽，否則 G.weps[1] 變 undefined */
+        while(G.weps.length < 2){
+          G.weps.push(null); G.wepAmmo.push(0);
+          G.wepBoost.push(0); G.wepFlash.push(0);
+        }
       }
       G.legendId = null;
       toast('傳奇武器已失效');
