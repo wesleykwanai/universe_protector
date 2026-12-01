@@ -258,6 +258,15 @@
   #scrStory #btnStoryGo{position:absolute;left:50%;bottom:calc(30px + var(--sab));z-index:6;
     margin:0;transform:translateX(-50%);opacity:0;pointer-events:none;transition:opacity .7s;}
   #scrStory #btnStoryGo.on{opacity:1;pointer-events:auto;}
+  /* 選關：9 粒星亮起可點 */
+  #scrStory.pick #stMap{pointer-events:auto;cursor:pointer;}
+  #scrStory.pick .stText{opacity:0;pointer-events:none;transition:opacity .6s;}
+  #scrStory.pick #btnStoryGo{opacity:0!important;pointer-events:none!important;}
+  #stHint{position:absolute;left:0;right:0;bottom:calc(28px + var(--sab));z-index:6;margin:0 auto;
+    text-align:center;font-size:clamp(12px,1.8vw,16px);letter-spacing:.16em;
+    color:rgba(150,225,255,.9);text-shadow:0 0 18px rgba(95,208,255,.75);
+    opacity:0;transition:opacity .7s;pointer-events:none;}
+  #scrStory.pick #stHint{opacity:1;}
   #btnStorySkip{top:calc(10px + var(--sat));bottom:auto;
     background:rgba(0,0,0,.26);border-color:rgba(120,220,255,.20);color:rgba(150,220,255,.55);
     letter-spacing:.2em;padding:.4em .8em;font-size:clamp(10px,2.8vw,12px);}
@@ -452,6 +461,7 @@
     </div>
     <button class="ttCta" id="btnStoryGo"><span>出發</span><b>DEPART</b></button>
     <button id="btnStorySkip">跳過 SKIP</button>
+    <div id="stHint">點選一顆星，出發</div>
   </div>
 
   <div class="screen" id="scrSelect">
@@ -8558,7 +8568,7 @@ function hideAll(){ show(''); }
 const STORY_SEC = 14;                          // 文字入場總時長（約 14s）
 const storyTimers = [];
 let storyCtx = null, storyW = 0, storyH = 0, storyT = 0;
-let storyStars = [], storyDone = false;
+let storyStars = [], storyDone = false, stPick = false;
 let stKill = {}, stTone = {};
 const ST_KILL = { 2: [0], 3: [1, 7] };          /* 文字行索引 → 熄滅的節點 */
 let stDark = -1;                                /* 黑暗降臨後整張星圖壓暗 */
@@ -8586,8 +8596,54 @@ function storyJump(){
     storyReveal();
     return;
   }
+  storyPickStart();
+}
+
+/* 星點 → 關卡索引（與首頁九宮格共用同一份 MENU9，保持單一來源） */
+function stLevelIdx(i){
+  if(typeof MENU9 === 'undefined' || !MENU9[i]) return -1;
+  return MAPS.findIndex(m => m.id === MENU9[i][0]);
+}
+function stLevelName(i){
+  const k = stLevelIdx(i);
+  return k < 0 ? ST_NODES[i].n : MAPS[k].name;
+}
+
+/* 文字播完 → 星圖變成選關畫面 */
+function storyPickStart(){
+  if(G.mode !== 'story' || stPick) return;
+  storyClearTimers();
+  stPick = true;
+  storyDone = true;
+  document.getElementById('scrStory').classList.add('pick');
+  document.getElementById('btnStoryGo').classList.remove('on');
   sfx('click');
-  storyToSelect();
+  storyResize();
+}
+
+/* 點星：命中即入該關 */
+function storyPickAt(cx, cy){
+  if(!stPick) return;
+  const c = document.getElementById('stMap');
+  if(!c) return;
+  const r = c.getBoundingClientRect();
+  const x = cx - r.left, y = cy - r.top;
+  let best = -1, bd = 1e18;
+  for(let i = 0; i < ST_NODES.length; i++){
+    const dx = ST_NODES[i].x * r.width - x, dy = ST_NODES[i].y * r.height - y;
+    const d = dx * dx + dy * dy;
+    if(d < bd){ bd = d; best = i; }
+  }
+  const R = Math.max(40, Math.min(72, r.width * 0.09));
+  if(best < 0 || bd > R * R) return;
+  const k = stLevelIdx(best);
+  if(k < 0) return;
+  sfx('click');
+  stPick = false;
+  document.getElementById('scrStory').classList.remove('pick');
+  hideAll(); resetRun();
+  G.ship = 0; startMap(k); G.mode = 'play';
+  bgmResume();
 }
 
 function storyResize(){
@@ -8658,7 +8714,7 @@ function drawStMap(dt){
     const nd = ST_NODES[i], x = nd.x * W, y = nd.y * H;
     let col = 'rgba(120,230,255,', al = 1, rad = i === 8 ? 6 + 2 * pulse : 5;
     const kt = stKill[i];
-    if(kt !== undefined && t >= kt){
+    if(!stPick && kt !== undefined && t >= kt){
       const k = t - kt;
       if(!stTone[i]){ stTone[i] = true; tone(112, 54, 0.85, 'triangle', 0.09); }
       col = 'rgba(255,84,96,';
@@ -8677,11 +8733,26 @@ function drawStMap(dt){
       c.strokeStyle = 'rgba(120,230,255,' + (0.16 * (1 - pulse)).toFixed(3) + ')';
       c.beginPath(); c.arc(x, y, rad + 12 + 14 * pulse, 0, 6.2832); c.stroke();
     }
-    c.fillStyle = 'rgba(150,220,255,.55)';
-    c.font = '9px system-ui,sans-serif';
+    c.fillStyle = stPick ? 'rgba(205,242,255,.95)' : 'rgba(150,220,255,.55)';
+    c.font = stPick ? '600 12px system-ui,sans-serif' : '9px system-ui,sans-serif';
     c.textAlign = 'center';
-    c.fillText(nd.n, x, y + rad + 16);
+    c.fillText(stPick ? stLevelName(i) : nd.n, x, y + rad + (stPick ? 21 : 16));
     c.restore();
+  }
+
+  /* 選關模式：每粒星加擴散環＋編號，示意可點 */
+  if(stPick){
+    c.textAlign = 'center';
+    for(let i = 0; i < ST_NODES.length; i++){
+      const nd = ST_NODES[i], x = nd.x * W, y = nd.y * H;
+      const ph = (t * 0.75 + i * 0.31) % 1;
+      c.strokeStyle = 'rgba(120,230,255,' + (0.5 * (1 - ph)).toFixed(3) + ')';
+      c.lineWidth = 1.2;
+      c.beginPath(); c.arc(x, y, 13 + ph * 22, 0, 6.2832); c.stroke();
+      c.fillStyle = 'rgba(255,224,102,.92)';
+      c.font = '700 12px ui-monospace,monospace';
+      c.fillText(String(i + 1), x, y - 17);
+    }
   }
 
   /* 掃描線：每 4 秒一次 */
@@ -8701,7 +8772,7 @@ function drawStMap(dt){
   c.textAlign = 'left';
 
   /* 黑暗降臨：整張星圖壓暗，只留第九顆星在呼吸 */
-  if(stDark >= 0 && t >= stDark){
+  if(!stPick && stDark >= 0 && t >= stDark){
     const dk = Math.min(1, (t - stDark) / 2.0);
     c.fillStyle = 'rgba(2,4,12,' + (dk * 0.62).toFixed(3) + ')';
     c.fillRect(0, 0, W, H);
@@ -8730,6 +8801,8 @@ function startStory(){
   storyT = 0;
   storyDone = false;
   stKill = {}; stTone = {}; stDark = -1;
+  stPick = false;
+  document.getElementById('scrStory').classList.remove('pick');
   const box = document.getElementById('stText');
   const ls = box ? box.querySelectorAll('.stL') : [];
   let d = 0, k = 0;
@@ -8752,7 +8825,7 @@ function stopStory(){
   storyClearTimers();
   if(storyCtx) storyCtx.clearRect(0, 0, storyW, storyH);
 }
-/* 故事結束 → 九宮格選關（#scrTitle 內的 .mcard） */
+/* 離開故事（保留作逃生出口） */
 function storyToSelect(){
   stopStory();
   bgmStop();
@@ -8924,13 +8997,15 @@ document.querySelectorAll('.jmap').forEach(el => el.onclick = () => {
   G.ship = 0; startMap(+el.dataset.m); G.mode = 'play';
 });
 
-document.getElementById('btnStorySkip').onclick = () => { sfx('click'); storyToSelect(); };
-document.getElementById('btnStoryGo').onclick = e => { e.stopPropagation(); sfx('click'); storyToSelect(); };
-/* 故事頁：點擊／按鍵／觸控一律先跳到結尾，再一下才離開 */
+document.getElementById('btnStorySkip').onclick = () => { sfx('click'); storyReveal(); storyPickStart(); };
+document.getElementById('btnStoryGo').onclick = e => { e.stopPropagation(); sfx('click'); storyPickStart(); };
+/* 故事頁：先跳到結尾 → 再一下進入選星 → 點星入關 */
 document.getElementById('scrStory').addEventListener('click', e => {
-  if(e.target.id !== 'btnStorySkip') storyJump();
+  if(e.target.id === 'btnStorySkip') return;
+  if(stPick){ if(e.target.id === 'stMap') storyPickAt(e.clientX, e.clientY); return; }
+  storyJump();
 });
-window.addEventListener('keydown', () => { if(G.mode === 'story') storyJump(); });
+window.addEventListener('keydown', () => { if(G.mode === 'story' && !stPick) storyJump(); });
 document.getElementById('btnGo').onclick = () => {
   sfx('click');
   hideAll();
