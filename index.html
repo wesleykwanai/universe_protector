@@ -72,7 +72,13 @@
     font-size:11px;font-weight:700;letter-spacing:.05em;color:#8fa6bb;
     background:rgba(6,12,24,.55);border-radius:6px;padding:2px 6px;pointer-events:none;}
   #hDiff.hi{color:#ffd24a;}
-  #hDiff.tune{color:#5fd0ff;}
+  #hDiff.tune{color:#68e8a0;}
+  /* 關卡小結卡（T7） */
+  #sumInfo{line-height:1.9;max-width:22em;}
+  #sumInfo .qi{display:block;margin-top:.8em;padding:.6em .75em;border-radius:10px;text-align:left;
+    font-size:.92em;line-height:1.65;background:rgba(255,109,138,.10);
+    border:1px solid rgba(255,109,138,.35);color:#ffd8e0;}
+  #sumInfo .qi b{color:#ff8fa8;}
   #hScore{-webkit-text-stroke:2px #000;paint-order:stroke fill;}
   /* 分數以「真分數」顯示：分子在上、分數線在中、分母在下 */
   #hud .frac{display:inline-flex;flex-direction:column;align-items:center;
@@ -494,6 +500,14 @@
     <div class="tag" id="winInfo"></div>
     <div class="row" style="margin-top:1.2em">
       <button class="btn" id="btnAgain">再玩一次</button>
+    </div>
+  </div>
+
+  <div class="screen" id="scrSum">
+    <h1 style="color:#68e8a0;text-shadow:0 0 18px rgba(104,232,160,.6)">關卡完成</h1>
+    <div class="tag" id="sumInfo"></div>
+    <div class="row" style="margin-top:1.2em">
+      <button class="btn" id="btnSumNext">繼續 NEXT</button>
     </div>
   </div>
 
@@ -6303,7 +6317,7 @@ function resetRun(keepMap){
   G.score = 0; G.lives = Math.max(5, d.lives); G.bombs = 2; G.power = 1; G.revives = 3;
   G.hyper = 0; G.hyperT = 0; G.hyperReady = 0;
   G.t = 0; G.mapIdx = mi; G.quizUsed = {}; G.kills = 0;
-  G.combo = 0; G.comboT = 0; G.maxCombo = 0; G.runLog = []; G.adapt = 0;
+  G.combo = 0; G.comboT = 0; G.maxCombo = 0; G.runLog = []; G.adapt = 0; G.runQuiz = [];
   pbul = []; ebul = []; foes = []; bits = []; drops = []; rings = []; voids = []; bolts = [];
   G.weps = [null, null]; G.wepBoost = [0, 0]; G.wepFlash = [0, 0]; G.wepAmmo = [0, 0];  /* 開局只有主砲單發，武器靠拾取 */
   G.legendT = 0; G.legendId = null;          /* 限時傳奇武器清空（死亡選關一併收回） */
@@ -6312,6 +6326,7 @@ function resetRun(keepMap){
 function startMap(i){
   G.mapIdx = i;
   G.mt = 0;
+  G.runQuiz = [];                            /* 小結卡只計本關答題 */
   G.mapScore0 = G.score;                      /* 分數推進以「本關累積分數」計，跨關分數唔累加 */
   G.boss = null; G.bossT = MAPS[i].dur;
   G.phaseLabel = ''; G.phaseRate = 1;
@@ -8222,9 +8237,11 @@ function updateHUD(){
     if(!SET.adaptive){ hd.style.display = 'none'; }
     else {
       const a = G.adapt || 0;
+      const f = (1 + a * 0.18).toFixed(2);
       hd.style.display = '';
-      hd.textContent = '難度 ×' + (1 + a * 0.18).toFixed(2);
-      hd.className = a >= 0.5 ? 'hi' : (a > 0 ? 'tune' : '');
+      if(a > 0.08){ hd.textContent = '難度 較難 ×' + f; hd.className = 'hi'; }
+      else if(a < -0.08){ hd.textContent = '難度 較易 ×' + f; hd.className = 'tune'; }
+      else { hd.textContent = '難度 標準 ×1.00'; hd.className = ''; }
     }
   }
   /* 右上角生命：玩家戰機剪影（18px）+ 大數字；≤2 轉紅並脈動 */
@@ -8417,7 +8434,8 @@ function answer(btn, i, item){
   rec.q = item.q; rec.m = c.mapId; rec.e = item.e;
   QLOG[key] = rec; saveLog();
   (G.runLog = G.runLog || []).push(ok);
-  G.adapt = clamp((G.adapt || 0) + (ok ? 0.14 : -0.22), 0, 1);
+  (G.runQuiz = G.runQuiz || []).push({ q: item.q, e: item.e, ok: ok });   /* 小結卡用 */
+  G.adapt = clamp((G.adapt || 0) + (ok ? 0.14 : -0.22), -1, 1);
   updateHUD();          /* 即時反映難度變化 */
   const icon = QICON[c.mapId] ? QICON[c.mapId] + ' ' : '';
   if(ok){
@@ -8554,10 +8572,36 @@ function onBossDead(){
     if(G.mapIdx >= MAPS.length - 1){
       missionClear();
     } else {
-      G.mode = 'play';
-      startMap(G.mapIdx + 1);
+      const next = G.mapIdx + 1;
+      sumShow(() => { G.mode = 'play'; startMap(next); });
     }
   }, Math.max(0, (SET.qcount || 1) - 1));
+}
+/* 關卡小結卡：本關答題 + 最常錯那一題與它的解釋 */
+function sumShow(cb){
+  const rec = G.runQuiz || [];
+  const n = rec.length, ok = rec.filter(r => r.ok).length;
+  const cnt = {};
+  rec.forEach(r => { if(!r.ok) cnt[r.q] = (cnt[r.q] || 0) + 1; });
+  let topQ = '', topN = 0;
+  for(const k in cnt) if(cnt[k] > topN){ topN = cnt[k]; topQ = k; }
+  const topE = topN ? (((rec.find(r => r.q === topQ)) || {}).e || '') : '';
+  let html = n ? ('答題 <b style="color:#68e8a0">' + ok + ' / ' + n + '</b>（' + Math.round(ok / n * 100) + '%）')
+               : '本關冇答過題';
+  if(topN){
+    html += '<span class="qi">最常錯（' + topN + ' 次）：<b>' + topQ + '</b>' +
+            (topE ? '<br><span style="color:#9fe8ff">記住：' + topE + '</span>' : '') + '</span>';
+  } else if(n){
+    html += '<span class="qi" style="background:rgba(104,232,160,.12);border-color:rgba(104,232,160,.35);color:#a8f0c8">本關全部答對。</span>';
+  }
+  document.getElementById('sumInfo').innerHTML = html;
+  G.mode = 'sum';
+  show('scrSum');
+  let done = false;
+  const go = () => { if(done) return; done = true; hideAll(); cb(); };
+  const b = document.getElementById('btnSumNext');
+  b.onclick = go;
+  setTimeout(go, 12000);   /* 睇完唔按都會自動繼續 */
 }
 function runStats(){
   const log = G.runLog || [];
@@ -8617,7 +8661,7 @@ function missionClear(){
   updateHUD();
 }
 function show(id){
-  ['scrTitle', 'scrStory', 'scrSelect', 'scrOver', 'scrWin', 'scrPause', 'scrQuiz', 'scrSet', 'scrLog'].forEach(k => {
+  ['scrTitle', 'scrStory', 'scrSelect', 'scrOver', 'scrWin', 'scrSum', 'scrPause', 'scrQuiz', 'scrSet', 'scrLog'].forEach(k => {
     const el = document.getElementById(k);
     if(el) el.classList.toggle('on', k === id);
   });
