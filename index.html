@@ -774,18 +774,18 @@ function bgmTick(){
   const ln = T.lead[s];
   if(ln != null){
     const f = mf(T.key + ln);
-    tone(f, f, dur * 0.92, 'square', 0.035);
-    if(T.echo) setTimeout(() => tone(f * 1.5, f * 1.5, dur * 0.92, 'square', 0.014), ms * 1.5);
-    if(T.dbl && s >= T.dbl) tone(f * 2, f * 2, dur * 0.5, 'square', 0.018);
+    tone(f, f, dur * 0.92, 'square', 0.077);
+    if(T.echo) setTimeout(() => tone(f * 1.5, f * 1.5, dur * 0.92, 'square', 0.031), ms * 1.5);
+    if(T.dbl && s >= T.dbl) tone(f * 2, f * 2, dur * 0.5, 'square', 0.040);
   }
   const rf = mf(T.key - 12 + T.chords[bar]);
-  if((T.br || [0, 4]).indexOf(pos) >= 0) tone(rf, rf, dur * 1.6, 'triangle', 0.055);
+  if((T.br || [0, 4]).indexOf(pos) >= 0) tone(rf, rf, dur * 1.6, 'triangle', 0.121);
   const nodrum = T.nd && T.nd.some(r => s >= r[0] && s <= r[1]);
   if(!nodrum){
-    if((T.xk ? KICK8.concat(T.xk) : KICK8).indexOf(pos) >= 0) noise(0.06, 0.07, 700);
-    if((T.xs ? SN8.concat(T.xs) : SN8).indexOf(pos) >= 0) noise(0.09, 0.05, 2600);
-    if(HAT8.indexOf(pos) >= 0) noise(0.025, 0.022, 6000);
-    if(pos === 0) noise(0.03, 0.03, 9000);   /* 每小節（8 格）一下高音 hi-hat 重音 */
+    if((T.xk ? KICK8.concat(T.xk) : KICK8).indexOf(pos) >= 0) noise(0.06, 0.154, 700);
+    if((T.xs ? SN8.concat(T.xs) : SN8).indexOf(pos) >= 0) noise(0.09, 0.110, 2600);
+    if(HAT8.indexOf(pos) >= 0) noise(0.025, 0.048, 6000);
+    if(pos === 0) noise(0.03, 0.066, 9000);   /* 每小節（8 格）一下高音 hi-hat 重音 */
   }
 }
 function bgmArm(){
@@ -9462,7 +9462,7 @@ setTimeout(() => {
 <script>
 (function(){
 var src = window.__BGM__; if(!src) return;
-var A = new Audio(src); A.loop = true; A.volume = 0.30;
+var A = new Audio(src); A.loop = true; A.volume = 0.65;
 var muted = false;
 var origStop = window.bgmStop;
 window.bgmStart = function(){ try{ origStop(); }catch(e){} if(muted) return; if(window.ac) try{ ac(); }catch(e){} A.play().catch(function(){}); };
