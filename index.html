@@ -8608,6 +8608,10 @@ function stLevelName(i){
   const k = stLevelIdx(i);
   return k < 0 ? ST_NODES[i].n : MAPS[k].name;
 }
+function stLevelGrade(i){
+  const k = stLevelIdx(i);
+  return k < 0 ? '' : MAPS[k].grade;
+}
 
 /* 文字播完 → 星圖變成選關畫面 */
 function storyPickStart(){
@@ -8737,6 +8741,11 @@ function drawStMap(dt){
     c.font = stPick ? '600 12px system-ui,sans-serif' : '9px system-ui,sans-serif';
     c.textAlign = 'center';
     c.fillText(stPick ? stLevelName(i) : nd.n, x, y + rad + (stPick ? 21 : 16));
+    if(stPick){
+      c.fillStyle = 'rgba(255,224,102,.82)';
+      c.font = '700 10px ui-monospace,monospace';
+      c.fillText(stLevelGrade(i), x, y + rad + 35);
+    }
     c.restore();
   }
 
