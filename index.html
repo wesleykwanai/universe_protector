@@ -220,7 +220,8 @@
   .storyalarm i{width:7px;height:7px;border-radius:50%;background:#ff2d55;
     box-shadow:0 0 8px #ff2d55;animation:storyBlink 2.4s ease-in-out infinite;}
   @keyframes storyBlink{0%,100%{opacity:.22}50%{opacity:1}}
-  #btnStorySkip{position:absolute;right:calc(10px + var(--sar));top:calc(10px + var(--sat));
+  /* 右上角留 54px 給 #musBtn（38px + 8px 邊距），避免窄螢幕被音樂鍵蓋住 */
+#btnStorySkip{position:absolute;right:calc(56px + var(--sar));top:calc(10px + var(--sat));
     z-index:4;pointer-events:auto;font-family:inherit;font-size:clamp(11px,3vw,13px);
     letter-spacing:.24em;padding:.5em 1em;border:1px solid rgba(95,208,255,.45);border-radius:2px;
     background:rgba(6,14,26,.7);color:#8fb4cc;cursor:pointer;}
