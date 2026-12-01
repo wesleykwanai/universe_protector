@@ -531,6 +531,24 @@ function darkSpr(g, key){
   return (DARK_SPR[key] = c);
 }
 
+/* 底部 HUD（武器欄、炸彈）佔用的邏輯高度：戰機不可飛入，否則會被遮住 */
+let hudPadY = 0;
+function measureHudPad(){
+  const sr = stage.getBoundingClientRect();
+  if(!sr.width || !sr.height){ hudPadY = 0; return; }
+  const k = W / sr.width;
+  let top = sr.height;
+  for(const id of ['wepHud', 'bomb']){
+    const el = document.getElementById(id);
+    if(!el) continue;
+    if(getComputedStyle(el).display === 'none') continue;
+    const r = el.getBoundingClientRect();
+    if(r.height < 1) continue;
+    top = Math.min(top, r.top - sr.top);
+  }
+  hudPadY = Math.max(0, (sr.height - top) * k);
+}
+
 function resize(){
   const vw = window.innerWidth, vh = window.innerHeight;
   // 在手機上盡量填滿高度，桌面上限制寬高比
@@ -551,6 +569,7 @@ function resize(){
   makeVignette();
   makeSky();
   if(G.mode === 'story') storyResize();
+  measureHudPad();
 }
 window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', () => setTimeout(resize, 120));
@@ -7016,7 +7035,7 @@ function update(dt){
   if(keys.up) player.y -= s.speed * dt;
   if(keys.down) player.y += s.speed * dt;
   player.x = clamp(player.x, 12, W - 12);
-  player.y = clamp(player.y, 30, H - 16);
+  player.y = clamp(player.y, 30, Math.max(60, H - 16 - hudPadY));
 
   if(player.invT > 0) player.invT -= dt;
   if(player.revWingT > 0) player.revWingT -= dt;
@@ -8251,7 +8270,8 @@ function syncLegBar(){
 function syncWepHud(){
   const h = document.getElementById('wepHud');
   if(!h) return;
-  h.classList.toggle('on', G.mode === 'play');
+  const want = G.mode === 'play';
+  if(h.classList.contains('on') !== want){ h.classList.toggle('on', want); measureHudPad(); }
   for(let i = 0; i < 2; i++){
     const el = document.getElementById(i ? 'ws1' : 'ws0');
     if(!el) continue;
