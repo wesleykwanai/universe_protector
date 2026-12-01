@@ -340,6 +340,8 @@
     font-size:15px;font-weight:700;letter-spacing:.05em;color:#fff;}
   .mcard .mgr{position:absolute;right:9px;bottom:8px;font-size:10px;font-style:normal;padding:2px 8px;
     border-radius:999px;color:var(--mc);background:var(--mca);}
+  .mcard .mbst{position:absolute;left:10px;bottom:9px;font-size:10px;font-style:normal;
+    color:#cfd8e8;opacity:.75;letter-spacing:.04em;}
   .mcard::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;border-radius:14px 14px 0 0;
     background:var(--mc);opacity:.9;}
   .mcard:hover{transform:translateY(-4px) scale(1.03);border-color:var(--mc);box-shadow:0 0 20px var(--mcb);}
@@ -6139,6 +6141,18 @@ function saveScore(score, mapName){
   try { localStorage.setItem('gw_board', JSON.stringify(b.slice(0, 8))); } catch(e){}
 }
 
+/* ── 每關最佳分數／最佳連擊（C12） ── */
+function loadLvBest(){ try { return JSON.parse(localStorage.getItem('gw_lv') || '{}'); } catch(e){ return {}; } }
+function saveLvBest(mapIdx, score, combo){
+  const m = MAPS[mapIdx]; if(!m) return;
+  const b = loadLvBest(), o = b[m.id] || { s: 0, c: 0 };
+  o.s = Math.max(o.s | 0, score | 0);
+  o.c = Math.max(o.c | 0, combo | 0);
+  b[m.id] = o;
+  try { localStorage.setItem('gw_lv', JSON.stringify(b)); } catch(e){}
+  paintMapPick();
+}
+
 /* ── 設定頁 / 記錄頁 / 匯出 ── */
 function renderSet(){
   const sd = document.getElementById('segDiff');
@@ -6291,7 +6305,7 @@ function resetRun(keepMap){
   G.score = 0; G.lives = Math.max(5, d.lives); G.bombs = 2; G.power = 1; G.revives = 3;
   G.hyper = 0; G.hyperT = 0; G.hyperReady = 0;
   G.t = 0; G.mapIdx = mi; G.quizUsed = {}; G.kills = 0;
-  G.combo = 0; G.comboT = 0; G.maxCombo = 0; G.runLog = []; G.adapt = 0;
+  G.combo = 0; G.comboT = 0; G.maxCombo = 0; G.mapCombo = 0; G.runLog = []; G.adapt = 0;
   pbul = []; ebul = []; foes = []; bits = []; drops = []; rings = []; voids = []; bolts = [];
   G.weps = [null, null]; G.wepBoost = [0, 0]; G.wepFlash = [0, 0]; G.wepAmmo = [0, 0];  /* 開局只有主砲單發，武器靠拾取 */
   G.legendT = 0; G.legendId = null;          /* 限時傳奇武器清空（死亡選關一併收回） */
@@ -6300,6 +6314,7 @@ function resetRun(keepMap){
 function startMap(i){
   G.mapIdx = i;
   G.mt = 0;
+  G.mapCombo = 0;                             /* 本關最高連擊（C12 存檔用） */
   G.mapScore0 = G.score;                      /* 分數推進以「本關累積分數」計，跨關分數唔累加 */
   G.boss = null; G.bossT = MAPS[i].dur;
   G.phaseLabel = ''; G.phaseRate = 1;
@@ -7269,6 +7284,7 @@ function update(dt){
           G.kills++;
           G.combo++; G.comboT = 2.2;
           if(G.combo > G.maxCombo) G.maxCombo = G.combo;
+          if(G.combo > (G.mapCombo || 0)) G.mapCombo = G.combo;
           const pb = dist2(f.x, f.y, player.x, player.y) < 3600 ? 1.5 : 1;
           G.score += Math.round(FOE[f.t].sc * (1 + Math.min(G.combo - 1, 5) * 0.2) * pb);
           G.hyper = Math.min(100, (G.hyper || 0) + (f.big ? 14 : 5));
@@ -7846,6 +7862,11 @@ function draw(){
     ctx.font = '9px monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = 'rgba(255,255,255,.75)';
     ctx.fillText('旗艦 FLAGSHIP', 30, by - 4);
+    /* 剩餘百分比（C13）：長血條要知打到邊 */
+    ctx.textAlign = 'right';
+    ctx.fillStyle = b.hp < b.maxhp * 0.4 ? '#ff8fa8' : '#ffe066';
+    ctx.fillText(Math.max(0, Math.round(b.hp / b.maxhp * 100)) + '%', W - 30, by - 4);
+    ctx.textAlign = 'left';
   }
 
   /* 玩家 */
@@ -8519,6 +8540,7 @@ function lgFinish(){
    ══════════════════════════════════════════════════════════ */
 function onBossDead(){
   const m = MAPS[G.mapIdx];
+  saveLvBest(G.mapIdx, mapScore(), G.mapCombo || 0);   /* C12：打完本關 Boss 即記錄最佳成績 */
   showQuiz(m.id, () => {
     if(G.mapIdx >= MAPS.length - 1){
       missionClear();
@@ -9026,18 +9048,24 @@ function togglePause(){
 /* 首頁只列 9 關；m7/m8/m9 係 m13/m46/m16 嘅分支路線，唔入選單（MAPS 資料與觸發邏輯保留） */
 const MENU9 = [['m1', '#5fd0ff'], ['m2', '#8f7bff'], ['m3', '#c07bff'], ['m4', '#ffc24d'],
   ['m5', '#4fe0d0'], ['m6', '#3ddc84'], ['m13', '#ff8f4d'], ['m46', '#ff5f8f'], ['m16', '#ffe066']];
-document.getElementById('mapPick').innerHTML = MENU9.map(([id, col], n) => {
-  const i = MAPS.findIndex(x => x.id === id), m = MAPS[i];
-  return '<button class="mcard jmap" data-m="' + i + '" style="--mc:' + col +
-    ';--mca:' + col + '1f;--mcb:' + col + '66">' +
-    '<b class="mno">' + (n + 1) + '</b><span class="mnm">' + m.name + '</span>' +
-    '<i class="mgr">' + m.grade + '</i></button>';
-}).join('');
-document.querySelectorAll('.jmap').forEach(el => el.onclick = () => {
-  ac(); sfx('click');
-  hideAll(); resetRun();
-  G.ship = 0; startMap(+el.dataset.m); G.mode = 'play';
-});
+function paintMapPick(){
+  const LB = loadLvBest();
+  document.getElementById('mapPick').innerHTML = MENU9.map(([id, col], n) => {
+    const i = MAPS.findIndex(x => x.id === id), m = MAPS[i], b = LB[id];
+    return '<button class="mcard jmap" data-m="' + i + '" style="--mc:' + col +
+      ';--mca:' + col + '1f;--mcb:' + col + '66">' +
+      '<b class="mno">' + (n + 1) + '</b><span class="mnm">' + m.name + '</span>' +
+      '<i class="mgr">' + m.grade + '</i>' +
+      (b && b.s ? '<i class="mbst">' + b.s + (b.c > 1 ? ' ×' + b.c : '') + '</i>' : '') +
+      '</button>';
+  }).join('');
+  document.querySelectorAll('.jmap').forEach(el => el.onclick = () => {
+    ac(); sfx('click');
+    hideAll(); resetRun();
+    G.ship = 0; startMap(+el.dataset.m); G.mode = 'play';
+  });
+}
+paintMapPick();
 
 document.getElementById('btnStorySkip').onclick = () => { sfx('click'); storyReveal(); storyPickStart(); };
 document.getElementById('btnStoryGo').onclick = e => { e.stopPropagation(); sfx('click'); storyPickStart(); };
