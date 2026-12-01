@@ -596,30 +596,42 @@ function ac(){
   }
   EV.forEach(t => window.addEventListener(t, tryUnlock, { passive: true }));
 })();
+/* 母線：過限幅器，避免多個爆炸同時疊加爆音（threshold -8dB、ratio 12 只削峰） */
+let SFXD = null;
+function sfxDest(){
+  const a = ac(); if(!a) return null;
+  if(!SFXD || SFXD.context !== a){
+    SFXD = a.createDynamicsCompressor();
+    SFXD.threshold.value = -8; SFXD.knee.value = 6;
+    SFXD.ratio.value = 12; SFXD.attack.value = 0.003; SFXD.release.value = 0.25;
+    SFXD.connect(a.destination);
+  }
+  return SFXD;
+}
 function tone(f0, f1, dur, type, vol){
   const a = ac(); if(!a || muted) return;
-  type = type || 'square'; vol = vol == null ? 0.10 : vol;
+  type = type || 'square'; vol = vol == null ? 0.18 : vol;
   const o = a.createOscillator(), g = a.createGain();
   o.type = type;
   o.frequency.setValueAtTime(f0, a.currentTime);
   if(f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), a.currentTime + dur);
   g.gain.setValueAtTime(vol, a.currentTime);
   g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + dur);
-  o.connect(g); g.connect(a.destination);
+  o.connect(g); g.connect(sfxDest());
   o.start(); o.stop(a.currentTime + dur + 0.03);
 }
-/* 每種武器獨立音色：射速高所以音量壓低（0.05–0.10）；同一幀同一武器只響一次 */
+/* 每種武器獨立音色：射速高所以音量壓低（0.09–0.16）；同一幀同一武器只響一次 */
 const WEP_SND = {
-  M: () => tone(180, 90, .12, 'sawtooth', .07),
-  B: () => tone(1400, 900, .07, 'square', .05),
-  C: () => { tone(700, 1100, .06, 'square', .06); tone(1050, 700, .05, 'triangle', .04); },
-  P: () => tone(2000, 1600, .04, 'square', .05),
-  S: () => tone(520, 380, .08, 'triangle', .07),
-  R: () => tone(400, 1200, .10, 'sine', .07),
-  H: () => tone(900, 1000, .05, 'sine', .06),
-  V: () => tone(120, 60, .18, 'sine', .09),
-  F: () => tone(1200, 1500, .09, 'triangle', .06),
-  W: () => tone(600, 900, .11, 'sawtooth', .06)
+  M: () => tone(180, 90, .12, 'sawtooth', .126),
+  B: () => tone(1400, 900, .07, 'square', .09),
+  C: () => { tone(700, 1100, .06, 'square', .108); tone(1050, 700, .05, 'triangle', .072); },
+  P: () => tone(2000, 1600, .04, 'square', .09),
+  S: () => tone(520, 380, .08, 'triangle', .126),
+  R: () => tone(400, 1200, .10, 'sine', .126),
+  H: () => tone(900, 1000, .05, 'sine', .108),
+  V: () => tone(120, 60, .18, 'sine', .162),
+  F: () => tone(1200, 1500, .09, 'triangle', .108),
+  W: () => tone(600, 900, .11, 'sawtooth', .108)
 };
 const wepSndT = {};
 function wepSfx(id){
@@ -639,27 +651,27 @@ function noise(dur, vol, cut){
   f.frequency.setValueAtTime(cut, a.currentTime);
   f.frequency.exponentialRampToValueAtTime(160, a.currentTime + dur);
   const g = a.createGain(); g.gain.value = vol;
-  s.connect(f); f.connect(g); g.connect(a.destination); s.start();
+  s.connect(f); f.connect(g); g.connect(sfxDest()); s.start();
 }
 function sfx(n){
   if(muted) return;
   switch(n){
-    case 'shoot':    tone(880, 620, 0.05, 'square', 0.05); break;
-    case 'shoot2':   tone(1180, 820, 0.05, 'square', 0.045); break;
-    case 'hit':      tone(240, 160, 0.05, 'square', 0.06); break;
-    case 'boom':     noise(0.16, 0.13, 1600); tone(180, 60, 0.14, 'triangle', 0.06); break;
-    case 'big':      noise(0.42, 0.22, 1100); tone(120, 40, 0.42, 'sawtooth', 0.10); break;
-    case 'ebullet':  tone(300, 240, 0.05, 'sawtooth', 0.04); break;
-    case 'charge':   tone(420, 980, 0.16, 'sine', 0.05); break;
-    case 'pickup':   tone(660, 990, 0.09, 'square', 0.08); setTimeout(() => tone(1320, 1320, 0.07, 'square', 0.06), 60); break;
-    case 'bomb':     noise(0.55, 0.26, 900); tone(90, 30, 0.55, 'sawtooth', 0.11); break;
-    case 'warn':     tone(440, 440, 0.12, 'square', 0.07); setTimeout(() => tone(330, 330, 0.18, 'square', 0.07), 150); break;
-    case 'quiz':     tone(520, 780, 0.10, 'triangle', 0.07); break;
-    case 'right':    tone(784, 784, 0.09, 'square', 0.08); setTimeout(() => tone(1046, 1046, 0.13, 'square', 0.08), 90); break;
-    case 'wrong':    tone(220, 160, 0.20, 'sawtooth', 0.08); break;
-    case 'click':    tone(660, 660, 0.04, 'square', 0.05); break;
-    case 'power':    tone(523, 784, 0.10, 'square', 0.07); setTimeout(() => tone(1046, 1318, 0.12, 'square', 0.07), 100); break;
-    case 'life':     [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, f, 0.10, 'triangle', 0.07), i * 80)); break;
+    case 'shoot':    tone(880, 620, 0.05, 'square', 0.09); break;
+    case 'shoot2':   tone(1180, 820, 0.05, 'square', 0.081); break;
+    case 'hit':      tone(240, 160, 0.05, 'square', 0.108); break;
+    case 'boom':     noise(0.16, 0.234, 1600); tone(180, 60, 0.14, 'triangle', 0.108); break;
+    case 'big':      noise(0.42, 0.396, 1100); tone(120, 40, 0.42, 'sawtooth', 0.18); break;
+    case 'ebullet':  tone(300, 240, 0.05, 'sawtooth', 0.072); break;
+    case 'charge':   tone(420, 980, 0.16, 'sine', 0.09); break;
+    case 'pickup':   tone(660, 990, 0.09, 'square', 0.144); setTimeout(() => tone(1320, 1320, 0.07, 'square', 0.108), 60); break;
+    case 'bomb':     noise(0.55, 0.40, 900); tone(90, 30, 0.55, 'sawtooth', 0.198); break;
+    case 'warn':     tone(440, 440, 0.12, 'square', 0.126); setTimeout(() => tone(330, 330, 0.18, 'square', 0.126), 150); break;
+    case 'quiz':     tone(520, 780, 0.10, 'triangle', 0.126); break;
+    case 'right':    tone(784, 784, 0.09, 'square', 0.144); setTimeout(() => tone(1046, 1046, 0.13, 'square', 0.144), 90); break;
+    case 'wrong':    tone(220, 160, 0.20, 'sawtooth', 0.144); break;
+    case 'click':    tone(660, 660, 0.04, 'square', 0.09); break;
+    case 'power':    tone(523, 784, 0.10, 'square', 0.126); setTimeout(() => tone(1046, 1318, 0.12, 'square', 0.126), 100); break;
+    case 'life':     [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, f, 0.10, 'triangle', 0.126), i * 80)); break;
   }
 }
 /* BGM：16 步 chiptune 循環 */
