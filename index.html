@@ -470,7 +470,7 @@
 
   <div class="screen" id="scrSelect">
     <h1 style="font-size:clamp(16px,4.6vw,22px)">選擇戰機</h1>
-    <p class="tag" style="margin:.5em 0 0;color:#8fb4cc">戰機越快越難控制，得分越多</p>
+    <p class="tag" style="margin:.5em 0 0;color:#8fb4cc">戰機越快越難：命中判定更大、生命更少，但火力與得分更高</p>
     <div class="row" id="shipRow" style="margin-top:1.2em;width:100%"></div>
     <button class="btn" id="btnGo">出擊</button>
   </div>
@@ -1976,9 +1976,9 @@ const GFX = {
 
 /* ── 戰機資料 ── */
 const SHIPS = [
-  { key: 'vulcan',    name: 'VULCAN',    desc: '★☆☆ 慢 雙發 ×0.8',  speed: 130, cd: 0.20, dmg: 0.6, n: 2, off: 7, hp: 2,  spr: 'vulcan',    sc: 0.8 },
-  { key: 'falcon',    name: 'FALCON',    desc: '★★☆ 中 單發 ×1.0',  speed: 190, cd: 0.16, dmg: 1.0, n: 1, off: 0, hp: 0,  spr: 'falcon',    sc: 1.0 },
-  { key: 'intercept', name: 'INTERCEPT', desc: '★★★ 快 重彈 ×1.3', speed: 270, cd: 0.13, dmg: 1.3, n: 1, off: 0, hp: -1, spr: 'intercept', sc: 1.3 }
+  { key: 'vulcan',    name: 'VULCAN',    desc: '★☆☆ 慢 雙發 ×0.8',  speed: 130, cd: 0.20, dmg: 0.6, n: 2, off: 7, hp: 2,  r: 5, spr: 'vulcan',    sc: 0.8 },
+  { key: 'falcon',    name: 'FALCON',    desc: '★★☆ 中 單發 ×1.0',  speed: 190, cd: 0.16, dmg: 1.0, n: 1, off: 0, hp: 0,  r: 6, spr: 'falcon',    sc: 1.0 },
+  { key: 'intercept', name: 'INTERCEPT', desc: '★★★ 快 重彈 ×1.3', speed: 270, cd: 0.15, dmg: 1.2, n: 1, off: 0, hp: -2, r: 8, spr: 'intercept', sc: 1.3 }
 ];
 /* 得分套用戰機難度倍率（純速度差唔足以令玩家踏難關，所以靠分數補償） */
 const addSc = n => { G.score += Math.round(n * SHIPS[G.ship].sc); };
@@ -6330,7 +6330,7 @@ function makeBG(){
 function newPlayer(){
   const s = SHIPS[G.ship];
   player = {
-    x: W / 2, y: H - 70, r: 6,
+    x: W / 2, y: H - 70, r: s.r || 6,
     cd: 0, invT: 2, speed: s.speed,
     touch: false,
     shield: 0, wepT: [0, 0]
