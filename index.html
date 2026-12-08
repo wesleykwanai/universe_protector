@@ -8604,7 +8604,7 @@ function runStats(){
   return '<br>答題 <b style="color:#68e8a0">' + ok + ' / ' + n + '</b>（' + pct + '%）';
 }
 function gameOver(final){
-  /* 復活：每局最多 2 次，每次連續 5 題，答對 ≥3 題先復活；否則真正結束 */
+  /* 復活：每局 3 次（持回生之翼 L6 可到 4 次），每次連續 5 題，答對 ≥3 題先復活；否則真正結束 */
   if(!final && (G.revives || 0) > 0){
     G.revives--;
     G.lives = 1;
@@ -8615,7 +8615,7 @@ function gameOver(final){
       const hits = tail.filter(Boolean).length;
       if(hits < 3){ gameOver(true); return; }
       G.mode = 'play';
-      G.lives = Math.max(5, DF().lives);
+      G.lives = Math.max(5, DF().lives) + (SHIPS[G.ship].hp | 0);
       /* 4 題以上多 1 條命（維持現有 8 條上限）；5 題全對再加 8 秒護盾計時器 */
       if(hits >= 4) G.lives = Math.min(8, G.lives + 1);
       if(hits >= 5) player.reviveShieldT = 8;
