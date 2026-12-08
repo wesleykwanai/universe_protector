@@ -537,21 +537,29 @@
 #shopMain.on{display:flex!important;}
 .shopGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:760px;}
 @media(min-width:620px){.shopGrid{grid-template-columns:repeat(3,minmax(0,1fr));}}
-@media(min-width:960px){.shopGrid{grid-template-columns:repeat(5,minmax(0,1fr));max-width:1000px;}}
+@media(min-width:820px){.shopGrid{grid-template-columns:repeat(4,minmax(0,1fr));max-width:1000px;}}
 .shopHint{font-size:11.5px;color:#7f9fb8;letter-spacing:.06em;margin-top:2px;text-align:center;}
 .card{position:relative;border-radius:15px;padding:15px 12px 12px;display:flex;flex-direction:column;
   align-items:center;gap:6px;border:1px solid #24354f;background:#0b1424;overflow:hidden;}
 .card:before{content:'';position:absolute;inset:0;pointer-events:none;}
 .card>*{position:relative;z-index:1;}
 .card canvas{image-rendering:pixelated;}
-.card b{font-size:15px;letter-spacing:.05em;color:#eaf6ff;}
+.card b{font-size:14px;letter-spacing:.02em;color:#eaf6ff;white-space:nowrap;}
 .card i{font-style:normal;font-size:11.5px;line-height:1.5;color:#8fb4cc;min-height:3.4em;text-align:center;}
 .pr{font-size:15px;font-weight:800;color:#ffe066;letter-spacing:.04em;white-space:nowrap;}
 .buy{width:100%;margin-top:2px;padding:.6em 0;border-radius:9px;font-family:inherit;font-weight:800;font-size:13.5px;
   letter-spacing:.1em;cursor:pointer;border:1px solid;background:transparent;color:#cfe3f5;white-space:nowrap;}
-.c1{background:linear-gradient(160deg,#2c2004,#0c0902 64%);border-color:#a37b18;}
-.c1:before{background:radial-gradient(80% 55% at 50% 0,rgba(255,224,102,.16),rgba(0,0,0,0) 72%);}
-.c1 .buy{color:#ffe066;border-color:#c9a227;}
+/* 四張金色卡：底色同樣金黄，邊光跟原機顏色區分 */
+.c1a,.c1b,.c1c,.c1d{background:linear-gradient(160deg,#2c2004,#0c0902 64%);}
+.c1a{border-color:#2f9c7a;}
+.c1b{border-color:#2f7cbb;}
+.c1c{border-color:#7d55d8;}
+.c1d{border-color:#b64d8a;}
+.c1a:before{background:radial-gradient(80% 55% at 50% 0,rgba(104,232,160,.18),rgba(0,0,0,0) 72%);}
+.c1b:before{background:radial-gradient(80% 55% at 50% 0,rgba(95,208,255,.18),rgba(0,0,0,0) 72%);}
+.c1c:before{background:radial-gradient(80% 55% at 50% 0,rgba(192,123,255,.2),rgba(0,0,0,0) 72%);}
+.c1d:before{background:radial-gradient(80% 55% at 50% 0,rgba(255,92,200,.2),rgba(0,0,0,0) 72%);}
+.c1a .buy,.c1b .buy,.c1c .buy,.c1d .buy{color:#ffe066;border-color:#c9a227;}
 .c2{background:linear-gradient(160deg,#04263a,#050f18 64%);border-color:#1e6a8a;}
 .c2:before{background:linear-gradient(rgba(95,208,255,.14),rgba(0,0,0,0) 58%);}
 .c2 .buy{color:#7ce3ff;border-color:#2f9fc4;}
@@ -583,6 +591,18 @@ const WKEY = 'up_wal_v1';
 let db = { cur: '', w: {} };
 try{ const j = JSON.parse(localStorage.getItem(WKEY) || 'null'); if(j && j.w) db = j; }catch(e){}
 const save = () => { try{ localStorage.setItem(WKEY, JSON.stringify(db)); }catch(e){} };
+/* 舊版「金色塗裝」一張卡包四部 → 拆成四張，自動轉到新 key */
+(function migrate(){
+  let ch = false;
+  Object.keys(db.w).forEach(id => {
+    const o = db.w[id].o || {};
+    if(o.gold){
+      ['vulcan', 'falcon', 'intercept', 'nova'].forEach(s => { o['g_' + s] = 1; });
+      delete o.gold; db.w[id].o = o; ch = true;
+    }
+  });
+  if(ch) save();
+})();
 let wal = () => db.w[db.cur] || null;
 
 window.SHOPOW = k => { const w = wal(); return !!(w && w.o && w.o[k]); };
@@ -626,7 +646,7 @@ function novaSprite(){
 }
 const PAL_NOVA = ['#0b0d12','#cfd8e6','#66748c','#ffffff','#7fe8ff','#ff5cc8','#05070f','#ff4d6d','#68e8a0','#c07bff'];
 const goldPal = eng => ['#1f1505','#e0b32e','#8a6b16','#fff0a8','#fffbe6',eng,'#05070f','#ff4d6d','#68e8a0','#c07bff'];
-const GENG = { falcon:'#ffd166', intercept:'#fff3c4', vulcan:'#ffc94a', nova:'#ff5cc8' };
+const GENG = { falcon:'#ffd166', intercept:'#fff3c4', vulcan:'#ffc94a', nova:'#ffe066' };
 let GOLDGFX = null;
 function goldGFX(){
   if(GOLDGFX) return GOLDGFX;
@@ -640,12 +660,15 @@ function goldGFX(){
 /* 單一出口：遊戲所有地方都經這裡拿戰機圖，金色塗裝一個開關就全部生效 */
 window.SHIPGFX = key => {
   if(key === 'nova' && !GFX.nova) GFX.nova = raster(novaSprite(), PAL_NOVA);
-  return SHOPOW('gold') ? goldGFX()[key] : GFX[key];
+  return SHOPOW('g_' + key) ? goldGFX()[key] : GFX[key];
 };
 
 /* ── 商品 ── */
 const CARDS = [
-  { k:'gold',  cls:'c1', name:'金色塗裝',    sub:'三部戰機即時轉金色',      p:400, icon:'ship', sk:'falcon' },
+  { k:'g_vulcan',    cls:'c1a', name:'VULCAN 金',    sub:'青綠重甲轉金色',      p:400, icon:'ship', sk:'vulcan' },
+  { k:'g_falcon',    cls:'c1b', name:'FALCON 金',    sub:'寶藍三翼轉金色',      p:400, icon:'ship', sk:'falcon' },
+  { k:'g_intercept', cls:'c1c', name:'INTERCEPT 金', sub:'紫翼快機轉金色',      p:400, icon:'ship', sk:'intercept' },
+  { k:'g_nova',      cls:'c1d', name:'NOVA 金',      sub:'星翼戰機轉金色',      p:400, icon:'ship', sk:'nova', need:'jet4' },
   { k:'lv3',   cls:'c2', name:'起始火力 LV3', sub:'一開局就三向齊射',        p:450, icon:'pow' },
   { k:'rev',   cls:'c3', name:'永久復活 +1',  sub:'每局復活 3 次 → 4 次',    p:600, icon:'rev' },
   { k:'jet4',  cls:'c4', name:'解鎖 NOVA',    sub:'第 4 部戰機 · 極速高風險', p:800, icon:'ship', sk:'nova' },
@@ -659,7 +682,7 @@ const SVG = {
 function iconHTML(c, size){
   if(c.icon === 'ship'){
     /* 金色塗裝卡直接秀金色預覽，買前就看得到成品 */
-    const s = (c.k === 'gold') ? goldGFX()[c.sk] : SHIPGFX(c.sk);
+    const s = (c.k.indexOf('g_') === 0) ? goldGFX()[c.sk] : SHIPGFX(c.sk);
     const sc = size / Math.max(s.width, s.height);
     const cv = document.createElement('canvas');
     cv.width = s.width; cv.height = s.height;
@@ -692,7 +715,8 @@ function renderShop(){
   grid.innerHTML = '';
   CARDS.forEach(c => {
     const got = !c.repeat && w.o[c.k];
-    const can = !got && (w.c || 0) >= c.p;
+    const need = c.need && !w.o[c.need];
+    const can = !got && !need && (w.c || 0) >= c.p;
     const el = document.createElement('div');
     el.className = 'card ' + c.cls + (got ? ' own' : '');
     el.appendChild(iconHTML(c, 44));
@@ -700,7 +724,7 @@ function renderShop(){
     const i = document.createElement('i'); i.textContent = c.sub; el.appendChild(i);
     const pr = document.createElement('div'); pr.className = 'pr'; pr.textContent = '🪙 ' + c.p; el.appendChild(pr);
     const bt = document.createElement('button'); bt.className = 'buy' + (!got && !can ? ' poor' : '');
-    bt.textContent = got ? '已擁有' : (c.repeat ? '兌換' : '購買');
+    bt.textContent = got ? '已擁有' : (need ? '先解鎖 NOVA' : (c.repeat ? '兌換' : '購買'));
     bt.disabled = got || !can;
     bt.onclick = () => buy(c);
     el.appendChild(bt);
@@ -744,6 +768,7 @@ function giftCode(){
 function buy(c){
   const w = wal(); if(!w) return;
   const got = !c.repeat && w.o[c.k];
+  if(c.need && !w.o[c.need]) return;
   if(got || (w.c || 0) < c.p) return;
   w.c -= c.p;
   w.o[c.k] = (w.o[c.k] | 0) + 1;
@@ -8542,7 +8567,7 @@ function updateHUD(){
   /* 右上角生命：玩家戰機剪影（18px）+ 大數字；≤2 轉紅並脈動 */
   const ic = document.getElementById('lifeIcon');
   if(ic){
-    const key = SHIPS[G.ship].spr + (SHOPOW('gold') ? '+g' : '');
+    const key = SHIPS[G.ship].spr + (SHOPOW('g_' + SHIPS[G.ship].spr) ? '+g' : '');
     if(ic._k !== key){
       ic._k = key; ic.textContent = '';
       const c = document.createElement('canvas');
@@ -9478,7 +9503,9 @@ function buildShipCards(){
     if(locked && G.ship === i) G.ship = 1;      /* 未解鎖唔可以停在飛機 */
     const d = document.createElement('div');
     d.className = 'shipcard' + (i === G.ship ? ' sel' : '') + (locked ? ' lock' : '');
-    if(four){ d.style.width = '23%'; d.style.minWidth = '78px'; }
+    /* 4 部機要排一行：用 flex 均分，唔用百分比（百分比加 gap 一定溢出） */
+    d.style.width = 'auto'; d.style.flex = '1 1 0'; d.style.minWidth = '72px';
+    d.style.maxWidth = four ? '120px' : '150px';
     const c = document.createElement('canvas');
     const g = SHIPGFX(s.spr);
     c.width = g.width * 2; c.height = g.height * 2;
