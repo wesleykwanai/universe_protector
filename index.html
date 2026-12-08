@@ -395,6 +395,7 @@
     <button class="btn" id="btnRunResume" style="display:none;margin-bottom:.55em">繼續上次進度</button>
     <div id="mapPick"></div>
     <div class="ttSec">
+      <button class="ttGhost" id="btnShop">商店</button>
       <button class="ttGhost" id="btnSet">設定</button>
       <button class="ttGhost" id="btnLog">學習記錄</button>
       <button class="ttGhost" id="btnBank" style="display:none">題庫</button>
@@ -499,7 +500,290 @@
     <div class="fb" id="qFb"></div>
     <div class="qhint" id="qHint">答對 3 題可復活　·　4 題多 1 條命　·　5 題多 1 條命 + 8 秒護盾</div>
   </div>
+
+  <div class="screen" id="scrShop">
+    <div class="shopTop">
+      <h1>商店</h1>
+      <span class="walChip" id="walChip"><small id="walId">未登入</small><b id="walCoins">0</b></span>
+    </div>
+    <div class="shopGate" id="shopGate">
+      <b style="font-size:15px;color:#dff4ff">輸入學號 / 代號</b>
+      <div style="font-size:11.5px;color:#8fb4cc;line-height:1.6">金幣、已買嘅獎品會存在這部裝置，跟學號分開記錄</div>
+      <input id="walIn" maxlength="8" inputmode="numeric" placeholder="例：4A12">
+      <button class="btn" id="walGo">進入</button>
+    </div>
+    <div id="shopMain" style="display:none;width:100%;display:none;flex-direction:column;align-items:center;gap:10px">
+      <div class="shopGrid" id="shopGrid"></div>
+      <div class="vouch" id="vouchBox"></div>
+    </div>
+    <div class="row" style="margin-top:.6em">
+      <button class="btn dim mini" id="btnWalSwitch">切換學號</button>
+      <button class="btn mini" id="btnShopBack">返回</button>
+    </div>
+  </div>
 </div></div>
+<style>
+/* ══════════ 商店 ══════════ */
+#scrShop{overflow-y:auto;padding:max(3vh,14px) 4vw max(4vh,18px);align-items:center;gap:10px;justify-content:center;}
+.shopTop{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:660px;gap:10px;}
+.shopTop h1{font-size:clamp(17px,4.6vw,22px);margin:0;}
+.walChip{display:inline-flex;align-items:center;gap:.5em;font-size:14px;font-weight:800;color:#ffe066;
+  background:rgba(255,224,102,.1);border:1px solid rgba(255,224,102,.35);border-radius:999px;padding:.35em .85em;}
+.walChip small{font-weight:700;color:#8fb4cc;font-size:11px;letter-spacing:.08em;}
+.shopGate{width:100%;max-width:400px;text-align:center;padding:22px 18px;border-radius:16px;
+  border:1px solid #22334f;background:rgba(10,18,32,.85);display:flex;flex-direction:column;gap:11px;}
+.shopGate input{width:100%;text-align:center;font-size:21px;letter-spacing:.26em;font-weight:800;font-family:inherit;
+  background:#08111f;border:1px solid #2a3f5e;border-radius:10px;color:#dff4ff;padding:.5em .4em;}
+#shopMain.on{display:flex!important;}
+.shopGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:760px;}
+@media(min-width:620px){.shopGrid{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media(min-width:960px){.shopGrid{grid-template-columns:repeat(5,minmax(0,1fr));max-width:1000px;}}
+.shopHint{font-size:11.5px;color:#7f9fb8;letter-spacing:.06em;margin-top:2px;text-align:center;}
+.card{position:relative;border-radius:15px;padding:15px 12px 12px;display:flex;flex-direction:column;
+  align-items:center;gap:6px;border:1px solid #24354f;background:#0b1424;overflow:hidden;}
+.card:before{content:'';position:absolute;inset:0;pointer-events:none;}
+.card>*{position:relative;z-index:1;}
+.card canvas{image-rendering:pixelated;}
+.card b{font-size:15px;letter-spacing:.05em;color:#eaf6ff;}
+.card i{font-style:normal;font-size:11.5px;line-height:1.5;color:#8fb4cc;min-height:3.4em;text-align:center;}
+.pr{font-size:15px;font-weight:800;color:#ffe066;letter-spacing:.04em;white-space:nowrap;}
+.buy{width:100%;margin-top:2px;padding:.6em 0;border-radius:9px;font-family:inherit;font-weight:800;font-size:13.5px;
+  letter-spacing:.1em;cursor:pointer;border:1px solid;background:transparent;color:#cfe3f5;white-space:nowrap;}
+.c1{background:linear-gradient(160deg,#2c2004,#0c0902 64%);border-color:#a37b18;}
+.c1:before{background:radial-gradient(80% 55% at 50% 0,rgba(255,224,102,.16),rgba(0,0,0,0) 72%);}
+.c1 .buy{color:#ffe066;border-color:#c9a227;}
+.c2{background:linear-gradient(160deg,#04263a,#050f18 64%);border-color:#1e6a8a;}
+.c2:before{background:linear-gradient(rgba(95,208,255,.14),rgba(0,0,0,0) 58%);}
+.c2 .buy{color:#7ce3ff;border-color:#2f9fc4;}
+.c3{background:linear-gradient(160deg,#03271a,#04120c 64%);border-color:#1d7a52;}
+.c3:before{background:radial-gradient(70% 50% at 50% 8%,rgba(104,232,160,.16),rgba(0,0,0,0) 72%);}
+.c3 .buy{color:#68e8a0;border-color:#2f9c6b;}
+.c4{background:linear-gradient(160deg,#1a1030,#08060f 64%);border-color:#6c46c8;}
+.c4:before{background:radial-gradient(70% 52% at 50% 6%,rgba(192,123,255,.2),rgba(0,0,0,0) 72%);}
+.c4 .buy{color:#c9a0ff;border-color:#7d55d8;}
+.c5{background:linear-gradient(160deg,#2b0a22,#0e050b 64%);border-color:#a83b7a;}
+.c5:before{background:linear-gradient(135deg,rgba(255,77,208,.1),rgba(255,224,102,.08));}
+.c5 .buy{color:#ff8ad0;border-color:#b64d8a;}
+.card.own{opacity:.5;filter:saturate(.35);}
+.card.own .buy{color:#7f93a8!important;border-color:#3a4a66!important;}
+.buy.poor{color:#63788f!important;border-color:#2a3a52!important;cursor:default;}
+.vouch{width:100%;max-width:660px;display:flex;flex-direction:column;gap:6px;font-size:11.5px;color:#9fb8cc;}
+.vk{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:.5em .8em;border-radius:9px;
+  background:rgba(255,77,208,.07);border:1px dashed rgba(255,77,208,.35);}
+.vk b{color:#ff8ad0;letter-spacing:.14em;font-size:13px;}
+</style>
+<script>
+/* ══════════════════════════════════════════════════════════
+   錢包 + 商店
+   localStorage 依學號分檔；分數唔參與，金幣靠答題同結算累積
+   shortcut: 全部數據留在裝置，換機／清 cache 會冇，要跨機就換成後端 API
+   ══════════════════════════════════════════════════════════ */
+(function(){
+const WKEY = 'up_wal_v1';
+let db = { cur: '', w: {} };
+try{ const j = JSON.parse(localStorage.getItem(WKEY) || 'null'); if(j && j.w) db = j; }catch(e){}
+const save = () => { try{ localStorage.setItem(WKEY, JSON.stringify(db)); }catch(e){} };
+let wal = () => db.w[db.cur] || null;
+
+window.SHOPOW = k => { const w = wal(); return !!(w && w.o && w.o[k]); };
+window.earnCoin = n => {
+  const w = wal(); if(!w || !(n > 0)) return 0;
+  w.c = (w.c || 0) + n; save(); paintChip(); return n;
+};
+window.coinSettle = () => Math.min(120, Math.floor((window.G ? G.score : 0) / 500));
+window.walCoins = () => { const w = wal(); return w ? (w.c || 0) : 0; };
+
+/* ── 第 4 部戰機 NOVA + 金色塗裝 ── */
+let SPR_NOVA = null;
+function novaSprite(){
+  if(SPR_NOVA) return SPR_NOVA;
+  SPR_NOVA = makeSprite({
+    halfW: [1,2,2,3,4,5,6,6,8,8,8,8,7,6,6,5,3,3,2,1,1],
+    paint(g, cx, I){
+      const p = (y, x0, x1, k) => g.hline(cx + x0, cx + x1, y, I[k]);
+      /* 引擎噴口先畫，免得被星翼蓋住 */
+      p(17, -2, -1, 'y'); p(17, 1, 2, 'y');
+      p(18, -2, -1, 'y'); p(18, 1, 2, 'y'); p(19, -1, -1, 'y'); p(19, 1, 1, 'y');
+      /* 四道星翼：上二前掠（長）、下二後掠（短），4px 寬 */
+      const ray = (x0, y0, x1, y1) => {
+        g.line(cx + x0, y0, cx + x1, y1, I.o);
+        g.line(cx + x0, y0 + 1, cx + x1, y1 + 1, I.B);
+        g.line(cx + x0, y0 + 2, cx + x1, y1 + 2, I.B);
+        g.line(cx + x0, y0 + 3, cx + x1, y1 + 3, I.c);
+      };
+      ray(-2, 10, -7, 3); ray(2, 10, 7, 3);
+      ray(-2, 12, -6, 16); ray(2, 12, 6, 16);
+      p(0, 0, 0, 'c'); p(1, -1, 1, 'c'); p(2, -1, 1, 'B');
+      p(3, -1, 1, 'D'); p(4, -2, 2, 'D');
+      p(5, -2, 2, 'B'); p(6, -2, 2, 'B');
+      p(7, -1, 1, 'w'); p(8, -1, 1, 'w');
+      p(9, -2, 2, 'B'); p(10, -2, 2, 'B'); p(11, -2, 2, 'B'); p(12, -2, 2, 'B');
+      p(13, -2, 2, 'D'); p(14, -2, 2, 'D'); p(15, -2, 2, 'D'); p(16, -1, 1, 'D');
+      for(let y = 5; y <= 12; y++){ p(y, -2, -2, 'c'); p(y, 2, 2, 'o'); }
+    }
+  });
+  return SPR_NOVA;
+}
+const PAL_NOVA = ['#0b0d12','#cfd8e6','#66748c','#ffffff','#7fe8ff','#ff5cc8','#05070f','#ff4d6d','#68e8a0','#c07bff'];
+const goldPal = eng => ['#1f1505','#e0b32e','#8a6b16','#fff0a8','#fffbe6',eng,'#05070f','#ff4d6d','#68e8a0','#c07bff'];
+const GENG = { falcon:'#ffd166', intercept:'#fff3c4', vulcan:'#ffc94a', nova:'#ff5cc8' };
+let GOLDGFX = null;
+function goldGFX(){
+  if(GOLDGFX) return GOLDGFX;
+  GOLDGFX = {};
+  GOLDGFX.falcon    = raster(SPR_FALCON, goldPal(GENG.falcon));
+  GOLDGFX.intercept = raster(SPR_INTERCEPT, goldPal(GENG.intercept));
+  GOLDGFX.vulcan    = raster(SPR_VULCAN, goldPal(GENG.vulcan));
+  GOLDGFX.nova      = raster(novaSprite(), goldPal(GENG.nova));
+  return GOLDGFX;
+}
+/* 單一出口：遊戲所有地方都經這裡拿戰機圖，金色塗裝一個開關就全部生效 */
+window.SHIPGFX = key => {
+  if(key === 'nova' && !GFX.nova) GFX.nova = raster(novaSprite(), PAL_NOVA);
+  return SHOPOW('gold') ? goldGFX()[key] : GFX[key];
+};
+
+/* ── 商品 ── */
+const CARDS = [
+  { k:'gold',  cls:'c1', name:'金色塗裝',    sub:'三部戰機即時轉金色',      p:400, icon:'ship', sk:'falcon' },
+  { k:'lv3',   cls:'c2', name:'起始火力 LV3', sub:'一開局就三向齊射',        p:450, icon:'pow' },
+  { k:'rev',   cls:'c3', name:'永久復活 +1',  sub:'每局復活 3 次 → 4 次',    p:600, icon:'rev' },
+  { k:'jet4',  cls:'c4', name:'解鎖 NOVA',    sub:'第 4 部戰機 · 極速高風險', p:800, icon:'ship', sk:'nova' },
+  { k:'gift',  cls:'c5', name:'禮物卷',       sub:'兌換實體獎品 · 可重複',    p:900, icon:'gift', repeat:true }
+];
+const SVG = {
+  pow:'<svg width="34" height="34" viewBox="0 0 34 34" fill="none"><path d="M17 4l6 9h-4v6h-4v-6H9l8-9z" fill="#7ce3ff"/><path d="M9 24h6v4H9zM19 24h6v4h-6z" fill="#7ce3ff" opacity=".7"/><path d="M15 16h4v9h-4z" fill="#bff0ff"/></svg>',
+  rev:'<svg width="34" height="34" viewBox="0 0 34 34" fill="none"><circle cx="17" cy="17" r="11" stroke="#68e8a0" stroke-width="2.4" stroke-dasharray="52 18" transform="rotate(-40 17 17)"/><path d="M17 9v16M11 15l6-6 6 6" stroke="#b6ffd8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  gift:'<svg width="34" height="34" viewBox="0 0 34 34" fill="none"><rect x="6" y="14" width="22" height="14" rx="2" fill="#ff8ad0" opacity=".85"/><rect x="4" y="9" width="26" height="6" rx="2" fill="#ffb3e0"/><path d="M17 9v19" stroke="#2b0a22" stroke-width="2.2"/><path d="M17 9c-2-4-8-4-7 0h7zm0 0c2-4 8-4 7 0h-7z" stroke="#ffb3e0" stroke-width="2" fill="none"/></svg>'
+};
+function iconHTML(c, size){
+  if(c.icon === 'ship'){
+    /* 金色塗裝卡直接秀金色預覽，買前就看得到成品 */
+    const s = (c.k === 'gold') ? goldGFX()[c.sk] : SHIPGFX(c.sk);
+    const sc = size / Math.max(s.width, s.height);
+    const cv = document.createElement('canvas');
+    cv.width = s.width; cv.height = s.height;
+    cv.style.width = (s.width * sc) + 'px'; cv.style.height = (s.height * sc) + 'px';
+    const x = cv.getContext('2d'); x.imageSmoothingEnabled = false;
+    x.drawImage(s, 0, 0);
+    return cv;
+  }
+  const d = document.createElement('div');
+  d.style.cssText = 'height:' + size + 'px;display:flex;align-items:center';
+  d.innerHTML = SVG[c.icon] || '';
+  return d;
+}
+
+let SHOPW = false;   /* 商店是否開著——開著先重畫，避免無謂 DOM 工作 */
+function paintChip(){
+  const w = wal();
+  const id = document.getElementById('walId'), c = document.getElementById('walCoins');
+  if(id) id.textContent = w ? db.cur : '未登入';
+  if(c) c.textContent = w ? (w.c || 0) : 0;
+}
+function renderShop(){
+  const w = wal();
+  document.getElementById('shopGate').style.display = w ? 'none' : 'flex';
+  const main = document.getElementById('shopMain');
+  main.style.display = w ? 'flex' : 'none';
+  paintChip();
+  if(!w) return;
+  const grid = document.getElementById('shopGrid');
+  grid.innerHTML = '';
+  CARDS.forEach(c => {
+    const got = !c.repeat && w.o[c.k];
+    const can = !got && (w.c || 0) >= c.p;
+    const el = document.createElement('div');
+    el.className = 'card ' + c.cls + (got ? ' own' : '');
+    el.appendChild(iconHTML(c, 44));
+    const b = document.createElement('b'); b.textContent = c.name; el.appendChild(b);
+    const i = document.createElement('i'); i.textContent = c.sub; el.appendChild(i);
+    const pr = document.createElement('div'); pr.className = 'pr'; pr.textContent = '🪙 ' + c.p; el.appendChild(pr);
+    const bt = document.createElement('button'); bt.className = 'buy' + (!got && !can ? ' poor' : '');
+    bt.textContent = got ? '已擁有' : (c.repeat ? '兌換' : '購買');
+    bt.disabled = got || !can;
+    bt.onclick = () => buy(c);
+    el.appendChild(bt);
+    grid.appendChild(el);
+  });
+  let hint = document.getElementById('shopHint');
+  if(!hint){
+    hint = document.createElement('div'); hint.className = 'shopHint'; hint.id = 'shopHint';
+    hint.textContent = '答對一題 +10，連對 5 題 +30，完局再按分數加幣';
+    grid.parentNode.insertBefore(hint, grid.nextSibling);
+  }
+  renderVouch();
+}
+function renderVouch(){
+  const w = wal(), box = document.getElementById('vouchBox');
+  box.innerHTML = '';
+  const list = (w && w.g) || [];
+  if(!list.length) return;
+  const h = document.createElement('div');
+  h.style.cssText = 'font-size:11px;color:#8fb4cc;letter-spacing:.1em;margin-top:4px';
+  h.textContent = '已兌換禮物卷（老師憑此派獎）';
+  box.appendChild(h);
+  list.slice().reverse().forEach(v => {
+    const r = document.createElement('div'); r.className = 'vk';
+    const d = new Date(v.ts);
+    r.innerHTML = '<b>' + v.code + '</b><span>' + (d.getMonth() + 1) + '月' + d.getDate() + '日　' + db.cur + '</span>';
+    box.appendChild(r);
+  });
+}
+function giftCode(){
+  const A = 'ACDEFGHJKLMNPQRTUVWXY34679';
+  let s = '';
+  const w = wal();
+  for(let guard = 0; guard < 40; guard++){
+    s = 'UP-';
+    for(let i = 0; i < 4; i++) s += A[Math.floor(Math.random() * A.length)];
+    if(!((w && w.g) || []).some(v => v.code === s)) break;
+  }
+  return s;
+}
+function buy(c){
+  const w = wal(); if(!w) return;
+  const got = !c.repeat && w.o[c.k];
+  if(got || (w.c || 0) < c.p) return;
+  w.c -= c.p;
+  w.o[c.k] = (w.o[c.k] | 0) + 1;
+  if(c.k === 'gift') (w.g = w.g || []).push({ code: giftCode(), ts: Date.now() });
+  save();
+  try{ sfx(c.k === 'gift' ? 'right' : 'click'); }catch(e){}
+  renderShop();
+}
+
+/* ── 開關 ── */
+const $ = id => document.getElementById(id);
+function openShop(){
+  SHOPW = true;
+  paintChip();
+  const w = wal();
+  $('shopGate').style.display = w ? 'none' : 'flex';
+  $('shopMain').style.display = w ? 'flex' : 'none';
+  if(w) renderShop();
+  show('scrShop');
+}
+window.openShop = openShop;
+$('btnShop').addEventListener('click', () => { try{ sfx('click'); }catch(e){} openShop(); });
+$('btnShopBack').addEventListener('click', () => { SHOPW = false; show('scrTitle'); });
+$('btnWalSwitch').addEventListener('click', () => {
+  db.cur = ''; save();
+  $('shopGate').style.display = 'flex'; $('shopMain').style.display = 'none';
+  paintChip(); $('walIn').focus();
+});
+function doLogin(){
+  const id = ($('walIn').value || '').trim().toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 8);
+  if(!id) return;
+  if(!db.w[id]) db.w[id] = { c: 0, o: {}, g: [] };
+  db.cur = id; save();
+  $('walIn').value = '';
+  renderShop();
+}
+$('walGo').addEventListener('click', doLogin);
+$('walIn').addEventListener('keydown', e => { if(e.key === 'Enter') doLogin(); });
+})();
+</script>
 <script>
 "use strict";
 /* ══════════════════════════════════════════════════════════
@@ -1972,7 +2256,9 @@ const GFX = {
 const SHIPS = [
   { key: 'vulcan',    name: 'VULCAN',    desc: '★☆☆ 慢 雙發 ×0.8',  speed: 130, cd: 0.20, dmg: 0.6, n: 2, off: 7, hp: 2,  r: 5, spr: 'vulcan',    sc: 0.8 },
   { key: 'falcon',    name: 'FALCON',    desc: '★★☆ 中 單發 ×1.0',  speed: 190, cd: 0.16, dmg: 1.0, n: 1, off: 0, hp: 0,  r: 6, spr: 'falcon',    sc: 1.0 },
-  { key: 'intercept', name: 'INTERCEPT', desc: '★★★ 快 重彈 ×1.3', speed: 270, cd: 0.15, dmg: 1.2, n: 1, off: 0, hp: -2, r: 8, spr: 'intercept', sc: 1.3 }
+  { key: 'intercept', name: 'INTERCEPT', desc: '★★★ 快 重彈 ×1.3', speed: 270, cd: 0.15, dmg: 1.2, n: 1, off: 0, hp: -2, r: 8, spr: 'intercept', sc: 1.3 },
+  /* 第 4 部戰機：商店解鎖（lock 指向商品 key） */
+  { key: 'nova',      name: 'NOVA',      desc: '★★★★ 極速 星翼 ×1.6', speed: 310, cd: 0.14, dmg: 1.4, n: 1, off: 0, hp: -3, r: 10, spr: 'nova', sc: 1.6, lock: 'jet4' }
 ];
 /* 得分套用戰機難度倍率（純速度差唔足以令玩家踏難關，所以靠分數補償） */
 const addSc = n => { G.score += Math.round(n * SHIPS[G.ship].sc); };
@@ -6169,6 +6455,7 @@ function resumeRun(){
   G.score = r.score | 0; G.lives = r.lives | 0; G.bombs = r.bombs | 0;
   G.power = r.power || 1; G.revives = r.revives | 0; G.hyper = r.hyper | 0;
   G.ship = r.ship | 0; G.kills = r.kills | 0;
+  if(SHIPS[G.ship] && SHIPS[G.ship].lock && !SHOPOW(SHIPS[G.ship].lock)) G.ship = 1;   /* 存檔帶住未解鎖戰機 → 退回 FALCON */
   G.wrongQ = r.wrongQ || []; G.quizUsed = r.quizUsed || {};
   startMap(Math.min(Math.max(0, r.mapIdx | 0), MAPS.length - 1));
   G.mode = 'play';
@@ -6334,7 +6621,9 @@ function resetRun(keepMap){
   clearRun();                                   /* 新一局：舊續玩點作廢 */
   const d = DF();
   const mi = keepMap ? (G.mapIdx | 0) : 0;   /* 地圖同伴命／分數分離：重玩只重置生命分數武器，唔重置關卡 */
-  G.score = 0; G.lives = Math.max(5, d.lives) + (SHIPS[G.ship].hp | 0); G.bombs = 2; G.power = 1; G.revives = 3;
+  G.score = 0; G.lives = Math.max(5, d.lives) + (SHIPS[G.ship].hp | 0); G.bombs = 2;
+  G.power = SHOPOW('lv3') ? 3 : 1;
+  G.revives = 3 + (SHOPOW('rev') ? 1 : 0);
   G.hyper = 0; G.hyperT = 0; G.hyperReady = 0;
   G.t = 0; G.mapIdx = mi; G.quizUsed = {}; G.kills = 0;
   G.combo = 0; G.comboT = 0; G.maxCombo = 0; G.mapCombo = 0; G.runLog = []; G.adapt = 0;
@@ -7908,7 +8197,7 @@ function draw(){
 
   /* 玩家 */
   if(player && G.mode !== 'over' && G.mode !== 'win'){
-    const g = GFX[SHIPS[G.ship].spr];
+    const g = SHIPGFX(SHIPS[G.ship].spr);
     const blink = player.invT > 0 && Math.floor(player.invT * 12) % 2 === 0;
     /* 復活全對 8 秒護盾：青白光環，最後 3 秒閃爍（純計時器，唔佔 G.weps 任何槽） */
     if(player.reviveShieldT > 0 && (player.reviveShieldT > 3 || Math.floor(G.t * 8) % 2 === 0)){
@@ -8253,7 +8542,7 @@ function updateHUD(){
   /* 右上角生命：玩家戰機剪影（18px）+ 大數字；≤2 轉紅並脈動 */
   const ic = document.getElementById('lifeIcon');
   if(ic){
-    const key = SHIPS[G.ship].spr;
+    const key = SHIPS[G.ship].spr + (SHOPOW('gold') ? '+g' : '');
     if(ic._k !== key){
       ic._k = key; ic.textContent = '';
       const c = document.createElement('canvas');
@@ -8261,7 +8550,7 @@ function updateHUD(){
       c.style.width = c.style.height = '18px';
       const i2 = c.getContext('2d');
       i2.imageSmoothingEnabled = false;
-      const s = GFX[key];
+      const s = SHIPGFX(SHIPS[G.ship].spr);
       if(s){
         const k = 36 / Math.max(s.width, s.height);
         i2.drawImage(s, (36 - s.width * k) / 2, (36 - s.height * k) / 2, s.width * k, s.height * k);
@@ -8445,8 +8734,15 @@ function answer(btn, i, item){
   if(ok){
     btn.classList.add('ok');
     sfx('right');
-    qFb.innerHTML = '<b>正確</b>　' + icon + item.e;
+    /* 金幣：答對 +10；連對每 5 題額外 +30（商店主要收入） */
+    G.coStreak = (G.coStreak || 0) + 1;
+    earnCoin(10);
+    const bonus = (G.coStreak % 5 === 0) ? 30 : 0;
+    if(bonus) earnCoin(bonus);
+    qFb.innerHTML = '<b>正確</b>　' + icon + item.e +
+      '<span style="color:#ffe066">　🪙+10' + (bonus ? ' 連對 +30' : '') + '</span>';
   } else {
+    G.coStreak = 0;
     btn.classList.add('no');
     kids[item.a].classList.add('ok');
     sfx('wrong');
@@ -8473,7 +8769,7 @@ function answer(btn, i, item){
 const LG_NEED = 2;                    /* 三題答對 2 題就過 */
 /* 回生之翼：只要佔住任何一個槽就生效（無彈藥限制、無使用次數） */
 const hasL6 = () => (G.weps || []).some(k => k === 'L6');
-const revCap = () => 3 + (hasL6() ? 1 : 0);
+const revCap = () => 3 + (hasL6() ? 1 : 0) + (SHOPOW('rev') ? 1 : 0);
 /* 回生之翼護環：兩圈緩慢反向旋轉的綠羽（半徑 26–34px），常駐脈動 */
 function drawRevWing(c, x, y, t){
   const a = 0.42 + 0.12 * Math.sin(t * 2.2);
@@ -8627,6 +8923,8 @@ function gameOver(final){
     '得分 <b style="color:#ffe066">' + G.score + '</b><br>最高 <b style="color:#ffe066">' + G.hi + '</b><br>' +
     '抵達 ' + MAPS[G.mapIdx].name + runStats();
   document.getElementById('overInfo').innerHTML += '<br>擊破 <b style="color:#ffe066">' + (G.kills || 0) + '</b>';
+  const cs1 = coinSettle(); earnCoin(cs1);
+  document.getElementById('overInfo').innerHTML += '<br>金幣 <b style="color:#ffe066">🪙+' + cs1 + '</b>　錢包 <b style="color:#ffe066">🪙' + walCoins() + '</b>';
   show('scrOver');
   if(typeof bgmStart === 'function') bgmStart();   // 結算畫面 → 首頁曲
   updateHUD();
@@ -8640,12 +8938,14 @@ function missionClear(){
   document.getElementById('winInfo').innerHTML =
     '得分 <b style="color:#ffe066">' + G.score + '</b><br>最高 <b style="color:#ffe066">' + G.hi + '</b><br>' +
     '四顆星球全部收復，居民安全了。' + runStats();
+  const cs2 = coinSettle(); earnCoin(cs2);
+  document.getElementById('winInfo').innerHTML += '<br>金幣 <b style="color:#ffe066">🪙+' + cs2 + '</b>　錢包 <b style="color:#ffe066">🪙' + walCoins() + '</b>';
   show('scrWin');
   if(typeof bgmStart === 'function') bgmStart();   // 通關畫面 → 首頁曲
   updateHUD();
 }
 function show(id){
-  ['scrTitle', 'scrStory', 'scrSelect', 'scrOver', 'scrWin', 'scrPause', 'scrQuiz', 'scrSet', 'scrLog'].forEach(k => {
+  ['scrTitle', 'scrStory', 'scrSelect', 'scrOver', 'scrWin', 'scrPause', 'scrQuiz', 'scrSet', 'scrLog', 'scrShop'].forEach(k => {
     const el = document.getElementById(k);
     if(el) el.classList.toggle('on', k === id);
   });
@@ -9172,21 +9472,27 @@ document.getElementById('pause').onclick = () => { sfx('click'); togglePause(); 
 function buildShipCards(){
   const row = document.getElementById('shipRow');
   row.innerHTML = '';
+  const four = SHIPS.length > 3;
   SHIPS.forEach((s, i) => {
+    const locked = !!(s.lock && !SHOPOW(s.lock));
+    if(locked && G.ship === i) G.ship = 1;      /* 未解鎖唔可以停在飛機 */
     const d = document.createElement('div');
-    d.className = 'shipcard' + (i === G.ship ? ' sel' : '');
+    d.className = 'shipcard' + (i === G.ship ? ' sel' : '') + (locked ? ' lock' : '');
+    if(four){ d.style.width = '23%'; d.style.minWidth = '78px'; }
     const c = document.createElement('canvas');
-    const g = GFX[s.spr];
+    const g = SHIPGFX(s.spr);
     c.width = g.width * 2; c.height = g.height * 2;
     c.style.width = (g.width * 3) + 'px';
     c.style.height = (g.height * 3) + 'px';
+    if(locked){ c.style.opacity = '.25'; c.style.filter = 'grayscale(1)'; }
     const cx2 = c.getContext('2d');
     cx2.imageSmoothingEnabled = false;
     cx2.drawImage(g, 0, 0, c.width, c.height);
     d.appendChild(c);
     const b = document.createElement('b'); b.textContent = s.name; d.appendChild(b);
-    const it = document.createElement('i'); it.textContent = s.desc; d.appendChild(it);
+    const it = document.createElement('i'); it.textContent = locked ? '🔒 商店解鎖' : s.desc; d.appendChild(it);
     d.onclick = () => {
+      if(locked){ sfx('click'); openShop(); return; }
       G.ship = i;
       sfx('click');
       Array.prototype.forEach.call(row.children, (el, j) => el.classList.toggle('sel', j === i));
