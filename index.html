@@ -177,184 +177,9 @@
   #bomb[disabled]{opacity:.32;box-shadow:none;}
   #bomb small{display:block;font-size:16px;letter-spacing:.06em;color:#9fc6e0;margin-top:1px;}
   .btn.mini{font-size:clamp(10px,2.8vw,13px);padding:.6em 1em;letter-spacing:.16em;}
-  /* 首頁九關地圖選擇：可點區域 ≥ 44×30 */
-  #mapPick{display:flex;flex-wrap:wrap;gap:.45em;justify-content:center;max-width:26em;margin-top:.8em;}
-  #mapPick .btn{margin-top:0;min-width:5.8em;min-height:30px;line-height:1.25;}
-  #mapPick .btn small{display:block;font-size:.78em;opacity:.6;letter-spacing:.08em;}
-  .setbox{width:100%;max-width:22em;margin-top:1.2em;}
-  .setrow{display:flex;align-items:center;justify-content:space-between;gap:.6em;
-    padding:.7em .2em;border-bottom:1px solid rgba(95,208,255,.14);
-    font-size:clamp(12px,3.4vw,15px);color:#c9e2f2;}
-  .seg{display:flex;gap:.3em;}
-  .seg button{font-family:inherit;font-size:clamp(11px,3vw,13px);padding:.4em .7em;cursor:pointer;
-    border:1px solid #22334f;background:rgba(12,20,36,.85);color:#7f9ab5;border-radius:2px;}
-  .seg button.on{border-color:#5fd0ff;color:#0a1420;background:#5fd0ff;font-weight:700;}
-  .sw{font-family:inherit;font-size:clamp(11px,3vw,13px);padding:.4em 1em;cursor:pointer;
-    border:1px solid #22334f;background:rgba(12,20,36,.85);color:#7f9ab5;border-radius:2px;}
-  .sw.on{border-color:#68e8a0;color:#0a1420;background:#68e8a0;font-weight:700;}
-  .logbox{width:100%;max-width:24em;max-height:46vh;overflow-y:auto;margin-top:1em;
-    font-size:clamp(11px,3vw,13px);line-height:1.9;color:#9dbdd4;text-align:left;}
-  .logbox .lb{display:flex;justify-content:space-between;gap:.6em;padding:.35em 0;
-    border-bottom:1px solid rgba(95,208,255,.1);}
-  .logbox .lb b{color:#ffe066;font-weight:700;}
-  .logbox .lb i{font-style:normal;color:#68e8a0;}
-  /* ── 故事頁 ── */
-  #scrStory{background:#03060e;backdrop-filter:none;overflow:hidden;padding:0;
-    justify-content:flex-start;}
-  #stMap{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;}
-  #scrStory .storyin{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;
-    align-items:center;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch;
-    padding:calc(16px + var(--sat)) calc(14px + var(--sar)) calc(16px + var(--sab)) calc(14px + var(--sal));}
-  #scrStory .storyin>*{flex:0 0 auto;}
-  .storyscan{position:absolute;inset:0;z-index:3;pointer-events:none;
-    background:repeating-linear-gradient(180deg,rgba(95,208,255,.07) 0 1px,rgba(0,0,0,0) 1px 3px);}
-  .storyalarm{position:absolute;left:calc(12px + var(--sal));top:calc(12px + var(--sat));z-index:4;
-    display:flex;align-items:center;gap:.5em;font-size:clamp(10px,2.8vw,12px);
-    letter-spacing:.4em;color:#ff8fa3;}
-  .storyalarm i{width:7px;height:7px;border-radius:50%;background:#ff2d55;
-    box-shadow:0 0 8px #ff2d55;animation:storyBlink 2.4s ease-in-out infinite;}
-  @keyframes storyBlink{0%,100%{opacity:.22}50%{opacity:1}}
-  /* 右上角留 54px 給 #musBtn（38px + 8px 邊距），避免窄螢幕被音樂鍵蓋住 */
-#btnStorySkip{position:absolute;right:calc(56px + var(--sar));top:calc(10px + var(--sat));
-    z-index:4;pointer-events:auto;font-family:inherit;font-size:clamp(11px,3vw,13px);
-    letter-spacing:.24em;padding:.5em 1em;border:1px solid rgba(95,208,255,.45);border-radius:2px;
-    background:rgba(6,14,26,.7);color:#8fb4cc;cursor:pointer;}
-  #btnStorySkip:active{background:rgba(95,208,255,.3);color:#04121c;}
-  .storypanel{position:relative;width:100%;max-width:26em;margin-top:2.2em;
-    padding:1.4em 1.1em 1.2em 1.4em;background:rgba(4,10,22,.72);
-    border:1px solid rgba(95,208,255,.16);border-radius:2px;}
-  .storypanel::before,.storypanel::after{content:'';position:absolute;width:16px;height:16px;
-    border:2px solid #5fd0ff;pointer-events:none;}
-  .storypanel::before{left:-1px;top:-1px;border-right:0;border-bottom:0;}
-  .storypanel::after{right:-1px;bottom:-1px;border-left:0;border-top:0;}
-  .storyframe{position:absolute;inset:0;pointer-events:none;}
-  .storyframe::before,.storyframe::after{content:'';position:absolute;width:16px;height:16px;
-    border:2px solid #5fd0ff;}
-  .storyframe::before{right:-1px;top:-1px;border-left:0;border-bottom:0;}
-  .storyframe::after{left:-1px;bottom:-1px;border-right:0;border-top:0;}
-  .storytext{margin-top:.9em;padding-left:1em;border-left:2px solid #5fd0ff;
-    text-align:left;font-size:clamp(13px,3.8vw,17px);line-height:1.95;color:#c9e2f2;}
-  .storyline{opacity:0;transform:translateY(6px);transition:opacity .45s,transform .45s;
-    min-height:1.95em;}
-  .storyline.on{opacity:1;transform:none;}
-  /* ── 故事頁：全息星圖 ── */
-  #scrStory .stText{position:absolute;left:0;right:0;top:0;bottom:0;z-index:2;margin:0 auto;
-    max-width:760px;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    text-align:center;
-    padding:calc(52px + var(--sat)) calc(18px + var(--sar)) calc(104px + var(--sab)) calc(18px + var(--sal));}
-  #scrStory .stL{margin:0;font-size:clamp(15px,2.2vw,19px);line-height:1.9;
-    color:rgba(200,235,255,.78);letter-spacing:.05em;opacity:0;}
-  #scrStory .stText.on .stL{animation:stIn .9s cubic-bezier(.22,.7,.3,1) both;}
-  #scrStory .stText.fast .stL{animation:none;opacity:1;transform:none;}
-  @keyframes stIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
-  #scrStory .stBig{font-size:clamp(22px,3.6vw,34px);font-weight:800;line-height:1.5;
-    color:#fff;letter-spacing:.04em;text-shadow:0 0 18px #4cf;}
-  #scrStory .stGap{margin-top:.9em;}
-  #scrStory #btnStoryGo{position:absolute;left:50%;bottom:calc(30px + var(--sab));z-index:6;
-    margin:0;transform:translateX(-50%);opacity:0;pointer-events:none;transition:opacity .7s;}
-  #scrStory #btnStoryGo.on{opacity:1;pointer-events:auto;}
-  /* 選關：9 粒星亮起可點 */
-  #scrStory.pick #stMap{pointer-events:auto;cursor:pointer;}
-  #scrStory.pick .stText{opacity:0;pointer-events:none;transition:opacity .6s;}
-  #scrStory.pick #btnStoryGo{opacity:0!important;pointer-events:none!important;}
-  #stHint{position:absolute;left:0;right:0;bottom:calc(28px + var(--sab));z-index:6;margin:0 auto;
-    text-align:center;font-size:clamp(12px,1.8vw,16px);letter-spacing:.16em;
-    color:rgba(150,225,255,.9);text-shadow:0 0 18px rgba(95,208,255,.75);
-    opacity:0;transition:opacity .7s;pointer-events:none;}
-  #scrStory.pick #stHint{opacity:1;}
-  #btnStorySkip{top:calc(10px + var(--sat));bottom:auto;
-    background:rgba(0,0,0,.26);border-color:rgba(120,220,255,.20);color:rgba(150,220,255,.55);
-    letter-spacing:.2em;padding:.4em .8em;font-size:clamp(10px,2.8vw,12px);}
-  @media (max-width:400px){
-    #scrStory .stL{font-size:14px;}
-    #scrStory .stBig{font-size:clamp(19px,5.6vw,26px);}
-  }
-  @media (orientation:landscape) and (max-height:560px){
-    #scrStory .stText{padding-top:calc(30px + var(--sat));padding-bottom:calc(76px + var(--sab));}
-    #scrStory .stL{font-size:13px;line-height:1.6;}
-    #scrStory .stBig{font-size:clamp(18px,3vw,25px);}
-    #scrStory #btnStoryGo{bottom:calc(14px + var(--sab));height:48px;}
-  }
-  @media (orientation:landscape) and (max-height:560px){
-    .storypanel{margin-top:1.6em;padding:.7em .8em .6em .9em;max-width:34em;}
-    .storytext{font-size:12px;line-height:1.5;margin-top:.4em;}
-    .storyline{min-height:1.5em;}
-    #btnStoryGo{margin-top:.6em;}
-    #scrStory .storyin{padding:calc(6px + var(--sat)) calc(8px + var(--sar)) calc(6px + var(--sab)) calc(8px + var(--sal));}
-    .storyalarm{left:calc(8px + var(--sal));top:calc(6px + var(--sat));}
-  }
-  @media (orientation:landscape) and (max-height:560px){
-    #stage{height:100vh;height:100dvh;width:auto;}
-    #hud{font-size:14px;letter-spacing:.04em;
-      padding:calc(4px + var(--sat)) calc(6px + var(--sar)) 4px calc(6px + var(--sal));}
-    #mute{right:calc(4px + var(--sar));bottom:calc(4px + var(--sab));}
-    #fs{right:calc(4px + var(--sar));bottom:calc(32px + var(--sab));}
-    .screen{padding:.6em;justify-content:flex-start;}
-    .setbox{margin-top:.4em;}
-    .setrow{padding:.34em .2em;font-size:12px;}
-    .btn{margin-top:.5em;padding:.5em 1.4em;}
-    #scrQuiz{padding:.5em;}
-    #scrQuiz .q{font-size:15px;line-height:1.35;margin:.3em 0 .5em;}
-    #scrQuiz .opts{gap:.35em;}
-    #scrQuiz .opt{font-size:13px;min-height:0;padding:.45em .8em;}
-    #scrQuiz .fb{font-size:12px;min-height:2.4em;margin-top:.4em;line-height:1.45;}
-    h1{font-size:clamp(15px,3.4vw,20px)!important;}
-    .tag{font-size:clamp(10px,2.4vw,12px);}
-  }
-  @media (max-height:520px){ .tag{line-height:1.6;} h1{font-size:20px;} }
-  /* ══════════ 標題頁：遊戲封面 ══════════ */
-  #scrTitle{justify-content:space-between!important;align-items:center;height:100%;
-    padding:4vh 5vw max(5vh,env(safe-area-inset-bottom));
-    background:radial-gradient(120% 70% at 50% 16%,#0a1c33 0%,#04070f 62%,#02040a 100%);}
-  .ttHero{display:flex;flex-direction:column;align-items:center;justify-content:center;
-    min-height:55vh;flex:0 0 auto;animation:ttFloat 4s ease-in-out infinite;}
-  .ttName{margin:0;font-size:clamp(38px,9vw,84px)!important;font-weight:900;letter-spacing:.14em;
-    color:#eaf9ff;text-shadow:0 0 12px #4ff,0 0 32px #08f,0 0 64px #036;
-    animation:ttGlow 3s ease-in-out infinite alternate;}
-  .ttSub{margin-top:.7em;font-size:13px;letter-spacing:.5em;text-indent:.5em;color:#6ff8ff;opacity:.55;}
-  .ttTag{margin-top:1.1em;font-size:15px;letter-spacing:.06em;color:#9fe8ff;opacity:.92;}
-  .ttCta{position:relative;margin-top:1.6em;width:min(360px,78vw);height:62px;border:0;flex:0 0 auto;
-    border-radius:999px;cursor:pointer;font-family:inherit;color:#fff;
-    background:linear-gradient(135deg,#0af,#06f 50%,#04a);
-    box-shadow:0 0 24px #0af8,inset 0 1px 0 #fff4;transition:.18s cubic-bezier(.2,.8,.3,1);}
-  .ttCta span{display:block;font-size:19px;font-weight:800;letter-spacing:.22em;text-indent:.22em;}
-  .ttCta b{display:block;margin-top:3px;font-size:9px;font-weight:600;letter-spacing:.4em;opacity:.7;}
-  .ttCta::after{content:'';position:absolute;inset:-4px;border-radius:999px;
-    border:2px solid #7fe9ff;pointer-events:none;animation:ttPulse 2s infinite;}
-  .ttCta:hover{filter:brightness(1.18);transform:translateY(-2px);}
-  #mapPick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:900px;
-    margin:1.8em 0 0;flex:0 0 auto;}
-  .mcard{position:relative;aspect-ratio:1.35;border:1px solid var(--mcb);border-radius:14px;
-    padding:10px 12px;cursor:pointer;font-family:inherit;text-align:left;color:#fff;overflow:hidden;
-    background:linear-gradient(150deg,var(--mca),transparent 70%);
-    transition:.18s cubic-bezier(.2,.8,.3,1);}
-  .mcard .mno{position:absolute;left:11px;top:9px;font-size:clamp(20px,3.4vw,30px);font-weight:900;
-    line-height:1;color:var(--mc);opacity:.95;}
-  .mcard .mnm{position:absolute;left:0;right:0;top:50%;transform:translateY(-30%);text-align:center;
-    font-size:15px;font-weight:700;letter-spacing:.05em;color:#fff;}
-  .mcard .mgr{position:absolute;right:9px;bottom:8px;font-size:10px;font-style:normal;padding:2px 8px;
-    border-radius:999px;color:var(--mc);background:var(--mca);}
-  .mcard .mbst{position:absolute;left:10px;bottom:9px;font-size:10px;font-style:normal;
-    color:#cfd8e8;opacity:.75;letter-spacing:.04em;}
-  .mcard::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;border-radius:14px 14px 0 0;
-    background:var(--mc);opacity:.9;}
-  .mcard:hover{transform:translateY(-4px) scale(1.03);border-color:var(--mc);box-shadow:0 0 20px var(--mcb);}
-  .mcard:active{transform:translateY(-1px) scale(1.01);}
-  .ttSec{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;
-    margin-top:auto;padding-top:2vh;opacity:.8;order:2;}
-  /* 動態插入嘅「最高紀錄」排喺按鈕列之上，唔打亂封面版面 */
-  #scrTitle #boardBox{order:1;max-width:420px!important;margin-top:1.2em;text-align:center;opacity:.72;}
-  .ttGhost{background:none;border:1px solid #ffffff22;border-radius:999px;padding:9px 22px;
-    color:#c9e2f2;font-size:11px;letter-spacing:.16em;font-family:inherit;cursor:pointer;}
-  .ttGhost:hover{background:#ffffff10;color:#fff;}
-  @keyframes ttGlow{from{opacity:.75;}to{opacity:1;}}
-  @keyframes ttFloat{0%,100%{transform:translateY(-6px);}50%{transform:translateY(6px);}}
-  @keyframes ttPulse{from{transform:scale(1);opacity:.6;}to{transform:scale(1.18);opacity:0;}}
+  /* 首頁九關地圖選擇：可點區域 ≥ 44×30 */  @keyframes ttPulse{from{transform:scale(1);opacity:.6;}to{transform:scale(1.18);opacity:0;}}
   @media (max-width:600px){
-    .ttName{font-size:34px!important;}
-    .ttHero{min-height:46vh;}
-    #mapPick{grid-template-columns:repeat(2,1fr);}
-    .ttCta{width:86vw;}
+.ttCta{width:86vw;}
   }
   /* ══════════ 故事頁：出發按鈕 ══════════ */
   #scrStory #btnStoryGo{width:min(360px,78vw);height:62px;border:0;border-radius:999px;
@@ -385,22 +210,6 @@
   <button id="fs" title="全螢幕">⛶</button>
   <button id="pause" title="暫停">❚❚</button>
   <button id="bomb" title="炸彈">✦<small>0</small></button>
-
-  <div class="screen" id="scrTitle">
-    <div class="ttHero">
-      <h1 class="ttName">宇宙守護者</h1>
-      <div class="ttSub">UNIVERSE PROTECTOR</div>
-      <div class="ttTag">九顆星球，一条航線。你就是最后的防线。</div>
-    </div>
-    <button class="btn" id="btnStart" style="margin-bottom:.55em">開始任務</button>
-    <div id="mapPick"></div>
-    <div class="ttSec">
-      <button class="ttGhost" id="btnShop">商店</button>
-      <button class="ttGhost" id="btnSet">設定</button>
-      <button class="ttGhost" id="btnLog">學習記錄</button>
-      <button class="ttGhost" id="btnBank" style="display:none">題庫</button>
-    </div>
-  </div>
 
   <div class="screen" id="scrBank">
     <h1 style="font-size:clamp(16px,4.6vw,22px)">題庫</h1>
@@ -471,6 +280,11 @@
       <button class="btn" id="btnRunResume" style="display:none">繼續上次進度</button>
       <button class="btn" id="btnGo">出擊</button>
       <button class="btn dim" id="btnShop2">商店</button>
+    </div>
+    <div class="row" style="margin-top:.9em;gap:8px">
+      <button class="btn dim mini" id="btnSet">設定</button>
+      <button class="btn dim mini" id="btnLog">學習記錄</button>
+      <button class="btn dim mini" id="btnBank" style="display:none">題庫</button>
     </div>
   </div>
 
@@ -919,7 +733,6 @@ function openShop(){
   show('scrShop');
 }
 window.openShop = openShop;
-$('btnShop').addEventListener('click', () => { try{ sfx('click'); }catch(e){} openShop(); });
 $('btnShop2').addEventListener('click', () => { try{ sfx('click'); }catch(e){} openShop(); });
 $('btnShopBack').addEventListener('click', () => { SHOPW = false; show(shopFrom); });
 $('btnWalSwitch').addEventListener('click', () => {
@@ -6579,8 +6392,7 @@ function saveLvBest(mapIdx, score, combo){
   o.c = Math.max(o.c | 0, combo | 0);
   b[m.id] = o;
   try { localStorage.setItem('gw_lv', JSON.stringify(b)); } catch(e){}
-  paintMapPick();
-}
+  }
 
 /* ── 續玩：背景被瀏覽器回收（iOS/Android 常見）都唔會失進度 ── */
 const RUN_KEY = 'gw_run';
@@ -6655,16 +6467,25 @@ function renderSet(){
   sa.className = 'sw' + (SET.adaptive ? ' on' : '');
   sa.onclick = () => { SET.adaptive = !SET.adaptive; saveSet(); renderSet(); };
 }
+function boardHTML(){
+  const b = loadBoard();
+  if(!b.length) return '';
+  return '<div style="color:#5fd0ff;letter-spacing:.16em;margin:0 0 .4em">最高紀錄</div>' +
+    b.slice(0, 5).map((r, i) => '<div style="display:flex;justify-content:space-between;font-size:12px;color:#7f9ab5">' +
+      '<span>' + (i + 1) + '. ' + r.m + '</span><b style="color:#ffe066">' + r.s + '</b></div>').join('') +
+    '<hr style="border:0;border-top:1px solid #ffffff14;margin:1em 0">';
+}
 function renderLog(){
   const box = document.getElementById('logBox');
+  const bd = boardHTML();
   const keys = Object.keys(QLOG);
   if(!keys.length){
-    box.innerHTML = '<p style="opacity:.55">還沒有記錄。完成一次關卡校驗後再來看。</p>';
+    box.innerHTML = bd + '<p style="opacity:.55">還沒有記錄。完成一次關卡校驗後再來看。</p>';
     return;
   }
   const by = {};
   keys.forEach(k => { const r = QLOG[k]; (by[r.m] = by[r.m] || []).push(r); });
-  let html = '';
+  let html = bd;
   Object.keys(by).forEach(m => {
     const list = by[m];
     const tot = list.reduce((s, r) => s + r.a, 0);
@@ -6679,21 +6500,6 @@ function renderLog(){
     });
   });
   box.innerHTML = html;
-}
-function renderBoard(){
-  let el = document.getElementById('boardBox');
-  if(!el){
-    el = document.createElement('div');
-    el.id = 'boardBox';
-    el.style.cssText = 'margin-top:1.2em;width:100%;max-width:20em;font-size:clamp(10px,2.8vw,12px);color:#7f9ab5;line-height:1.8';
-    document.getElementById('scrTitle').appendChild(el);
-  }
-  const b = loadBoard();
-  if(!b.length){ el.innerHTML = ''; return; }
-  el.innerHTML = '<div style="color:#5fd0ff;letter-spacing:.2em;margin-bottom:.3em">最高紀錄</div>' +
-    b.slice(0, 5).map((r, i) =>
-      '<div style="display:flex;justify-content:space-between"><span>' + (i + 1) + '. ' + r.m +
-      '</span><b style="color:#ffe066">' + r.s + '</b></div>').join('');
 }
 function exportCsv(){
   const rows = [['科目', '題目', '答對次數', '作答次數', '正確率', '解釋']];
@@ -9100,11 +8906,10 @@ function missionClear(){
   updateHUD();
 }
 function show(id){
-  ['scrTitle', 'scrStory', 'scrSelect', 'scrOver', 'scrWin', 'scrPause', 'scrQuiz', 'scrSet', 'scrLog', 'scrShop'].forEach(k => {
+  ['scrStory', 'scrSelect', 'scrOver', 'scrWin', 'scrPause', 'scrQuiz', 'scrSet', 'scrLog', 'scrShop'].forEach(k => {
     const el = document.getElementById(k);
     if(el) el.classList.toggle('on', k === id);
   });
-  if(id === 'scrTitle') renderBoard();
   if(id === 'scrSelect') syncResume();
   syncBombBtn();
 }
@@ -9544,24 +9349,6 @@ function togglePause(){
 /* 首頁只列 9 關；m7/m8/m9 係 m13/m46/m16 嘅分支路線，唔入選單（MAPS 資料與觸發邏輯保留） */
 const MENU9 = [['m1', '#5fd0ff'], ['m2', '#8f7bff'], ['m3', '#c07bff'], ['m4', '#ffc24d'],
   ['m5', '#4fe0d0'], ['m6', '#3ddc84'], ['m13', '#ff8f4d'], ['m46', '#ff5f8f'], ['m16', '#ffe066']];
-function paintMapPick(){
-  const LB = loadLvBest();
-  document.getElementById('mapPick').innerHTML = MENU9.map(([id, col], n) => {
-    const i = MAPS.findIndex(x => x.id === id), m = MAPS[i], b = LB[id];
-    return '<button class="mcard jmap" data-m="' + i + '" style="--mc:' + col +
-      ';--mca:' + col + '1f;--mcb:' + col + '66">' +
-      '<b class="mno">' + (n + 1) + '</b><span class="mnm">' + m.name + '</span>' +
-      '<i class="mgr">' + m.grade + '</i>' +
-      (b && b.s ? '<i class="mbst">' + b.s + (b.c > 1 ? ' ×' + b.c : '') + '</i>' : '') +
-      '</button>';
-  }).join('');
-  document.querySelectorAll('.jmap').forEach(el => el.onclick = () => {
-    ac(); sfx('click');
-    hideAll(); resetRun();
-    startMap(+el.dataset.m); G.mode = 'play';
-  });
-}
-paintMapPick();
 document.getElementById('btnRunResume').onclick = resumeRun;
 syncResume();
 window.addEventListener('pagehide', saveRun);
@@ -9575,11 +9362,6 @@ document.getElementById('scrStory').addEventListener('click', e => {
   storyJump();
 });
 window.addEventListener('keydown', () => { if(G.mode === 'story' && !stPick) storyJump(); });
-document.getElementById('btnStart').onclick = () => {
-  sfx('click');
-  hideAll();
-  startStory();
-};
 document.getElementById('btnGo').onclick = () => {
   sfx('click');
   hideAll();
