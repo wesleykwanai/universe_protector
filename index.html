@@ -574,6 +574,8 @@
 .c5 .buy{color:#ff8ad0;border-color:#b64d8a;}
 .card.own{opacity:.5;filter:saturate(.35);}
 .card.own .buy{color:#7f93a8!important;border-color:#3a4a66!important;}
+.card.eq{border-color:#ffe066!important;box-shadow:0 0 0 1px rgba(255,224,102,.55),0 0 16px rgba(255,224,102,.22) inset;}
+.buy.eq{color:#ffe066!important;border-color:#c9a227!important;background:rgba(255,224,102,.14);}
 .buy.poor{color:#63788f!important;border-color:#2a3a52!important;cursor:default;}
 .vouch{width:100%;max-width:660px;display:flex;flex-direction:column;gap:6px;font-size:11.5px;color:#9fb8cc;}
 .vk{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:.5em .8em;border-radius:9px;
@@ -601,6 +603,14 @@ const save = () => { try{ localStorage.setItem(WKEY, JSON.stringify(db)); }catch
       delete o.gold; db.w[id].o = o; ch = true;
     }
   });
+  /* 舊買家：已擁有即自動穿上，可以自由除下 */
+  if(!db.m2){
+    Object.keys(db.w).forEach(id => {
+      const w = db.w[id]; w.o = w.o || {}; w.e = w.e || {};
+      ['vulcan', 'falcon', 'intercept', 'nova'].forEach(s => { if(w.o['g_' + s] && !w.e[s]) w.e[s] = 'gold'; });
+    });
+    db.m2 = 1; ch = true;
+  }
   if(ch) save();
 })();
 let wal = () => db.w[db.cur] || null;
@@ -648,6 +658,13 @@ const PAL_NOVA = ['#0b0d12','#cfd8e6','#66748c','#ffffff','#7fe8ff','#ff5cc8','#
 const goldPal = eng => ['#1f1505','#e0b32e','#8a6b16','#fff0a8','#fffbe6',eng,'#05070f','#ff4d6d','#68e8a0','#c07bff'];
 const GENG = { falcon:'#ffd166', intercept:'#fff3c4', vulcan:'#ffc94a', nova:'#ffe066' };
 let GOLDGFX = null;
+/* 皮膚登記表：新增皮膚＝這裡加一行 + 商店加一張卡（skin / sk 欄） */
+const SKINFX = {
+  base: key => GFX[key],
+  gold: key => goldGFX()[key]
+};
+const skinEQ = () => ((wal() && wal().e) || {});
+window.SKINOF = key => skinEQ()[key] || 'base';
 function goldGFX(){
   if(GOLDGFX) return GOLDGFX;
   GOLDGFX = {};
@@ -660,15 +677,16 @@ function goldGFX(){
 /* 單一出口：遊戲所有地方都經這裡拿戰機圖，金色塗裝一個開關就全部生效 */
 window.SHIPGFX = key => {
   if(key === 'nova' && !GFX.nova) GFX.nova = raster(novaSprite(), PAL_NOVA);
-  return SHOPOW('g_' + key) ? goldGFX()[key] : GFX[key];
+  const s = skinEQ()[key];
+  return (SKINFX[s] || SKINFX.base)(key);
 };
 
 /* ── 商品 ── */
 const CARDS = [
-  { k:'g_vulcan',    cls:'c1a', name:'VULCAN 金',    sub:'青綠重甲轉金色',      p:400, icon:'ship', sk:'vulcan' },
-  { k:'g_falcon',    cls:'c1b', name:'FALCON 金',    sub:'寶藍三翼轉金色',      p:400, icon:'ship', sk:'falcon' },
-  { k:'g_intercept', cls:'c1c', name:'INTERCEPT 金', sub:'紫翼快機轉金色',      p:400, icon:'ship', sk:'intercept' },
-  { k:'g_nova',      cls:'c1d', name:'NOVA 金',      sub:'星翼戰機轉金色',      p:400, icon:'ship', sk:'nova', need:'jet4' },
+  { k:'g_vulcan',    cls:'c1a', name:'VULCAN 金',    sub:'青綠重甲轉金色',      p:400, icon:'ship', sk:'vulcan', skin:'gold' },
+  { k:'g_falcon',    cls:'c1b', name:'FALCON 金',    sub:'寶藍三翼轉金色',      p:400, icon:'ship', sk:'falcon', skin:'gold' },
+  { k:'g_intercept', cls:'c1c', name:'INTERCEPT 金', sub:'紫翼快機轉金色',      p:400, icon:'ship', sk:'intercept', skin:'gold' },
+  { k:'g_nova',      cls:'c1d', name:'NOVA 金',      sub:'星翼戰機轉金色',      p:400, icon:'ship', sk:'nova', skin:'gold', need:'jet4' },
   { k:'lv3',   cls:'c2', name:'起始火力 LV3', sub:'一開局就三向齊射',        p:450, icon:'pow' },
   { k:'rev',   cls:'c3', name:'永久復活 +1',  sub:'每局復活 3 次 → 4 次',    p:600, icon:'rev' },
   { k:'jet4',  cls:'c4', name:'解鎖 NOVA',    sub:'第 4 部戰機 · 極速高風險', p:800, icon:'ship', sk:'nova' },
@@ -717,23 +735,31 @@ function renderShop(){
     const got = !c.repeat && w.o[c.k];
     const need = c.need && !w.o[c.need];
     const can = !got && !need && (w.c || 0) >= c.p;
+    const eq = !!(c.skin && got && (w.e || {})[c.sk] === c.skin);
     const el = document.createElement('div');
-    el.className = 'card ' + c.cls + (got ? ' own' : '');
+    el.className = 'card ' + c.cls + (eq ? ' eq' : (got && !c.skin ? ' own' : ''));
     el.appendChild(iconHTML(c, 44));
     const b = document.createElement('b'); b.textContent = c.name; el.appendChild(b);
     const i = document.createElement('i'); i.textContent = c.sub; el.appendChild(i);
     const pr = document.createElement('div'); pr.className = 'pr'; pr.textContent = '🪙 ' + c.p; el.appendChild(pr);
-    const bt = document.createElement('button'); bt.className = 'buy' + (!got && !can ? ' poor' : '');
-    bt.textContent = got ? '已擁有' : (need ? '先解鎖 NOVA' : (c.repeat ? '兌換' : '購買'));
-    bt.disabled = got || !can;
-    bt.onclick = () => buy(c);
+    const bt = document.createElement('button');
+    bt.className = 'buy' + (eq ? ' eq' : '') + (!got && !can ? ' poor' : '');
+    if(c.skin){
+      bt.textContent = got ? (eq ? '使用中' : '套用') : (need ? '需先解鎖' : '購買');
+      bt.disabled = !got && !can;
+      bt.onclick = got ? (() => applySkin(c)) : (() => buy(c));
+    } else {
+      bt.textContent = got ? '已擁有' : (need ? '需先解鎖' : (c.repeat ? '兌換' : '購買'));
+      bt.disabled = got || !can;
+      bt.onclick = () => buy(c);
+    }
     el.appendChild(bt);
     grid.appendChild(el);
   });
   let hint = document.getElementById('shopHint');
   if(!hint){
     hint = document.createElement('div'); hint.className = 'shopHint'; hint.id = 'shopHint';
-    hint.textContent = '答對一題 +10，連對 5 題 +30，完局再按分數加幣';
+    hint.textContent = '答對一題 +10，連對 5 題 +30；已買塗裝按「套用」，「使用中」再按一下回復原色';
     grid.parentNode.insertBefore(hint, grid.nextSibling);
   }
   renderVouch();
@@ -765,6 +791,15 @@ function giftCode(){
   }
   return s;
 }
+/* 套用 / 除下皮膚：再按一下「使用中」就回復原色 */
+function applySkin(c){
+  const w = wal(); if(!w || !w.o[c.k]) return;
+  w.e = w.e || {};
+  if(w.e[c.sk] === c.skin) delete w.e[c.sk]; else w.e[c.sk] = c.skin;
+  save();
+  try{ sfx('click'); }catch(e){}
+  renderShop();
+}
 function buy(c){
   const w = wal(); if(!w) return;
   const got = !c.repeat && w.o[c.k];
@@ -772,6 +807,7 @@ function buy(c){
   if(got || (w.c || 0) < c.p) return;
   w.c -= c.p;
   w.o[c.k] = (w.o[c.k] | 0) + 1;
+  if(c.skin){ w.e = w.e || {}; w.e[c.sk] = c.skin; }   /* 買完即穿上 */
   if(c.k === 'gift') (w.g = w.g || []).push({ code: giftCode(), ts: Date.now() });
   save();
   try{ sfx(c.k === 'gift' ? 'right' : 'click'); }catch(e){}
@@ -8567,7 +8603,7 @@ function updateHUD(){
   /* 右上角生命：玩家戰機剪影（18px）+ 大數字；≤2 轉紅並脈動 */
   const ic = document.getElementById('lifeIcon');
   if(ic){
-    const key = SHIPS[G.ship].spr + (SHOPOW('g_' + SHIPS[G.ship].spr) ? '+g' : '');
+    const key = SHIPS[G.ship].spr + '|' + window.SKINOF(SHIPS[G.ship].spr);
     if(ic._k !== key){
       ic._k = key; ic.textContent = '';
       const c = document.createElement('canvas');
