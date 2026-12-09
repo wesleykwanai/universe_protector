@@ -661,6 +661,69 @@ function novaSprite(){
 const PAL_NOVA = ['#0b0d12','#cfd8e6','#66748c','#ffffff','#7fe8ff','#ff5cc8','#05070f','#ff4d6d','#68e8a0','#c07bff'];
 const goldPal = eng => ['#1f1505','#e0b32e','#8a6b16','#fff0a8','#fffbe6',eng,'#05070f','#ff4d6d','#68e8a0','#c07bff'];
 const GENG = { falcon:'#ffd166', intercept:'#fff3c4', vulcan:'#ffc94a', nova:'#ffe066' };
+
+/* ── 新增皮膚：半寬輪廓 + 統一畫風（機身 / 後段暗部 / 全向描邊 / 座艙 / 引擎 / 翼尖）── */
+const SKINDEF = {
+  lava:   { jet:'vulcan', name:'熔岩・重砲艇',   tier:300, pal:['#1d0a04','#ff6a1a','#a63a06','#ffc46b','#fff4c2','#ffe066','#120703','#ff4d6d','#68e8a0','#c07bff'],
+            hw:[1,3,5,6,7,9,9,9,9,9,8,7,6,5,5,4,4,3,2,1] },
+  silver: { jet:'vulcan', name:'白銀・後翼衛士', tier:300, pal:['#101720','#c9d6e4','#78879a','#ffffff','#eaf6ff','#bff4ff','#0b1118','#ff7a90','#8ff0c0','#b9a6ff'],
+            hw:[1,2,2,3,3,4,4,5,5,5,5,5,6,9,9,8,6,4,3,2] },
+  neon:   { jet:'falcon', name:'霓虹・前掠箭翼', tier:300, pal:['#1a0620','#ff3d9a','#a01b5e','#ffd0e8','#ffffff','#5ff5ff','#12041a','#ff4d6d','#68e8a0','#7b5cff'],
+            hw:[1,2,2,3,5,7,9,9,7,5,4,3,2,2,2,2,2,1,1,0] },
+  aurora: { jet:'falcon', name:'極光・雙翼刃',   tier:300, pal:['#12122e','#9b7bff','#5a3fa8','#b6f0ff','#ffffff','#5cf0c8','#0b0b20','#ff7aa8','#68e8a0','#c07bff'],
+            hw:[1,2,2,3,6,9,9,4,4,4,7,7,5,4,3,3,2,2,1,0] },
+  shadow: { jet:'intercept', name:'暗影・飛翼',   tier:300, pal:['#0a0a12','#3a3a52','#191926','#ff5c9a','#ffd6e8','#ff2f6b','#06060c','#ff4d6d','#68e8a0','#c07bff'],
+            hw:[1,2,4,6,8,8,7,6,5,4,4,3,3,2,2,2,2,1,1,0] },
+  crimson:{ jet:'intercept', name:'猩紅・三叉戟', tier:300, pal:['#1e0407','#e8253f','#8a0f22','#ff9aa8','#fff0f2','#ffd166','#120305','#ff4d6d','#68e8a0','#c07bff'],
+            hw:[1,1,2,4,7,7,5,3,3,5,7,7,5,3,2,2,2,1,1,0] },
+  titan:  { jet:'vulcan', name:'泰坦・雙引擎重艦', tier:500, feat:'intake', pal:['#16110c','#7d8794','#3d4650','#ffb066','#fff6e8','#ff8a3d','#0b0906','#ff4d6d','#68e8a0','#c07bff'],
+            hw:[0,2,3,3,4,4,5,6,6,6,12,12,12,12,12,10,9,8,7,6,6,5,4,4,3,3,2,1] },
+  storm:  { jet:'falcon', name:'疾風・可變翼',   tier:500, feat:'canard', pal:['#06121c','#3ad0ff','#136a92','#d0f4ff','#ffffff','#9fffe0','#030b12','#ff4d6d','#68e8a0','#c07bff'],
+            hw:[0,1,2,2,3,4,4,5,5,6,12,12,12,12,8,6,5,5,4,4,3,3,2,2,1,1,1,0] },
+  spectre:{ jet:'intercept', name:'幻影・飛翼',   tier:500, feat:'fin', pal:['#0b0620','#8f6bff','#3f2a8a','#dcc8ff','#ffffff','#7bdcff','#060414','#ff4d6d','#68e8a0','#c07bff'],
+            hw:[0,1,1,2,3,4,5,6,7,8,9,10,12,12,12,10,9,8,7,6,5,4,3,3,2,2,1,1] }
+};
+const SKINCACHE = {};
+function hwShip(hw, pal, feat){
+  const H = hw.length, M = Math.max.apply(null, hw);
+  const solid = (y,x) => y >= 0 && y < H && Math.abs(x) <= hw[y];
+  const ck = [Math.round(H * 0.13), Math.round(H * 0.13) + 1];
+  const dark = Math.round(H * 0.65);
+  return makeSprite({
+    halfW: hw,
+    paint(g, cx, I){
+      const px = (y,x,k) => { if(x >= -M && x <= M) g.hline(cx + x, cx + x, y, I[k]); };
+      for(let y = 0; y < H; y++) for(let x = -hw[y]; x <= hw[y]; x++) px(y, x, y >= dark ? 'D' : 'B');
+      for(let y = 0; y < H; y++) for(let x = -hw[y]; x <= hw[y]; x++)
+        if(!solid(y-1,x) || !solid(y+1,x) || !solid(y,x-1) || !solid(y,x+1)) px(y, x, 'c');
+      for(let y = ck[1] + 2; y < H - 2; y++) if(hw[y] >= 1) px(y, 0, 'c');
+      ck.forEach(y => g.hline(cx - 1, cx + 1, y, I.w));
+      px(ck[0] - 1, 0, 'o');
+      for(let y = 0; y < H; y++){
+        const pv = y ? hw[y-1] : 0, nx = y < H-1 ? hw[y+1] : 0;
+        if(hw[y] > pv && hw[y] >= nx && hw[y] >= 3){ px(y, hw[y], 'o'); px(y, -hw[y], 'o'); }
+      }
+      if(feat === 'intake'){
+        for(let y = Math.round(H*0.52); y < Math.round(H*0.66); y++)
+          for(let x = Math.round(M*0.55); x <= Math.round(M*0.82); x++){ px(y,x,'o'); px(y,-x,'o'); }
+      }
+      if(feat === 'canard'){
+        for(let y = Math.round(H*0.2); y < Math.round(H*0.2) + 2; y++)
+          for(let x = Math.round(M*0.45); x <= M-1; x++){ px(y,x,'o'); px(y,-x,'o'); }
+      }
+      if(feat === 'fin'){
+        for(let y = Math.round(H*0.62); y < Math.round(H*0.8); y++)
+          for(let x = Math.round(M*0.3); x <= Math.round(M*0.5); x++){ px(y,x,'D'); px(y,-x,'D'); }
+      }
+      [[H-2,-1,1],[H-1,-1,1]].forEach(([y,a,b]) => { for(let x = a; x <= b; x++) px(y, x, 'y'); });
+    }
+  });
+}
+function skinGFX(id){
+  if(SKINCACHE[id]) return SKINCACHE[id];
+  const d = SKINDEF[id];
+  return (SKINCACHE[id] = raster(hwShip(d.hw, d.pal, d.feat), d.pal));
+}
 let GOLDGFX = null;
 /* 皮膚登記表：新增皮膚＝這裡加一行 + 商店加一張卡（skin / sk 欄） */
 const SKINFX = {
@@ -682,20 +745,31 @@ function goldGFX(){
 window.SHIPGFX = key => {
   if(key === 'nova' && !GFX.nova) GFX.nova = raster(novaSprite(), PAL_NOVA);
   const s = skinEQ()[key];
+  if(s && SKINDEF[s]) return skinGFX(s);
   return (SKINFX[s] || SKINFX.base)(key);
 };
 
 /* ── 商品 ── */
 const CARDS = [
-  { k:'g_vulcan',    cls:'c1a', name:'VULCAN 金',    sub:'青綠重甲轉金色',      p:400, icon:'ship', sk:'vulcan', skin:'gold' },
-  { k:'g_falcon',    cls:'c1b', name:'FALCON 金',    sub:'寶藍三翼轉金色',      p:400, icon:'ship', sk:'falcon', skin:'gold' },
-  { k:'g_intercept', cls:'c1c', name:'INTERCEPT 金', sub:'紫翼快機轉金色',      p:400, icon:'ship', sk:'intercept', skin:'gold' },
-  { k:'g_nova',      cls:'c1d', name:'NOVA 金',      sub:'星翼戰機轉金色',      p:400, icon:'ship', sk:'nova', skin:'gold', need:'jet4' },
-  { k:'lv3',   cls:'c2', name:'起始火力 LV3', sub:'一開局就三向齊射',        p:450, icon:'pow' },
-  { k:'rev',   cls:'c3', name:'永久復活 +1',  sub:'每局復活 3 次 → 4 次',    p:600, icon:'rev' },
-  { k:'jet4',  cls:'c4', name:'解鎖 NOVA',    sub:'第 4 部戰機 · 極速高風險', p:800, icon:'ship', sk:'nova' },
-  { k:'gift',  cls:'c5', name:'禮物卷',       sub:'兌換實體獎品 · 可重複',    p:900, icon:'gift', repeat:true }
+  { k:'n_lava',    tier:'n', cls:'c1a', name:'熔岩・重砲艇',   sub:'VULCAN · 寬三角重裝',   p:300, icon:'ship', sk:'vulcan', skin:'lava' },
+  { k:'n_silver',  tier:'n', cls:'c1b', name:'白銀・後翼衛士', sub:'VULCAN · 主翼後置',     p:300, icon:'ship', sk:'vulcan', skin:'silver' },
+  { k:'n_neon',    tier:'n', cls:'c1c', name:'霓虹・前掠箭翼', sub:'FALCON · 前掠剪影',     p:300, icon:'ship', sk:'falcon', skin:'neon' },
+  { k:'n_aurora',  tier:'n', cls:'c1d', name:'極光・雙翼刃',   sub:'FALCON · 上下雙翼',     p:300, icon:'ship', sk:'falcon', skin:'aurora' },
+  { k:'n_shadow',  tier:'n', cls:'c1a', name:'暗影・飛翼',     sub:'INTERCEPT · 純飛翼',    p:300, icon:'ship', sk:'intercept', skin:'shadow' },
+  { k:'n_crimson', tier:'n', cls:'c1b', name:'猩紅・三叉戟',   sub:'INTERCEPT · 三叉艦首',  p:300, icon:'ship', sk:'intercept', skin:'crimson' },
+  { k:'g_vulcan',    tier:'g', cls:'c1a', name:'VULCAN 金',    sub:'青綠重甲轉金色',      p:400, icon:'ship', sk:'vulcan', skin:'gold' },
+  { k:'g_falcon',    tier:'g', cls:'c1b', name:'FALCON 金',    sub:'寶藍三翼轉金色',      p:400, icon:'ship', sk:'falcon', skin:'gold' },
+  { k:'g_intercept', tier:'g', cls:'c1c', name:'INTERCEPT 金', sub:'紫翼快機轉金色',      p:400, icon:'ship', sk:'intercept', skin:'gold' },
+  { k:'g_nova',      tier:'g', cls:'c1d', name:'NOVA 金',      sub:'星翼戰機轉金色',      p:400, icon:'ship', sk:'nova', skin:'gold', need:'jet4' },
+  { k:'p_titan',   tier:'p', cls:'c1a', name:'泰坦・雙引擎重艦', sub:'★高級 · 25×28 大圖', p:500, icon:'ship', sk:'vulcan', skin:'titan' },
+  { k:'p_storm',   tier:'p', cls:'c1b', name:'疾風・可變翼',     sub:'★高級 · 25×28 大圖', p:500, icon:'ship', sk:'falcon', skin:'storm' },
+  { k:'p_spectre', tier:'p', cls:'c1c', name:'幻影・飛翼',       sub:'★高級 · 25×28 大圖', p:500, icon:'ship', sk:'intercept', skin:'spectre' },
+  { k:'lv3',   tier:'f', cls:'c2', name:'起始火力 LV3', sub:'一開局就三向齊射',        p:450, icon:'pow' },
+  { k:'rev',   tier:'f', cls:'c3', name:'永久復活 +1',  sub:'每局復活 3 次 → 4 次',    p:600, icon:'rev' },
+  { k:'jet4',  tier:'f', cls:'c4', name:'解鎖 NOVA',    sub:'第 4 部戰機 · 極速高風險', p:800, icon:'ship', sk:'nova' },
+  { k:'gift',  tier:'f', cls:'c5', name:'禮物卷',       sub:'兌換實體獎品 · 可重複',    p:900, icon:'gift', repeat:true }
 ];
+const TIERLAB = { n:'普通塗裝 · 300 幣', g:'金色塗裝 · 400 幣', p:'高級塗裝 · 500 幣（25×28）', f:'功能道具' };
 const SVG = {
   pow:'<svg width="34" height="34" viewBox="0 0 34 34" fill="none"><path d="M17 4l6 9h-4v6h-4v-6H9l8-9z" fill="#7ce3ff"/><path d="M9 24h6v4H9zM19 24h6v4h-6z" fill="#7ce3ff" opacity=".7"/><path d="M15 16h4v9h-4z" fill="#bff0ff"/></svg>',
   rev:'<svg width="34" height="34" viewBox="0 0 34 34" fill="none"><circle cx="17" cy="17" r="11" stroke="#68e8a0" stroke-width="2.4" stroke-dasharray="52 18" transform="rotate(-40 17 17)"/><path d="M17 9v16M11 15l6-6 6 6" stroke="#b6ffd8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -703,14 +777,16 @@ const SVG = {
 };
 function iconHTML(c, size){
   if(c.icon === 'ship'){
-    /* 金色塗裝卡直接秀金色預覽，買前就看得到成品 */
-    const s = (c.k.indexOf('g_') === 0) ? goldGFX()[c.sk] : SHIPGFX(c.sk);
+    /* 塗裝卡秀自己的皮膚預覽，買前就看得到成品 */
+    const s = (c.skin && SKINDEF[c.skin]) ? skinGFX(c.skin)
+            : (c.k.indexOf('g_') === 0 ? goldGFX()[c.sk] : SHIPGFX(c.sk));
     const sc = size / Math.max(s.width, s.height);
     const cv = document.createElement('canvas');
     cv.width = s.width; cv.height = s.height;
     cv.style.width = (s.width * sc) + 'px'; cv.style.height = (s.height * sc) + 'px';
     const x = cv.getContext('2d'); x.imageSmoothingEnabled = false;
     x.drawImage(s, 0, 0);
+    if(c.skin && SKINDEF[c.skin]) cv.style.filter = 'drop-shadow(0 0 6px ' + SKINDEF[c.skin].pal[1] + '99)';
     return cv;
   }
   const d = document.createElement('div');
@@ -735,14 +811,28 @@ function renderShop(){
   if(!w) return;
   const grid = document.getElementById('shopGrid');
   grid.innerHTML = '';
+  let lastTier = null;
   CARDS.forEach(c => {
+    if(c.tier !== lastTier){
+      lastTier = c.tier;
+      const hd = document.createElement('div');
+      hd.style.cssText = 'grid-column:1/-1;font-size:11px;letter-spacing:.14em;color:#8fb4cc;margin:10px 0 2px;padding-left:2px';
+      hd.textContent = TIERLAB[c.tier] || '';
+      grid.appendChild(hd);
+    }
     const got = !c.repeat && w.o[c.k];
     const need = c.need && !w.o[c.need];
     const can = !got && !need && (w.c || 0) >= c.p;
     const eq = !!(c.skin && got && (w.e || {})[c.sk] === c.skin);
     const el = document.createElement('div');
     el.className = 'card ' + c.cls + (eq ? ' eq' : (got && !c.skin ? ' own' : ''));
-    el.appendChild(iconHTML(c, 44));
+    if(c.skin && SKINDEF[c.skin]){
+      const P = SKINDEF[c.skin].pal;
+      el.style.background = 'linear-gradient(160deg,' + P[2] + '33,' + P[0] + 'ee)';
+      el.style.borderColor = P[1] + '55';
+      el.style.boxShadow = 'inset 0 0 24px ' + P[1] + '22';
+    }
+    el.appendChild(iconHTML(c, 52));
     const b = document.createElement('b'); b.textContent = c.name; el.appendChild(b);
     const i = document.createElement('i'); i.textContent = c.sub; el.appendChild(i);
     const pr = document.createElement('div'); pr.className = 'pr'; pr.textContent = '🪙 ' + c.p; el.appendChild(pr);
