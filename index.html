@@ -393,6 +393,7 @@
       <div class="ttTag">九顆星球，一条航線。你就是最后的防线。</div>
     </div>
     <button class="btn" id="btnRunResume" style="display:none;margin-bottom:.55em">繼續上次進度</button>
+    <button class="btn" id="btnStart" style="margin-bottom:.55em">開始任務</button>
     <div id="mapPick"></div>
     <div class="ttSec">
       <button class="ttGhost" id="btnShop">商店</button>
@@ -9025,6 +9026,7 @@ const STORY_SEC = 14;                          // 文字入場總時長（約 14
 const storyTimers = [];
 let storyCtx = null, storyW = 0, storyH = 0, storyT = 0;
 let storyStars = [], storyDone = false, stPick = false;
+let pendK = 0;   /* 揀星結果：故事 → 選戰機 → 出擊時用の星 */
 let stKill = {}, stTone = {};
 const ST_KILL = { 2: [0], 3: [1, 7] };          /* 文字行索引 → 熄滅的節點 */
 let stDark = -1;                                /* 黑暗降臨後整張星圖壓暗 */
@@ -9101,9 +9103,10 @@ function storyPickAt(cx, cy){
   sfx('click');
   stPick = false;
   document.getElementById('scrStory').classList.remove('pick');
-  hideAll(); resetRun();
-  startMap(k); G.mode = 'play';   /* 用玩家揀嘅戰機，唔再強制 0 */
-  bgmResume();
+  pendK = k;                 /* 先記下揀嘅星，出擊時才開始 */
+  stopStory(); bgmStop();
+  G.mode = 'title';
+  show('scrSelect');
 }
 
 function storyResize(){
@@ -9481,10 +9484,18 @@ document.getElementById('scrStory').addEventListener('click', e => {
   storyJump();
 });
 window.addEventListener('keydown', () => { if(G.mode === 'story' && !stPick) storyJump(); });
+document.getElementById('btnStart').onclick = () => {
+  sfx('click');
+  hideAll();
+  startStory();
+};
 document.getElementById('btnGo').onclick = () => {
   sfx('click');
   hideAll();
-  startStory();   /* 選機 → 故事 → 揀星入關 */
+  resetRun();
+  startMap(pendK);   /* 故事揀的星 */
+  G.mode = 'play';
+  bgmResume();
 };
 document.getElementById('btnRetry').onclick = () => {
   sfx('click');
@@ -9592,10 +9603,9 @@ initProps();
 glowBuild();
 newPlayer();
 rafId = requestAnimationFrame(loop);
-/* 流程：先選戰機（＝難度）→ 故事 → 揀星入關 */
+/* 流程：故事（揀星）→ 選戰機（＝難度）→ 出擊 */
 buildShipCards();
-show('scrSelect');
-G.mode = 'title';   /* 唔跑 update，只畫背景 */
+startStory();   /* 首頁＝故事：揀星 → 選戰機 → 出擊 */
 
 /* 測試掛鉤 */
 window.__PW__ = {
