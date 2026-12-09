@@ -386,13 +386,12 @@
   <button id="pause" title="暫停">❚❚</button>
   <button id="bomb" title="炸彈">✦<small>0</small></button>
 
-  <div class="screen on" id="scrTitle">
+  <div class="screen" id="scrTitle">
     <div class="ttHero">
       <h1 class="ttName">宇宙守護者</h1>
       <div class="ttSub">UNIVERSE PROTECTOR</div>
       <div class="ttTag">九顆星球，一条航線。你就是最后的防线。</div>
     </div>
-    <button class="btn" id="btnRunResume" style="display:none;margin-bottom:.55em">繼續上次進度</button>
     <button class="btn" id="btnStart" style="margin-bottom:.55em">開始任務</button>
     <div id="mapPick"></div>
     <div class="ttSec">
@@ -469,6 +468,7 @@
     <p class="tag" style="margin:.5em 0 0;color:#8fb4cc">戰機越快越難：命中判定更大、生命更少，但火力與得分更高</p>
     <div class="row" id="shipRow" style="margin-top:1.2em;width:100%"></div>
     <div style="margin-top:.9em;display:flex;flex-direction:column;align-items:center;gap:.6em;width:100%">
+      <button class="btn" id="btnRunResume" style="display:none">繼續上次進度</button>
       <button class="btn" id="btnGo">出擊</button>
       <button class="btn dim" id="btnShop2">商店</button>
     </div>
@@ -910,8 +910,8 @@ function buy(c){
 
 /* ── 開關 ── */
 const $ = id => document.getElementById(id);
-const curScreen = () => { const e = document.querySelector('.screen.on'); return e ? e.id : 'scrTitle'; };
-let shopFrom = 'scrTitle';   /* 從哪一頁進來，返回就回那頁 */
+const curScreen = () => { const e = document.querySelector('.screen.on'); return e ? e.id : 'scrStory'; };
+let shopFrom = 'scrStory';   /* 從哪一頁進來，返回就回那頁 */
 function openShop(){
   SHOPW = true;
   if(curScreen() !== 'scrShop') shopFrom = curScreen();
@@ -6710,9 +6710,9 @@ function exportCsv(){
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 document.getElementById('btnSet').onclick = () => { renderSet(); show('scrSet'); };
-document.getElementById('btnSetBack').onclick = () => show('scrTitle');
+document.getElementById('btnSetBack').onclick = () => homeStory();
 document.getElementById('btnLog').onclick = () => { renderLog(); show('scrLog'); };
-document.getElementById('btnLogBack').onclick = () => show('scrTitle');
+document.getElementById('btnLogBack').onclick = () => homeStory();
 document.getElementById('btnCsv').onclick = exportCsv;
 document.getElementById('btnCsv2').onclick = exportCsv;
 document.getElementById('btnReset').onclick = () => {
@@ -9104,7 +9104,8 @@ function show(id){
     const el = document.getElementById(k);
     if(el) el.classList.toggle('on', k === id);
   });
-  if(id === 'scrTitle'){ renderBoard(); syncResume(); }
+  if(id === 'scrTitle') renderBoard();
+  if(id === 'scrSelect') syncResume();
   syncBombBtn();
 }
 function hideAll(){ show(''); }
@@ -9383,12 +9384,12 @@ function stopStory(){
   storyClearTimers();
   if(storyCtx) storyCtx.clearRect(0, 0, storyW, storyH);
 }
-/* 離開故事（保留作逃生出口） */
-function storyToSelect(){
+/* 回家：一律回星圖（直接跳到選星，不重播文字） */
+function homeStory(){
   stopStory();
   bgmStop();
-  show('scrTitle');
-  G.mode = 'title';
+  startStory();
+  storyPickStart();
 }
 
 /* 炸彈 */
@@ -9596,25 +9597,16 @@ document.getElementById('btnRetry').onclick = () => {
 };
 document.getElementById('btnHome').onclick = () => {
   sfx('click');
-  bgmStop();
-  show('scrTitle');
-  G.mode = 'title';
-  if(typeof bgmStart === 'function') bgmStart();   // 回標題 → 首頁曲
+  homeStory();
 };
 document.getElementById('btnAgain').onclick = () => {
   sfx('click');
-  bgmStop();
-  show('scrTitle');
-  G.mode = 'title';
-  if(typeof bgmStart === 'function') bgmStart();   // 回標題 → 首頁曲
+  homeStory();
 };
 document.getElementById('btnResume').onclick = () => { sfx('click'); togglePause(); };
 document.getElementById('btnQuit').onclick = () => {
   sfx('click');
-  bgmStop();
-  show('scrTitle');
-  G.mode = 'title';
-  if(typeof bgmStart === 'function') bgmStart();   // 回標題 → 首頁曲
+  homeStory();
 };
 document.getElementById('mute').onclick = () => {
   muted = !muted;
@@ -9950,7 +9942,7 @@ function boot(){
     msg('✅ 已匯出派發檔，可直接放上 Classroom / 內聯網', 'ok');
   };
 
-  $('btnBankBack').onclick = () => { if(typeof ac === 'function') ac(); show('scrTitle'); };
+  $('btnBankBack').onclick = () => { if(typeof ac === 'function') ac(); homeStory(); };
 
   $('btnBank').onclick = () => {
     if(typeof ac === 'function') ac();
