@@ -467,7 +467,10 @@
     <h1 style="font-size:clamp(16px,4.6vw,22px)">選擇戰機</h1>
     <p class="tag" style="margin:.5em 0 0;color:#8fb4cc">戰機越快越難：命中判定更大、生命更少，但火力與得分更高</p>
     <div class="row" id="shipRow" style="margin-top:1.2em;width:100%"></div>
-    <button class="btn" id="btnGo">出擊</button>
+    <div class="row" style="margin-top:.9em">
+      <button class="btn" id="btnGo">出擊</button>
+      <button class="btn dim" id="btnShop2">商店</button>
+    </div>
   </div>
 
   <div class="screen" id="scrOver">
@@ -816,18 +819,18 @@ function buy(c){
 
 /* ── 開關 ── */
 const $ = id => document.getElementById(id);
+const curScreen = () => { const e = document.querySelector('.screen.on'); return e ? e.id : 'scrTitle'; };
+let shopFrom = 'scrTitle';   /* 從哪一頁進來，返回就回那頁 */
 function openShop(){
   SHOPW = true;
-  paintChip();
-  const w = wal();
-  $('shopGate').style.display = w ? 'none' : 'flex';
-  $('shopMain').style.display = w ? 'flex' : 'none';
-  if(w) renderShop();
+  if(curScreen() !== 'scrShop') shopFrom = curScreen();
+  if(wal()) renderShop();
   show('scrShop');
 }
 window.openShop = openShop;
 $('btnShop').addEventListener('click', () => { try{ sfx('click'); }catch(e){} openShop(); });
-$('btnShopBack').addEventListener('click', () => { SHOPW = false; show('scrTitle'); });
+$('btnShop2').addEventListener('click', () => { try{ sfx('click'); }catch(e){} openShop(); });
+$('btnShopBack').addEventListener('click', () => { SHOPW = false; show(shopFrom); });
 $('btnWalSwitch').addEventListener('click', () => {
   db.cur = ''; save();
   $('shopGate').style.display = 'flex'; $('shopMain').style.display = 'none';
